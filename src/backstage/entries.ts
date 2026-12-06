@@ -7,6 +7,15 @@ import { BackstageEntry } from "./types";
  */
 export const backstageEntries: BackstageEntry[] = [
   {
+    id: "2026-12-06-rosebloom",
+    title: "rosebloom",
+    date: "2026-12-06",
+    summary: [{ text: "For solo guitar · Joe Pearson" }],
+    blocks: [
+      { type: "score", src: "/backstage-media/2026-12-06-rosebloom/rosebloom.pdf", title: "rosebloom — score" }
+    ]
+  },
+  {
     id: "2026-11-23-violin-fingerboard",
     title: "Violin fingerboard",
     date: "2026-11-23",
