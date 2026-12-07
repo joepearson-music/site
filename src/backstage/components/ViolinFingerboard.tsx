@@ -22,16 +22,18 @@ const Fingerboard: React.FC<{ instrument?: InstrumentConfiguration }> = ({ instr
 
   useEffect(() => {
     mountedRef.current = true;
+    const voices = voicesRef.current;
+    const counts = countsRef.current;
     return () => {
       mountedRef.current = false;
-      voicesRef.current.forEach(({ oscillator, gain }) => {
+      voices.forEach(({ oscillator, gain }) => {
         oscillator.onended = null;
         try { oscillator.stop(); } catch { /* Already stopped. */ }
         oscillator.disconnect();
         gain.disconnect();
       });
-      voicesRef.current.clear();
-      countsRef.current.clear();
+      voices.clear();
+      counts.clear();
       const context = contextRef.current;
       contextRef.current = null;
       if (context && context.state !== "closed") void context.close().catch(() => {});
