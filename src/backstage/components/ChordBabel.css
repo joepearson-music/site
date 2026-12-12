@@ -1,56 +1,90 @@
 .chord-babel {
+  --paper: #fcfbf8;
+  --rule: #d9d6ce;
+  --text: #1c1b18;
+  --muted: #68655d;
+  --board: min(100vh, 100vw - min(252px, 44vw));
+  --board: min(100dvh, 100vw - min(252px, 44vw));
+  display: flex;
+  align-items: center;
+  width: 100%;
   height: 100vh;
   height: 100dvh;
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: none;
-  scrollbar-width: none;
-  background: #fcfbf8;
-  color: #171614;
+  background: var(--paper);
+  color: var(--text);
+  font-family: "Times New Roman", Times, serif;
   -webkit-text-size-adjust: 100%;
 }
 
-.chord-babel::-webkit-scrollbar {
-  display: none;
-}
-
-.babel-chart {
-  position: sticky;
-  top: 0;
-  height: 100%;
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(6, minmax(0, 1fr));
-}
-
-@media (orientation: portrait) {
-  .babel-chart {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-rows: repeat(8, minmax(0, 1fr));
-  }
-}
-
-.babel-chart button {
-  container-type: size;
+.chord-babel * { box-sizing: border-box; }
+.chord-babel button {
   appearance: none;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
-  box-shadow: inset -1px -1px #deddd8;
   background: transparent;
   color: inherit;
-  display: grid;
-  place-items: center;
+  font: inherit;
   cursor: pointer;
   user-select: none;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
+.chord-babel button:focus-visible,
+.chord-babel a:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.babel-chart {
+  width: var(--board);
+  height: var(--board);
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--size), minmax(0, 1fr));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.babel-chart button {
+  box-shadow: inset -1px -1px #deddd8;
+  display: grid;
+  place-items: center;
+  cursor: crosshair;
+  touch-action: none;
+  font-size: calc(var(--board) * .29 / var(--size));
+}
+
+.babel-chart[data-dense="true"] button[data-compact="true"] { font-size: calc(var(--board) * .35 / var(--size)); }
+.babel-chart[data-tool="pan"] button { cursor: grab; }
+.babel-chart[data-tool="pan"]:active button { cursor: grabbing; }
+.babel-chart button:focus-visible { outline-offset: -2px; }
+
 .babel-symbol {
-  font: 400 3.5vw/1 "Times New Roman", Times, serif;
-  font-size: min(29cqw, 54cqh);
+  display: inline-block;
+  font-family: "Times New Roman", Times, serif;
+  font-weight: 400;
+  line-height: 1;
   white-space: nowrap;
   letter-spacing: -.015em;
+}
+
+.babel-chart .babel-symbol {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  text-shadow: 0 0 .07em var(--paper), 0 0 .09em var(--paper), 0 0 .09em var(--paper);
 }
 
 .babel-accidental {
@@ -60,10 +94,7 @@
   margin-inline: .045em .09em;
 }
 
-.babel-quality {
-  font-size: .9em;
-}
-
+.babel-quality { font-size: .9em; }
 .babel-symbol sup {
   font-size: .56em;
   vertical-align: .51em;
@@ -71,19 +102,239 @@
   letter-spacing: -.025em;
 }
 
+.babel-paths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Keep the chart fixed while a long progression scrolls independently. */
+.babel-panel {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #f6f4ee;
+  container-type: size;
+}
+
+.babel-score {
+  flex: 1 0 90px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: #c7c4bb transparent;
+}
+
+.babel-tools, .babel-score > * {
+  flex-shrink: 0;
+  --pad: clamp(16px, 7cqw, 48px);
+  width: 100%;
+  max-width: 660px;
+  padding-inline: var(--pad);
+  margin-inline: auto;
+}
+
+.babel-tools {
+  padding-top: clamp(24px, 5vh, 58px);
+  padding-bottom: 14px;
+}
+
+.babel-panel h1, .babel-panel h2, .babel-panel p {
+  font-weight: 400;
+  margin: 0;
+}
+
+.babel-panel h1 {
+  font-size: clamp(29px, 9.3cqw, 58px);
+  line-height: .99;
+  letter-spacing: -.045em;
+  margin: 0 0 clamp(28px, 5.4vh, 58px);
+}
+
+.babel-panel h1 em { display: block; }
+.babel-panel h2 { font-size: clamp(21px, 5.3cqw, 30px); letter-spacing: -.026em; }
+.babel-panel button, .babel-panel a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.babel-zoom-label, .babel-heading, .babel-mode, .babel-pens, .babel-segments {
+  display: flex;
+  align-items: center;
+}
+
+.babel-zoom-label {
+  justify-content: space-between;
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.babel-zoom-label > .babel-symbol {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(22px, 6.5cqw, 32px);
+}
+.babel-zoom-label > span:last-child { font-size: 17px; color: var(--muted); }
+.babel-segments {
+  border: 1px solid #bdbbb3;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.babel-segments button {
+  flex: 1;
+  min-width: 0;
+  height: 41px;
+  font-size: clamp(16px, 4.5cqw, 21px);
+}
+
+.babel-segments button + button { border-left: 1px solid var(--rule); }
+.babel-panel .babel-segments button:focus-visible { outline: 2px solid #96928a; outline-offset: -3px; }
+.babel-segments button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--paper);
+}
+
+.babel-mode { margin-top: 14px; gap: 4%; }
+.babel-mode .babel-segments { flex: 1; }
+.babel-mode button { font-size: clamp(15px, 4cqw, 18px); }
+.babel-panel .babel-center { padding-inline: 6px; height: 40px; }
+.babel-heading {
+  border-top: 1px solid var(--rule);
+  margin-top: clamp(20px, 4vh, 44px);
+  padding-top: clamp(16px, 3vh, 36px);
+}
+.babel-heading h2 { margin-right: auto; }
+.babel-heading button, .babel-pens button {
+  width: clamp(32px, 9.5cqw, 42px);
+  height: 38px;
+  border-radius: 4px;
+}
+.babel-panel button:disabled { opacity: .28; cursor: default; }
+.babel-pens {
+  margin: 12px -5px 0;
+  gap: clamp(2px, 1.9cqw, 12px);
+}
+.babel-pens button span {
+  background: currentColor;
+  width: clamp(21px, 6.5cqw, 28px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.babel-pens button[aria-pressed="true"] span { outline: 1.5px solid; outline-offset: 3px; }
+.babel-pens svg { color: white; stroke-width: 2.5; }
+.babel-progressions { flex: 1 0 auto; }
+.babel-progressions .babel-hint {
+  color: var(--muted);
+  font-size: clamp(16px, 4.4cqw, 20px);
+  line-height: 1.42;
+  margin: 4px 0 18px;
+  max-width: 37ch;
+}
+
+.babel-line { padding: 15px 0 20px; border-top: 1px solid var(--rule); }
+.babel-line:first-child { padding-top: 6px; border: none; }
+.babel-line .babel-line-label {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 17px;
+  padding-block: 4px;
+}
+.babel-line-label::before {
+  content: "";
+  background: var(--ink);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.babel-line-label span { margin-left: auto; font-size: 15px; color: var(--muted); }
+.babel-line ol { display: flex; flex-wrap: wrap; list-style: none; margin: 8px 0 0; padding: 0; }
+.babel-line li { margin: 0; display: flex; align-items: center; font-size: clamp(23px, 6.7cqw, 32px); }
+.babel-line li > span { color: var(--ink); font-size: .77em; margin-inline: .25em; }
+.babel-line li button { border-radius: 3px; min-height: 42px; padding: 2px; }
+.babel-footer { padding-block: 16px 24px; }
+.babel-footer a { text-decoration: none; color: var(--muted); }
+.babel-readout {
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+}
+.babel-readout .babel-symbol { font-size: clamp(30px, 9cqw, 48px); }
+.babel-readout > span + span { color: var(--muted); font-size: 16px; }
+
 @media (hover: hover) {
-  .babel-chart button:hover {
-    background: #eeece5;
+  .babel-panel button:not(:disabled):not([aria-pressed="true"]):hover { background: #eae7df; }
+  .babel-footer a:hover { text-decoration: underline; }
+}
+
+@media (orientation: portrait) {
+  .chord-babel {
+    flex-direction: column;
+    --board: min(100vw, 100vh - min(230px, 44vh));
+    --board: min(100vw, 100dvh - min(230px, 44vh));
   }
 }
 
-.babel-chart button[aria-pressed="true"],
-.babel-chart button:active {
-  color: #fcfbf8;
-  background: #171614;
+@media (orientation: portrait), (max-height: 620px) {
+  .babel-tools { padding-top: 14px; padding-bottom: 7px; }
+  .babel-panel h1 { font-size: clamp(20px, 6.6cqw, 29px); line-height: 1.1; margin: 0 0 12px; }
+  .babel-panel h1 em { display: inline; }
+  .babel-panel h2 { font-size: 20px; }
+  .babel-zoom-label { margin-bottom: 6px; }
+  .babel-segments button { height: 36px; }
+  .babel-mode { margin-top: 9px; }
+  .babel-heading { margin-top: 10px; padding-top: 6px; }
+  .babel-pens { margin-top: 2px; }
+  .babel-footer { padding-block: 8px max(12px, env(safe-area-inset-bottom)); }
+  .babel-readout { min-height: 58px; }
 }
 
-.babel-chart button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -5px;
+@container (max-height: 385px) {
+  .babel-tools { padding-top: 9px; padding-bottom: 3px; }
+  .babel-tools h1 { display: none; }
+  .babel-mode { margin-top: 6px; }
+  .babel-heading { padding-top: 0; margin-top: 4px; }
+  .babel-pens { margin-top: 0; }
+  .babel-line:first-child { padding-top: 1px; }
+  .babel-line ol { margin-top: 0; }
+  .babel-progressions .babel-hint { font-size: 16px; }
+}
+
+@container (max-height: 320px) {
+  .babel-tools {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "zoom zoom" "mode mode" "pens edits";
+    gap: 6px 0;
+    padding-inline: 10px;
+  }
+  .babel-zoom-label, .babel-heading h2 { display: none; }
+  .babel-zoom { grid-area: zoom; }
+  .babel-mode { grid-area: mode; margin: 0; }
+  .babel-heading { grid-area: edits; margin: 0; border: none; }
+  .babel-pens { grid-area: pens; gap: 0; margin: 0; }
+  .babel-pens button { width: min(10.4cqw, 40px); }
+  .babel-pens button span { width: min(6.5cqw, 24px); }
+  .babel-heading button { width: min(10cqw, 40px); }
+  .babel-line .babel-line-label { font-size: 15px; }
+  .babel-line li { font-size: 21px; }
+  .babel-line li button { min-height: 33px; }
 }

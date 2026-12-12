@@ -26,8 +26,7 @@ export const qualities = [
   { name: "altered dominant", symbol: "7", upper: "alt" },
 ];
 
-// Mix the position with the session seed so previous chords can be recovered
-// in either direction without storing a growing list of rows.
+// Hash the two coordinates separately so zooming never changes the chord at a point.
 function sample(seed: number, position: number) {
   let x = seed ^ position;
   x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
@@ -35,9 +34,54 @@ function sample(seed: number, position: number) {
   return (x ^ (x >>> 16)) >>> 0;
 }
 
-export function chordAt(seed: number, position: number) {
-  const root = roots[sample(seed, 2 * position) % roots.length];
-  const quality = qualities[sample(seed, 2 * position + 1) % qualities.length];
+export type Cell = { x: number; y: number };
+
+export function chordAt(seed: number, { x, y }: Cell) {
+  const row = sample(seed, y);
+  const root = roots[sample(row, 2 * x) % roots.length];
+  const quality = qualities[sample(row, 2 * x + 1) % qualities.length];
   const spokenRoot = root.replace("♭", " flat").replace("♯", " sharp");
   return { root, quality, label: spokenRoot + " " + quality.name };
+}
+
+export const pens = [
+  { name: "Red", ink: "#db402d" },
+  { name: "Blue", ink: "#2a65c8" },
+  { name: "Green", ink: "#008265" },
+  { name: "Orange", ink: "#de8416" },
+  { name: "Purple", ink: "#8751bb" },
+  { name: "Pink", ink: "#cf4285" },
+];
+
+export const sizes = [2, 4, 8, 16, 32];
+export const same = (a: Cell, b: Cell) => a.x === b.x && a.y === b.y;
+
+export function inView(cell: Cell, center: Cell, size: number) {
+  const x = cell.x - center.x + size / 2;
+  const y = cell.y - center.y + size / 2;
+  return x >= 0 && x < size && y >= 0 && y < size;
+}
+
+// The ordered coordinates, not the visible labels or SVG, define each progression.
+export type Progression = { points: Cell[]; past: Cell[][]; future: Cell[][] };
+export type Edit = { type: "draw"; from: Cell; to: Cell } | { type: "undo" | "redo" | "clear" };
+
+export function edit({ points, past, future }: Progression, action: Edit): Progression {
+  if (action.type === "undo") {
+    if (!past.length) return { points, past, future };
+    return { points: past[past.length - 1], past: past.slice(0, -1), future: [...future, points] };
+  }
+  if (action.type === "redo") {
+    if (!future.length) return { points, past, future };
+    return { points: future[future.length - 1], past: [...past, points], future: future.slice(0, -1) };
+  }
+  let next: Cell[] = [];
+  if (action.type === "draw") {
+    const { from, to } = action;
+    const tail = points[points.length - 1];
+    // Taps add one chord. Dragging from the last dot continues the same phrase.
+    const includeStart = !same(from, to) && (!tail || !same(tail, from));
+    next = includeStart ? [...points, from, to] : [...points, to];
+  }
+  return { points: next, past: [...past.slice(-99), points], future: [] };
 }

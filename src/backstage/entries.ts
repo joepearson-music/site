@@ -10,7 +10,7 @@ export const backstageEntries: BackstageEntry[] = [
     id: "2026-12-12-chordbabel",
     title: "Chord Progression of Babble",
     date: "2026-12-12",
-    summary: [{ text: "Scroll through an endless chart of random chords. Click a chord to mark your place, or refresh for a new progression." }],
+    summary: [{ text: "Explore an endless grid of chords. Tap chords in order or draw arrows between them. Each color traces a separate progression." }],
     blocks: [
       { type: "link", href: "/backstage/chordbabel", label: "Open the chord chart" }
     ]
