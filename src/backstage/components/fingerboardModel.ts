@@ -14,6 +14,9 @@ export const INSTRUMENTS: Record<string, InstrumentConfiguration> = {
   bassGuitar: { id: "bass-guitar", name: "Bass guitar", openStrings: [28, 33, 38, 43], semitones: 12 },
 };
 
+// Only these instruments share the four-string Backstage diagram and navigation.
+export const FINGERBOARDS = [INSTRUMENTS.violin, INSTRUMENTS.viola, INSTRUMENTS.cello];
+
 const SHARPS = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"] as const;
 const FLATS = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"] as const;
 
@@ -36,6 +39,7 @@ export function midiToFrequency(midi: number): number {
 export interface FingerboardNote {
   id: string;
   stringIndex: number;
+  stringName: string;
   semitone: number;
   midi: number;
   label: string;
@@ -48,14 +52,16 @@ export function getFingerboardNotes(config: InstrumentConfiguration): Fingerboar
   return config.openStrings.map((openMidi, stringIndex) =>
     Array.from({ length: config.semitones + 1 }, (_, semitone) => {
       const midi = openMidi + semitone;
+      const stringName = pitchClass(openMidi);
       return {
         id: `${config.id}-${stringIndex}-${semitone}`,
         stringIndex,
+        stringName,
         semitone,
         midi,
         label: pitchClass(midi),
         name: pitchName(midi),
-        accessibilityLabel: `${spokenPitchName(midi)}, ${pitchClass(openMidi)} string`,
+        accessibilityLabel: `${spokenPitchName(midi)}, ${stringName} string`,
       };
     })
   );

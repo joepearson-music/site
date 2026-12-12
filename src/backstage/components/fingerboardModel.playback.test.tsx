@@ -1,8 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import BackstageViolinPage from "./BackstageViolinPage";
-import { getFingerboardNotes, INSTRUMENTS, midiToFrequency } from "./fingerboardModel";
+import App from "../../App";
+import { midiToFrequency, pitchClass, spokenPitchName } from "./fingerboardModel";
 
 const originalAudio = window.AudioContext;
 const start = jest.fn();
@@ -39,29 +38,59 @@ beforeEach(() => {
 
 afterEach(() => {
   Object.defineProperty(window, "AudioContext", { configurable: true, value: originalAudio });
+  window.history.replaceState({}, "", "/");
 });
 
-function renderViolin() {
-  render(<MemoryRouter><BackstageViolinPage /></MemoryRouter>);
+function renderBoard(path = "/backstage/violin") {
+  window.history.replaceState({}, "", path);
+  render(<App />);
 }
 
-test("every playable position starts its own correctly tuned tone", () => {
-  renderViolin();
-  const board = screen.getByRole("group", { name: /violin strings/i });
+const tunings = [
+  { name: "Violin", open: [55, 62, 69, 76] },
+  { name: "Viola", open: [48, 55, 62, 69] },
+  { name: "Cello", open: [36, 43, 50, 57] },
+];
+
+test.each(tunings)("$name plays and identifies all 52 pitches and links to the other boards", ({ name, open }) => {
+  renderBoard(`/backstage/${name.toLowerCase()}`);
+  const board = screen.getByRole("group", { name: `${name} strings, open to one octave` });
+  const readout = screen.getByRole("status");
   const keys = within(board).getAllByRole("button");
   expect(keys).toHaveLength(52);
   expect(start).not.toHaveBeenCalled();
-  getFingerboardNotes(INSTRUMENTS.violin).flat().forEach((note, index) => {
-    expect(keys[index]).toHaveAccessibleName(note.accessibilityLabel);
-    fireEvent.click(keys[index]);
-    expect(frequency).toHaveBeenLastCalledWith(midiToFrequency(note.midi), 0);
-    expect(keys[index]).toHaveAttribute("aria-pressed", "true");
+  keys.forEach((key, index) => {
+    const openMidi = open[Math.floor(index / 13)];
+    const midi = openMidi + index % 13;
+    const string = pitchClass(openMidi);
+    expect(key).toHaveAccessibleName(`${spokenPitchName(midi)}, ${string} string`);
+    fireEvent.click(key);
+    expect(frequency).toHaveBeenLastCalledWith(midiToFrequency(midi), 0);
+    expect(key).toHaveAttribute("aria-pressed", "true");
+    expect(readout).toHaveTextContent(`${Number(midiToFrequency(midi).toFixed(2))} Hz`);
+    expect(readout).toHaveTextContent(`${string} string`);
   });
   expect(start).toHaveBeenCalledTimes(52);
+  for (const other of tunings.filter(tuning => tuning.name !== name)) {
+    expect(screen.getByRole("link", { name: other.name })).toHaveAttribute("href", `/backstage/${other.name.toLowerCase()}`);
+  }
+});
+
+test("switching instruments resets selection and replay to the new open A", () => {
+  renderBoard("/viola");
+  expect(window.location.pathname).toBe("/backstage/viola");
+  fireEvent.click(screen.getByRole("button", { name: "C 3, C string" }));
+  fireEvent.click(screen.getByRole("link", { name: "Cello" }));
+  expect(screen.getByRole("status")).toHaveTextContent("Open A string");
+  fireEvent.click(screen.getByRole("button", { name: "Play A3 again" }));
+  expect(frequency).toHaveBeenLastCalledWith(220, 0);
+  fireEvent.click(screen.getByRole("link", { name: "Violin" }));
+  fireEvent.click(screen.getByRole("button", { name: "Play A4 again" }));
+  expect(frequency).toHaveBeenLastCalledWith(440, 0);
 });
 
 test("A5 can be retriggered on the E string after its unison on the A string", () => {
-  renderViolin();
+  renderBoard();
   const aOnA = screen.getByRole("button", { name: "A 5, A string" });
   const aOnE = screen.getByRole("button", { name: "A 5, E string" });
   fireEvent.click(aOnA);
@@ -76,7 +105,7 @@ test("A5 can be retriggered on the E string after its unison on the A string", (
 });
 
 test("respelling an accidental leaves playback and octave highlighting in sync", () => {
-  renderViolin();
+  renderBoard();
   fireEvent.click(screen.getByRole("switch"));
   fireEvent.click(screen.getByRole("button", { name: "A sharp 5, E string" }));
   fireEvent.click(screen.getByRole("button", { name: "Flats" }));

@@ -1,6 +1,6 @@
 // src/App.tsx
 import React, { useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Link, Outlet } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, Outlet } from "react-router-dom";
 import "./fonts.css";
 
 // Pages
@@ -12,7 +12,8 @@ import SelfTitled from "./pages/selftitled";
 import Pre876876 from "./pages/pre876876";
 import Lessons from "./pages/lessons"; // NEW
 import Backstage from "./backstage/Backstage";
-import BackstageViolinPage from "./backstage/components/BackstageViolinPage";
+import BackstageFingerboardPage from "./backstage/components/BackstageFingerboardPage";
+import { FINGERBOARDS } from "./backstage/components/fingerboardModel";
 import ChordBabel from "./backstage/components/ChordBabel";
 import Research from "./research/Research";
 import ResearchPaper from "./research/ResearchPaper";
@@ -104,7 +105,15 @@ const App: React.FC = () => (
         <Route path="/newmusic" element={<NewMusic />} />
         <Route path="/lessons" element={<Lessons />} /> {/* NEW */}
         <Route path="/backstage" element={<Backstage />} />
-        <Route path="/backstage/violin" element={<BackstageViolinPage />} />
+        {FINGERBOARDS.map(instrument => (
+          <Route
+            key={instrument.id}
+            path={`/backstage/${instrument.id}`}
+            element={<BackstageFingerboardPage key={instrument.id} instrument={instrument} />}
+          />
+        ))}
+        <Route path="/viola" element={<Navigate to="/backstage/viola" replace />} />
+        <Route path="/cello" element={<Navigate to="/backstage/cello" replace />} />
       </Route>
     </Routes>
   </Router>

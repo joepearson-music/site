@@ -29,9 +29,12 @@
 }
 .violin-page :focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
 .violin-intro { padding-right: 16px; }
+.violin-links { display: flex; flex-wrap: wrap; column-gap: 18px; }
 .violin-back {
   display: block;
   width: fit-content;
+  padding-block: 5px;
+  margin-block: -5px;
   color: var(--wine);
   font-size: .75rem;
   font-weight: 600;

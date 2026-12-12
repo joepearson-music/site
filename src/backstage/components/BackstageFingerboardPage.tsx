@@ -1,13 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { FingerboardNote, midiToFrequency, pitchName } from "./fingerboardModel";
+import {
+  FINGERBOARDS, FingerboardNote, getFingerboardNotes, InstrumentConfiguration, midiToFrequency, pitchName,
+} from "./fingerboardModel";
 import { useFingerboardAudio } from "./useFingerboardAudio";
-import ViolinDiagram, { noteColor, openA, stringName } from "./ViolinDiagram";
-import "./BackstageViolinPage.css";
+import FingerboardDiagram, { noteColor } from "./FingerboardDiagram";
+import "./BackstageFingerboardPage.css";
 
 /** Standalone instrument view. The Backstage feed retains its compact grid. */
-const BackstageViolinPage: React.FC = () => {
-  const [selected, setSelected] = useState(openA);
+export default function BackstageFingerboardPage({ instrument }: { instrument: InstrumentConfiguration }) {
+  const strings = useMemo(() => getFingerboardNotes(instrument), [instrument]);
+  // Open A is A4 on violin and viola, A3 on cello.
+  const [selected, setSelected] = useState(() =>
+    strings.find(([open]) => open.label === "A")?.[0] ?? strings[0][0]
+  );
   const [flats, setFlats] = useState(false);
   const [highlight, setHighlight] = useState(false);
   const { sounding, audioError, playNote } = useFingerboardAudio();
@@ -31,13 +37,18 @@ const BackstageViolinPage: React.FC = () => {
 
   const name = pitchName(selected.midi, flats);
   const hz = Number(midiToFrequency(selected.midi).toFixed(2));
-  const string = stringName(selected);
+  const string = selected.stringName;
 
   return (
     <div className="violin-page">
       <header className="violin-intro">
-        <Link to="/backstage" className="violin-back">Backstage</Link>
-        <h1>Violin <em>fingerboard</em></h1>
+        <nav className="violin-links" aria-label="Fingerboards">
+          <Link to="/backstage" className="violin-back">Backstage</Link>
+          {FINGERBOARDS.filter(other => other.id !== instrument.id).map(other => (
+            <Link key={other.id} to={`/backstage/${other.id}`} className="violin-back">{other.name}</Link>
+          ))}
+        </nav>
+        <h1>{`${instrument.name} `}<em>fingerboard</em></h1>
         <p>Play a note to hear it. Matching colors show the same note across octaves.</p>
       </header>
 
@@ -60,7 +71,10 @@ const BackstageViolinPage: React.FC = () => {
         {audioError && <p className="violin-error" role="alert">{audioError}</p>}
       </div>
 
-      <ViolinDiagram selected={selected} sounding={sounding} flats={flats} highlight={highlight} onPlay={play} />
+      <FingerboardDiagram
+        name={instrument.name} strings={strings} selected={selected} sounding={sounding}
+        flats={flats} highlight={highlight} onPlay={play}
+      />
 
       <div className="violin-settings">
         <div className="violin-setting">
@@ -82,6 +96,4 @@ const BackstageViolinPage: React.FC = () => {
       </div>
     </div>
   );
-};
-
-export default BackstageViolinPage;
+}
