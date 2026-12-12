@@ -31,7 +31,7 @@ export const backstageEntries: BackstageEntry[] = [
     summary: [{ text: "An interactive chromatic pitch grid for violin. Select notes to play pure sine waves." }],
     blocks: [
       { type: "custom", componentId: "violin-fingerboard" },
-      { type: "link", href: "/backstage/violin", label: "Open the violin grid on its own page" }
+      { type: "link", href: "/backstage/fretboard?instrument=violin", label: "Open the unified fretboard" }
     ]
   },
   {

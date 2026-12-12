@@ -73,13 +73,14 @@ test.each(tunings)("$name plays every pitch and links to the other boards", ({ n
   });
   expect(start).toHaveBeenCalledTimes(open.length * 13);
   for (const other of tunings.filter(tuning => tuning.name !== name)) {
-    expect(screen.getByRole("link", { name: other.name })).toHaveAttribute("href", `/backstage/${other.slug}`);
+    expect(screen.getByRole("link", { name: other.name })).toHaveAttribute("href", other.name==="Guitar"?"/backstage/fretboard":`/backstage/fretboard?instrument=${other.slug}`);
   }
 });
 
 test("switching instruments resets selection and replay to the new open A", () => {
   renderBoard("/viola");
-  expect(window.location.pathname).toBe("/backstage/viola");
+  expect(window.location.pathname).toBe("/backstage/fretboard");
+  expect(window.location.search).toBe("?instrument=viola");
   fireEvent.click(screen.getByRole("button", { name: "C 3, C string" }));
   fireEvent.click(screen.getByRole("link", { name: "Cello" }));
   expect(screen.getByRole("status")).toHaveTextContent("Open A string");
@@ -107,7 +108,7 @@ test("A5 can be retriggered on the E string after its unison on the A string", (
 
 test("respelling an accidental leaves playback and octave highlighting in sync", () => {
   renderBoard();
-  fireEvent.click(screen.getByRole("switch"));
+  fireEvent.click(screen.getByRole("button", { name: "Octaves" }));
   fireEvent.click(screen.getByRole("button", { name: "A sharp 5, E string" }));
   fireEvent.click(screen.getByRole("button", { name: "Flats" }));
   const otherOctave = screen.getByRole("button", { name: "B flat 4, A string" });
@@ -138,4 +139,26 @@ test("guitar uses parallel strings, labels each fret, and switches to cello", ()
   fireEvent.click(screen.getByRole("link", { name: "Guitar" }));
   fireEvent.click(screen.getByRole("button", { name: "Play A2 again" }));
   expect(frequency).toHaveBeenLastCalledWith(110, 0);
+});
+
+test("unified page preserves root and scale when switching instruments", () => {
+  renderBoard("/backstage/violin");
+  fireEvent.click(screen.getByRole("button", { name: "Scale" }));
+  fireEvent.change(screen.getByLabelText("Root"), { target: { value: "E♭" } });
+  fireEvent.change(screen.getByLabelText("Scale"), { target: { value: "harmonic minor" } });
+  expect(document.querySelectorAll('[data-overlay="true"]')).toHaveLength(15);
+  expect(document.querySelectorAll('[data-root="true"]')).toHaveLength(3);
+  fireEvent.click(screen.getByRole("link", { name: "Cello" }));
+  expect(window.location.pathname).toBe("/backstage/fretboard");
+  expect(screen.getByLabelText("Root")).toHaveValue("E♭");
+  expect(screen.getByLabelText("Scale")).toHaveValue("harmonic minor");
+  expect(document.querySelectorAll('[data-overlay="true"]')).toHaveLength(15);
+  expect(Array.from(document.querySelectorAll('[data-root="true"]')).every(n=>n.textContent==="E♭")).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Chord" }));
+  fireEvent.change(screen.getByLabelText("Chord"), { target: { value: "dominant seventh sharp nine" } });
+  const notes = Array.from(document.querySelectorAll('[data-overlay="true"]')).map(n=>n.textContent);
+  expect(notes.sort()).toEqual(["E♭","3","♭7","♯9"].sort());
+  fireEvent.click(screen.getByRole("link", { name: "Guitar" }));
+  expect(screen.getByLabelText("Chord")).toHaveValue("dominant seventh sharp nine");
+  expect(screen.getByLabelText("CAGED")).toHaveValue("C");
 });

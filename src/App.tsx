@@ -13,7 +13,7 @@ import Pre876876 from "./pages/pre876876";
 import Lessons from "./pages/lessons"; // NEW
 import Backstage from "./backstage/Backstage";
 import BackstageFingerboardPage from "./backstage/components/BackstageFingerboardPage";
-import { FINGERBOARDS, fingerboardPath } from "./backstage/components/fingerboardModel";
+import { INSTRUMENTS, fingerboardPath } from "./backstage/components/fingerboardModel";
 import ChordBabel from "./backstage/components/ChordBabel";
 import Research from "./research/Research";
 import ResearchPaper from "./research/ResearchPaper";
@@ -105,15 +105,12 @@ const App: React.FC = () => (
         <Route path="/newmusic" element={<NewMusic />} />
         <Route path="/lessons" element={<Lessons />} /> {/* NEW */}
         <Route path="/backstage" element={<Backstage />} />
-        {FINGERBOARDS.map(instrument => (
-          <Route
-            key={instrument.id}
-            path={fingerboardPath(instrument)}
-            element={<BackstageFingerboardPage key={instrument.id} instrument={instrument} />}
-          />
+        <Route path="/backstage/fretboard" element={<BackstageFingerboardPage />} />
+        {["violin","viola","cello"].map(id => (
+          <Route key={id} path={`/backstage/${id}`} element={<Navigate to={fingerboardPath(INSTRUMENTS[id])} replace />} />
         ))}
-        <Route path="/viola" element={<Navigate to="/backstage/viola" replace />} />
-        <Route path="/cello" element={<Navigate to="/backstage/cello" replace />} />
+        <Route path="/viola" element={<Navigate to={fingerboardPath(INSTRUMENTS.viola)} replace />} />
+        <Route path="/cello" element={<Navigate to={fingerboardPath(INSTRUMENTS.cello)} replace />} />
       </Route>
     </Routes>
   </Router>

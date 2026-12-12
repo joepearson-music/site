@@ -27,7 +27,7 @@ jobs:
         env:
           CI: "false"
         run: npm run build
-      - name: Check violin pitch model
+      - name: Check instrument pitches, harmony overlays and Babel
         env:
           CI: "true"
-        run: npm test -- --watch=false --runInBand --testPathPattern=fingerboardModel
+        run: npm test -- --watch=false --runInBand --testPathPattern='fingerboardModel|ChordBabel'

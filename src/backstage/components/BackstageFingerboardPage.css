@@ -321,3 +321,32 @@
 @media (orientation: landscape) and (min-width: 781px) and (max-height: 540px) {
   .guitar-page .violin-drawing { height: 250px; }
 }
+
+/* Unified controls; the original board and pitch palette remain unchanged. */
+.violin-page.unified-board { max-height: none; grid-template-rows: auto auto minmax(0,1fr) auto; }
+.violin-links .violin-back[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; color: var(--ink); }
+.harmony-controls { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
+.harmony-controls label { display: flex; align-items: center; gap: 7px; font-size: .875rem; }
+.harmony-controls select { max-width: 100%; font: inherit; color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; background: white; padding: 7px; }
+.harmony-controls .violin-spelling { flex-wrap: wrap; }
+.harmony-controls .violin-spelling button { min-width: 66px; }
+.harmony-variant { display: flex; align-items: center; gap: 8px; font-size: .875rem; }
+.violin-page .harmony-variant button { border: 1px solid var(--rule); border-radius: 6px; width: 34px; height: 34px; }
+.violin-page .harmony-variant button:disabled { opacity: .35; cursor: default; }
+.harmony-description { flex-basis: 100%; font-size: .82rem; color: var(--muted); }
+.violin-key[data-root="true"]:not([data-selected="true"]) span { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #292421; }
+.violin-drawing.extended-drawing .violin-key span { font-size: clamp(9px,.9cqw,13px); height: 73%; }
+.violin-drawing.extended-drawing .violin-key { width: 3.4%; }
+@media (max-width: 780px) {
+  .violin-page.unified-board { grid-template-rows: auto; }
+  .violin-drawing { grid-template-columns: repeat(var(--columns,13), minmax(0,1fr)); }
+  .guitar-page .violin-markers { grid-template-columns: repeat(var(--columns,13), minmax(0,1fr)); }
+  .guitar-page .violin-key:nth-child(13n + 3) { border-right: 1px solid #b6aea6; }
+  .guitar-page .violin-key[data-open="true"] { border-right: 3px solid #e1d7c7; }
+  .violin-stage { overflow-x: auto; }
+  .violin-drawing.extended-drawing { min-width: calc(var(--columns) * 27px); }
+  .violin-drawing.extended-drawing .violin-key { width: 100%; }
+  .violin-drawing.extended-drawing .violin-key span { height: auto; font-size: 11px; }
+  .harmony-controls { gap: 8px; }
+  .harmony-controls label { flex-wrap: wrap; }
+}

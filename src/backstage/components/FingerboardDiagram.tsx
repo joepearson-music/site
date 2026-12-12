@@ -8,8 +8,8 @@ const OPEN = 58;
 const OCTAVE = WIDTH - 58;
 
 // The first octave spans half of the vibrating length, measured from the nut.
-function stopX(step: number) {
-  return OPEN + (OCTAVE - OPEN) * 2 * (1 - 2 ** (-step / 12));
+function stopX(step: number, maxStep = 12) {
+  return OPEN + (OCTAVE - OPEN) * (1 - 2 ** (-step / 12)) / (1 - 2 ** (-maxStep / 12));
 }
 
 function stringY(index: number, x: number) {
@@ -20,17 +20,17 @@ function stringY(index: number, x: number) {
 // Guitar frets use equal-tempered physical spacing; notes sit between fret wires.
 const GUITAR_NUT = 108;
 const GUITAR_END = WIDTH - 30;
-function fretX(fret: number) {
-  return GUITAR_NUT + (GUITAR_END - GUITAR_NUT) * 2 * (1 - 2 ** (-fret / 12));
+function fretX(fret: number, maxStep = 12) {
+  return GUITAR_NUT + (GUITAR_END - GUITAR_NUT) * (1 - 2 ** (-fret / 12)) / (1 - 2 ** (-maxStep / 12));
 }
-function guitarNoteX(fret: number) {
-  return fret === 0 ? 54 : (fretX(fret - 1) + fretX(fret)) / 2;
+function guitarNoteX(fret: number, maxStep = 12) {
+  return fret === 0 ? 54 : (fretX(fret - 1, maxStep) + fretX(fret, maxStep)) / 2;
 }
 function guitarStringY(index: number) {
   return (2.5 - index) * 38;
 }
-function notePosition(note: FingerboardNote, stringCount: number, fretted: boolean) {
-  const x = fretted ? guitarNoteX(note.semitone) : stopX(note.semitone);
+function notePosition(note: FingerboardNote, stringCount: number, fretted: boolean, maxStep: number) {
+  const x = fretted ? guitarNoteX(note.semitone, maxStep) : stopX(note.semitone, maxStep);
   const y = fretted ? guitarStringY(note.stringIndex) : stringY(note.stringIndex, x);
   return {
     gridColumn: note.semitone + 1,
@@ -73,7 +73,7 @@ const fingerboard = (
   </svg>
 );
 
-const guitarFretboard = (
+const guitarFretboard = (maxStep: number) => (
   <svg className="violin-instrument" viewBox={`0 ${-HEIGHT / 2} ${WIDTH} ${HEIGHT}`}
     preserveAspectRatio="none" aria-hidden="true">
     <defs>
@@ -85,17 +85,17 @@ const guitarFretboard = (
       </linearGradient>
     </defs>
     <rect x="0" y="-114" width={WIDTH} height="228" fill="url(#guitar-wood)" />
-    {Array.from({ length: 13 }, (_, fret) => (
-      <line key={fret} x1={fretX(fret)} x2={fretX(fret)}
+    {Array.from({ length: maxStep + 1 }, (_, fret) => (
+      <line key={fret} x1={fretX(fret, maxStep)} x2={fretX(fret, maxStep)}
         y1={-114} y2={114} stroke={fret === 0 ? "#e1d7c7" : "#b6aea6"}
         strokeWidth={fret === 0 ? 5 : 3} />
     ))}
-    {[3, 5, 7, 9, 12].map(fret => (
+    {[3, 5, 7, 9, 12, 15, 17].filter(fret => fret <= maxStep).map(fret => (
       <g key={fret} fill="#ded5c5" opacity=".85">
         {fret === 12 ? <>
-          <circle cx={guitarNoteX(fret)} cy={-38} r="5" />
-          <circle cx={guitarNoteX(fret)} cy={38} r="5" />
-        </> : <circle cx={guitarNoteX(fret)} cy="0" r="5" />}
+          <circle cx={guitarNoteX(fret, maxStep)} cy={-38} r="5" />
+          <circle cx={guitarNoteX(fret, maxStep)} cy={38} r="5" />
+        </> : <circle cx={guitarNoteX(fret, maxStep)} cy="0" r="5" />}
       </g>
     ))}
     {Array.from({ length: 6 }, (_, index) => (
@@ -113,17 +113,20 @@ interface Props {
   flats: boolean;
   highlight: boolean;
   fretted?: boolean;
+  overlay?: ReadonlyMap<string,string>;
+  root?: string;
   onPlay: (note: FingerboardNote) => void;
 }
 
-export default function FingerboardDiagram({ name, strings, selected, sounding, flats, highlight, fretted = false, onPlay }: Props) {
+export default function FingerboardDiagram({ name, strings, selected, sounding, flats, highlight, fretted = false, overlay, root, onPlay }: Props) {
+  const maxStep = strings[0].length - 1;
   return (
-    <div className="violin-stage" role="group" aria-label={`${name} strings, open to one octave`}>
-      <div className="violin-drawing">
-        {fretted ? guitarFretboard : fingerboard}
+    <div className="violin-stage" role="group" aria-label={`${name} strings, ${maxStep === 12 ? "open to one octave" : `open to ${maxStep} semitones`}`}>
+      <div className={`violin-drawing${maxStep > 12 ? " extended-drawing" : ""}`} style={{ "--columns": maxStep+1 } as React.CSSProperties}>
+        {fretted ? guitarFretboard(maxStep) : fingerboard}
         <div className="violin-markers" aria-hidden="true">
           {strings[0].map(({ semitone }) => (
-            <span key={semitone} style={{ left: `${(fretted ? guitarNoteX(semitone) : stopX(semitone)) / WIDTH * 100}%` }}>
+            <span key={semitone} style={{ left: `${(fretted ? guitarNoteX(semitone, maxStep) : stopX(semitone, maxStep)) / WIDTH * 100}%` }}>
               {semitone === 0 ? "Open" : semitone === 12 ? (fretted ? "12" : "Octave") : semitone}
             </span>
           ))}
@@ -131,6 +134,7 @@ export default function FingerboardDiagram({ name, strings, selected, sounding, 
         {strings.flat().map(note => {
           const isPlaying = sounding.has(note.id);
           const match = selected.midi % 12 === note.midi % 12;
+          const degree = overlay?.get(note.id);
           const pitch = pitchName(note.midi, flats);
           const spoken = spokenPitchName(note.midi, flats);
           const stringLabel = fretted ? pitchName(note.midi - note.semitone, flats) : note.stringName;
@@ -139,16 +143,19 @@ export default function FingerboardDiagram({ name, strings, selected, sounding, 
               key={note.id}
               type="button"
               className="violin-key"
-              style={notePosition(note, strings.length, fretted)}
-              data-selected={selected.id === note.id}
-              data-dim={highlight && !match && !isPlaying}
+              style={notePosition(note, strings.length, fretted, maxStep)}
+              data-selected={selected.id === note.id && (!overlay || !!degree)}
+              data-root={!!degree && degree === root}
+              data-overlay={!!degree}
+              data-open={note.semitone === 0}
+              data-dim={!!(overlay ? !degree : highlight && !match) && !isPlaying}
               aria-label={`${spoken}, ${stringLabel} string`}
               aria-pressed={isPlaying}
-              title={`${pitch} · ${stringLabel} string · MIDI ${note.midi}`}
+              title={`${pitch} · ${stringLabel} string · MIDI ${note.midi}${degree ? ` · ${degree}` : ""}`}
               onClick={() => onPlay(note)}
             >
               <span style={{ "--pitch": noteColor(note) } as React.CSSProperties}>
-                {pitchClass(note.midi, flats)}
+                {degree ?? pitchClass(note.midi, flats)}
               </span>
             </button>
           );

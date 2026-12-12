@@ -3,27 +3,28 @@ export const roots = [
 ];
 
 // Keep the main numeral on the baseline and set alterations above it.
-export const qualities = [
-  { name: "major", symbol: "" },
-  { name: "minor", symbol: "−" },
-  { name: "diminished", symbol: "°" },
-  { name: "augmented", symbol: "+" },
-  { name: "major seventh", symbol: "Δ7" },
-  { name: "dominant seventh", symbol: "7" },
-  { name: "minor seventh", symbol: "−7" },
-  { name: "fully diminished seventh", symbol: "°7" },
-  { name: "half-diminished seventh", symbol: "ø7" },
-  { name: "minor major seventh", symbol: "−Δ7" },
-  { name: "major sixth", symbol: "6" },
-  { name: "minor sixth", symbol: "−6" },
-  { name: "major ninth", symbol: "Δ9" },
-  { name: "dominant ninth", symbol: "9" },
-  { name: "dominant seventh flat nine", symbol: "7", upper: "♭9" },
-  { name: "dominant seventh sharp nine", symbol: "7", upper: "♯9" },
-  { name: "minor ninth", symbol: "−9" },
-  { name: "minor eleventh", symbol: "−11" },
-  { name: "major seventh sharp eleven", symbol: "Δ7", upper: "♯11" },
-  { name: "altered dominant", symbol: "7", upper: "alt" },
+export type ChordTone = readonly [number, string];
+export const qualities: { name: string; symbol: string; upper?: string; tones: readonly ChordTone[] }[] = [
+  { name: "major", symbol: "", tones: [[0,"R"],[4,"3"],[7,"5"]] },
+  { name: "minor", symbol: "−", tones: [[0,"R"],[3,"♭3"],[7,"5"]] },
+  { name: "diminished", symbol: "°", tones: [[0,"R"],[3,"♭3"],[6,"♭5"]] },
+  { name: "augmented", symbol: "+", tones: [[0,"R"],[4,"3"],[8,"♯5"]] },
+  { name: "major seventh", symbol: "Δ7", tones: [[0,"R"],[4,"3"],[7,"5"],[11,"7"]] },
+  { name: "dominant seventh", symbol: "7", tones: [[0,"R"],[4,"3"],[7,"5"],[10,"♭7"]] },
+  { name: "minor seventh", symbol: "−7", tones: [[0,"R"],[3,"♭3"],[7,"5"],[10,"♭7"]] },
+  { name: "fully diminished seventh", symbol: "°7", tones: [[0,"R"],[3,"♭3"],[6,"♭5"],[9,"♭♭7"]] },
+  { name: "half-diminished seventh", symbol: "ø7", tones: [[0,"R"],[3,"♭3"],[6,"♭5"],[10,"♭7"]] },
+  { name: "minor major seventh", symbol: "−Δ7", tones: [[0,"R"],[3,"♭3"],[7,"5"],[11,"7"]] },
+  { name: "major sixth", symbol: "6", tones: [[0,"R"],[4,"3"],[7,"5"],[9,"6"]] },
+  { name: "minor sixth", symbol: "−6", tones: [[0,"R"],[3,"♭3"],[7,"5"],[9,"6"]] },
+  { name: "major ninth", symbol: "Δ9", tones: [[0,"R"],[4,"3"],[7,"5"],[11,"7"],[2,"9"]] },
+  { name: "dominant ninth", symbol: "9", tones: [[0,"R"],[4,"3"],[7,"5"],[10,"♭7"],[2,"9"]] },
+  { name: "dominant seventh flat nine", symbol: "7", upper: "♭9", tones: [[0,"R"],[4,"3"],[7,"5"],[10,"♭7"],[1,"♭9"]] },
+  { name: "dominant seventh sharp nine", symbol: "7", upper: "♯9", tones: [[0,"R"],[4,"3"],[7,"5"],[10,"♭7"],[3,"♯9"]] },
+  { name: "minor ninth", symbol: "−9", tones: [[0,"R"],[3,"♭3"],[7,"5"],[10,"♭7"],[2,"9"]] },
+  { name: "minor eleventh", symbol: "−11", tones: [[0,"R"],[3,"♭3"],[7,"5"],[10,"♭7"],[2,"9"],[5,"11"]] },
+  { name: "major seventh sharp eleven", symbol: "Δ7", upper: "♯11", tones: [[0,"R"],[4,"3"],[7,"5"],[11,"7"],[6,"♯11"]] },
+  { name: "altered dominant", symbol: "7", upper: "alt", tones: [[0,"R"],[4,"3"],[10,"♭7"],[1,"♭9"],[3,"♯9"],[6,"♭5"],[8,"♯5"]] },
 ];
 
 // Hash the two coordinates separately so zooming never changes the chord at a point.
