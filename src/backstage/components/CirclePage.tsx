@@ -24,12 +24,10 @@ export default function CirclePage(){
  <svg viewBox="0 0 500 500" aria-label={root+" "+(view==="mode"?mode:quality)+" pitch circle"}>
  {positions.map(p=>{const n=notes.find(n=>n.pc===p.pc),tonic=p.pc===pc(root),label=circleRoot(p.pc),a=point(p.i,167);
  return <g key={p.pc} role="button" tabIndex={0} aria-label={"Select "+label} aria-pressed={tonic} className="circle-node" onClick={()=>setRoot(label)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setRoot(label);}}}>
- <path className="circle-wedge" d={sector(p.i,150,239)} fill={colors[p.pc]} fillOpacity={n?1:.22} stroke="white" strokeWidth="3"/>
- <path d={sector(p.i,view==="mode"?70:125,150)} fill={colors[p.pc]} fillOpacity={n ? .45 : .09} stroke="white" strokeWidth="2" />
- {tonic&&<path d={sector(p.i,151,237)} fill="none" stroke="#241c18" strokeWidth="3" pointerEvents="none"/>}
+ <path className="circle-wedge" d={sector(p.i,view==="mode"?70:150,239)} fill={colors[p.pc]} fillOpacity={n?1:.22} stroke="white" strokeWidth="3"/>
+ {tonic&&<path d={sector(p.i,view==="mode"?72:151,237)} fill="none" stroke="#241c18" strokeWidth="3" pointerEvents="none"/>}
  <text x={p.x} y={p.y+8} textAnchor="middle" fontSize="25" fontWeight={tonic?700:400} fill="#241c18" pointerEvents="none">{label}</text>
  {n&&<text x={a.x} y={a.y+4} textAnchor="middle" fontSize="12" pointerEvents="none">{n.degree}</text>}
- {view==="mode"&&<text x={point(p.i,110).x} y={point(p.i,110).y+5} textAnchor="middle" fontSize="15" pointerEvents="none">{displayPitch(mod(p.pc+9),root)}m</text>}
  </g>;})}
  {view==="chord"&&<polygon points={active.map(p=>{const a=point(p.i,125);return a.x+","+a.y;}).join(" ")} fill="#8a3027" fillOpacity=".12" stroke="#8a3027" strokeWidth="2.5" strokeLinejoin="round" pointerEvents="none"/>}
  {view==="mode"&&<><text x="250" y="244" textAnchor="middle" fontSize="40" fontFamily="Times New Roman">{root}</text><text x="250" y="270" textAnchor="middle" fontSize="17">{mode}</text></>}
