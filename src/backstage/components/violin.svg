@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 824">
+  <defs>
+    <!-- Striped spruce with a warm, worn varnish at the crown. -->
+    <radialGradient id="varnish" cx=".46" cy=".82" r=".74" gradientTransform="translate(0 .08) scale(1 .86)">
+      <stop stop-color="#dd8236"/><stop offset=".43" stop-color="#b54a1c"/>
+      <stop offset=".73" stop-color="#992e0a"/><stop offset=".93" stop-color="#75230d"/>
+      <stop offset="1" stop-color="#3d1106"/>
+    </radialGradient>
+    <linearGradient id="arch">
+      <stop stop-color="#301006" stop-opacity=".58"/><stop offset=".14" stop-color="#ff9235" stop-opacity=".5"/>
+      <stop offset=".3" stop-color="#e37023" stop-opacity=".08"/><stop offset=".5" stop-color="#73330e" stop-opacity=".48"/>
+      <stop offset=".75" stop-color="#ffca71" stop-opacity=".08"/><stop offset=".86" stop-color="#ec8e45" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#471c0a" stop-opacity=".58"/>
+    </linearGradient>
+    <linearGradient id="wood">
+      <stop stop-color="#351507"/><stop offset=".12" stop-color="#a04517"/><stop offset=".19" stop-color="#f89d49"/>
+      <stop offset=".32" stop-color="#a64a18"/><stop offset=".8" stop-color="#8b2f0f"/><stop offset="1" stop-color="#361405"/>
+    </linearGradient>
+    <linearGradient id="ebony">
+      <stop stop-color="#0d0b0a"/><stop offset=".009" stop-color="#797268"/><stop offset=".023" stop-color="#2b2826"/>
+      <stop offset=".064" stop-color="#403e39"/><stop offset=".18" stop-color="#2f2d2a"/>
+      <stop offset=".45" stop-color="#191818"/><stop offset=".72" stop-color="#171616"/>
+      <stop offset=".91" stop-color="#252321"/><stop offset=".985" stop-color="#403c39"/>
+      <stop offset=".995" stop-color="#191613"/><stop offset="1" stop-color="#080706"/>
+    </linearGradient>
+    <linearGradient id="turned" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#0e0b09"/><stop offset=".18" stop-color="#47433e"/><stop offset=".28" stop-color="#625d54"/>
+      <stop offset=".46" stop-color="#282522"/><stop offset=".86" stop-color="#0e0c0b"/><stop offset="1" stop-color="#1c1814"/>
+    </linearGradient>
+    <linearGradient id="maple" x1="0" y1="0" x2=".15" y2="1">
+      <stop stop-color="#ffdfa1"/><stop offset=".33" stop-color="#dfa45b"/><stop offset=".65" stop-color="#cf8b43"/>
+      <stop offset="1" stop-color="#74431e"/>
+    </linearGradient>
+    <radialGradient id="peg" cx=".42" cy=".24" r=".75">
+      <stop stop-color="#645d55"/><stop offset=".35" stop-color="#37332f"/>
+      <stop offset=".85" stop-color="#100f0d"/><stop offset="1" stop-color="#312a26"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".43 .011" numOctaves="3" seed="7"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="2.9" intercept="-1.16"/>
+        <feFuncG type="linear" slope="2.9" intercept="-1.16"/>
+        <feFuncB type="linear" slope="2.9" intercept="-1.16"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="shade" x="-.3" y="-.3" width="1.6" height="1.6">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <path id="belly" d="M300 453 C125 453 -19 481 -53 623 C-78 724 -1 738 -21 890 H621 C601 738 678 724 653 623 C619 481 475 453 300 453Z"/>
+    <clipPath id="edge"><use xlink:href="#belly"/></clipPath>
+    <path id="hole" transform="translate(-41 0) skewX(4) translate(-45 0)" d="M106 638 C103 673 82 704 71 753 L86 747 L69 762 C58 814 82 835 72 866 C64 893 22 900 14 878 C6 855 38 847 43 866 C58 846 47 815 51 776 L36 782 L52 766 C63 712 97 676 96 648 C93 651 88 652 84 652 A16 16 0 1 1 106 638Z"/>
+    <path id="board" d="M201 99 L399 99 442 702 Q300 690 158 702Z"/>
+    <clipPath id="face"><use xlink:href="#board"/></clipPath>
+    <pattern id="winding" width="4" height="8" patternUnits="userSpaceOnUse">
+      <path d="M1 0 L2 8" stroke="#fff" stroke-width="1.15" opacity=".53"/>
+    </pattern>
+  </defs>
+
+  <!-- The upper bouts extend beyond the crop. The paired dark lines are the purfling. -->
+  <use xlink:href="#belly" fill="url(#varnish)"/>
+  <g clip-path="url(#edge)">
+    <path fill="url(#arch)" d="M0 454H600V824H0Z"/>
+    <path filter="url(#grain)" opacity=".16" style="mix-blend-mode:soft-light" d="M0 452H600V824H0Z"/>
+    <path filter="url(#grain)" opacity=".10" style="mix-blend-mode:multiply" d="M0 452H600V824H0Z"/>
+    <use xlink:href="#belly" fill="none" stroke="#491707" stroke-width="42"/>
+    <use xlink:href="#belly" fill="none" stroke="#d98642" stroke-width="38"/>
+    <use xlink:href="#belly" fill="none" stroke="#321508" stroke-width="35"/>
+    <use xlink:href="#belly" fill="none" stroke="#8c320f" stroke-width="31"/>
+    <use xlink:href="#belly" fill="none" stroke="#531706" stroke-width="20"/>
+    <use xlink:href="#belly" fill="none" stroke="#c15c28" stroke-width="13"/>
+    <use xlink:href="#belly" fill="none" stroke="#fcad64" stroke-width="8"/>
+    <use xlink:href="#belly" fill="none" stroke="#501904" stroke-width="5"/>
+    <g fill="#170b06" stroke="#ffb156" stroke-width="2.8">
+      <use xlink:href="#hole" y="2"/><use xlink:href="#hole" transform="translate(600 2) scale(-1 1)"/>
+    </g>
+    <g fill="#150c08" stroke="#521c07" stroke-width="3">
+      <use xlink:href="#hole"/><use xlink:href="#hole" transform="translate(600 0) scale(-1 1)"/>
+    </g>
+    <path d="M300 701V824" stroke="#562105" stroke-opacity=".42"/>
+    <use xlink:href="#board" transform="translate(9 18)" filter="url(#shade)" fill="#290c02" opacity=".76"/>
+  </g>
+
+  <!-- Maple bridge, seen from slightly above the strings. -->
+  <path d="M164 778Q300 753 436 778L416 813H184Z" filter="url(#shade)" opacity=".55"/>
+  <path fill="url(#maple)" stroke="#783c14" stroke-width="2" fill-rule="evenodd" d="M164 762 Q300 743 436 762 L425 789 Q381 762 392 801 L360 805 Q300 787 240 805 L208 801 Q219 762 175 789Z M300 771 C281 754 275 775 300 785 C325 775 319 754 300 771Z M251 780 C250 762 216 769 227 778 Q233 785 251 780Z M349 780 C350 762 384 769 373 778 Q367 785 349 780Z"/>
+  <path d="M164 762Q300 743 436 762" stroke="#ffdf99" stroke-width="4" fill="none"/>
+  <path d="M167 768Q300 750 433 768" stroke="#af6427" stroke-width="2" fill="none"/>
+
+  <!-- A cropped pegbox, lower tuning peg, and the four silk windings. -->
+  <path d="M192 -5 H408 L399 100 H201Z" fill="#261609"/>
+  <rect x="144" y="3" width="289" height="28" rx="5" fill="url(#turned)"/>
+  <path d="M147 6 C124 6 101 -21 79 -17 C46 -14 48 41 78 45 C100 48 127 29 147 29Z" fill="url(#peg)" stroke="#100e0c" stroke-width="2"/>
+  <rect x="140" y="-2" width="18" height="38" rx="7" fill="url(#turned)"/>
+  <path d="M158 1V33 M165 2V32 M184 3V31" stroke="#c58440" stroke-width="3"/>
+  <path d="M191 -5H215L222 93H201Z M409 -5H385L378 93H399Z" stroke="#53210c" stroke-width="2" fill="url(#wood)"/>
+  <path d="M196 -5L205 92 M390 -5L383 86" stroke="#fab75b" stroke-width="3"/>
+  <rect x="225" y="1" width="30" height="33" rx="5" fill="#945329"/>
+  <rect x="225" y="1" width="30" height="33" rx="5" fill="url(#winding)"/>
+  <path d="M237 8L233 88 M265 -5L278 84 M338 -5L322 84 M362 -5L367 84" fill="none" stroke="#c5ac94" stroke-width="3"/>
+  <path d="M237 8L234 54 M265 -5L274 51 M338 -5L328 51 M362 -5L365 51" fill="none" stroke="#c7662b" stroke-width="5"/>
+  <path d="M265 -5L274 51" stroke="#485980" stroke-width="5"/>
+  <path d="M338 -5L328 51" stroke="#782b24" stroke-width="5"/>
+  <path d="M362 -5L365 51" stroke="#8e934c" stroke-width="5"/>
+
+  <!-- The fingerboard flares away from the nut. -->
+  <path fill="url(#wood)" d="M197 92H403L431 495H169Z"/>
+  <use xlink:href="#board" y="6" fill="#100c0a"/>
+  <use xlink:href="#board" fill="url(#ebony)" stroke="#0f0d0b" stroke-width="2"/>
+  <g clip-path="url(#face)">
+    <path filter="url(#grain)" opacity=".09" style="mix-blend-mode:soft-light" d="M155 96H445V704H155Z"/>
+    <path d="M204 111L161 701 M396 111L439 701" stroke="#ddcdc3" stroke-opacity=".33" stroke-width="2"/>
+  </g>
+  <path d="M200 103Q300 100 400 103L401 113H199Z" fill="#030201" opacity=".65"/>
+  <rect x="197" y="88" width="206" height="18" rx="3" stroke="#100f0c" stroke-width="2" fill="url(#turned)"/>
+  <path d="M200 91H400" stroke="#c7b9a7" stroke-width="1.5"/>
+</svg>

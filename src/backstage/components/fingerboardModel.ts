@@ -14,18 +14,19 @@ export const INSTRUMENTS: Record<string, InstrumentConfiguration> = {
   bassGuitar: { id: "bass-guitar", name: "Bass guitar", openStrings: [28, 33, 38, 43], semitones: 12 },
 };
 
-const PITCH_CLASSES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"] as const;
+const SHARPS = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"] as const;
+const FLATS = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"] as const;
 
-export function pitchClass(midi: number): string {
-  return PITCH_CLASSES[((midi % 12) + 12) % 12];
+export function pitchClass(midi: number, flats = false): string {
+  return (flats ? FLATS : SHARPS)[((midi % 12) + 12) % 12];
 }
 
-export function pitchName(midi: number): string {
-  return `${pitchClass(midi)}${Math.floor(midi / 12) - 1}`;
+export function pitchName(midi: number, flats = false): string {
+  return `${pitchClass(midi, flats)}${Math.floor(midi / 12) - 1}`;
 }
 
-export function spokenPitchName(midi: number): string {
-  return `${pitchClass(midi).replace("♯", " sharp ").trim()} ${Math.floor(midi / 12) - 1}`;
+export function spokenPitchName(midi: number, flats = false): string {
+  return `${pitchClass(midi, flats).replace("♯", " sharp").replace("♭", " flat")} ${Math.floor(midi / 12) - 1}`;
 }
 
 export function midiToFrequency(midi: number): number {
