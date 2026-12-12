@@ -1,20 +1,19 @@
 .violin-page {
-  --height: clamp(728px, 100vh - 92px, 848px);
-  --height: clamp(728px, 100svh - 92px, 848px);
   --ink: #241c18;
-  --muted: #6b6059;
+  --muted: #685e58;
   --rule: #e4ded8;
   --wine: #8a3027;
+  --gap: clamp(12px, 2.8vh, 28px);
   display: grid;
-  width: 100%;
+  width: min(96%, 1520px, max(970px, (100svh - 266px) * 3.85));
   min-width: 0;
-  max-width: 1110px;
-  grid-template-columns: minmax(0, calc(var(--height) * 600 / 824)) clamp(320px, 32vw, 388px);
-  grid-template-rows: 1fr auto 1fr;
-  column-gap: clamp(42px, 6vw, 90px);
-  justify-content: center;
+  max-height: calc(100svh - 96px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: var(--gap);
+  align-items: center;
   color: var(--ink);
-  font: 16px/1.5 Arial, Helvetica, sans-serif;
+  font: 1rem/1.5 Arial, Helvetica, sans-serif;
 }
 .violin-page *, .violin-page *::before, .violin-page *::after { box-sizing: border-box; }
 .violin-page p { margin: 0; }
@@ -29,54 +28,51 @@
   -webkit-tap-highlight-color: transparent;
 }
 .violin-page :focus-visible { outline: 2px solid var(--wine); outline-offset: 4px; }
-.violin-intro, .violin-settings, .violin-readout { grid-column: 2; }
-.violin-intro { align-self: end; padding-bottom: 32px; }
+.violin-intro { padding-right: 16px; }
 .violin-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
+  display: block;
+  width: fit-content;
   color: var(--wine);
-  font-size: 11px;
+  font-size: .75rem;
   font-weight: 600;
-  letter-spacing: .16em;
+  letter-spacing: .15em;
   text-transform: uppercase;
   text-decoration: none;
 }
 .violin-back:hover { text-decoration: underline; text-underline-offset: 4px; }
 .violin-intro h1 {
-  margin: 26px 0 22px;
-  font: 400 clamp(64px, 6.2vw, 80px)/.94 "Times New Roman", Times, serif;
-  letter-spacing: -.05em;
+  margin: 7px 0 9px;
+  font: 400 clamp(2.5rem, min(4.9vw, 8vh), 4.8rem)/1 "Times New Roman", Times, serif;
+  letter-spacing: -.045em;
 }
-.violin-intro h1 em { display: block; color: var(--wine); }
-.violin-intro p { max-width: 34ch; color: var(--muted); line-height: 1.6; }
-.violin-readout, .violin-setting, .violin-pitch {
+.violin-intro h1 em { color: var(--wine); }
+.violin-intro p { color: var(--muted); }
+.violin-readout, .violin-setting, .violin-settings, .violin-pitch, .violin-tuning {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 18px;
 }
 .violin-readout {
-  padding: 24px 0;
-  border-block: 1px solid var(--rule);
-  flex-wrap: wrap;
+  padding-left: clamp(20px, 3.4vw, 60px);
+  border-left: 1px solid var(--rule);
+  position: relative;
 }
-.violin-pitch { gap: 18px; line-height: 1.3; }
+.violin-pitch { line-height: 1.3; min-width: 238px; }
 .violin-pitch strong, .violin-page .violin-replay {
   display: grid;
   place-items: center;
   border-radius: 50%;
 }
 .violin-pitch strong {
-  width: 70px;
-  height: 70px;
-  font-size: 26px;
+  width: 66px;
+  height: 66px;
+  font-size: 1.55rem;
   font-weight: 500;
   letter-spacing: -.04em;
   transition: background-color .12s;
 }
-.violin-frequency { font: 400 30px/1.15 "Times New Roman", Times, serif; font-variant-numeric: tabular-nums; }
-.violin-position { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.violin-frequency { font: 400 1.875rem/1.1 "Times New Roman", Times, serif; font-variant-numeric: tabular-nums; }
+.violin-position { color: var(--muted); font-size: .875rem; margin-top: 5px; }
 .violin-page .violin-replay {
   width: 46px;
   height: 46px;
@@ -85,18 +81,18 @@
 }
 .violin-page .violin-replay:hover { background: var(--wine); }
 .violin-page .violin-replay:active { transform: scale(.94); }
-.violin-error { font-size: 14px; color: var(--wine); }
-.violin-settings { align-self: start; padding-top: 24px; }
-.violin-page .violin-setting { width: 100%; min-height: 44px; font-size: 15px; }
+.violin-error { font-size: .875rem; color: var(--wine); position: absolute; top: 100%; }
+.violin-settings { grid-column: 1 / -1; justify-content: space-between; }
+.violin-page .violin-setting { min-height: 44px; }
 .violin-spelling { display: flex; padding: 3px; border-radius: 9px; background: #f3f0ec; }
 .violin-spelling button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-width: 82px;
-  min-height: 34px;
-  font-size: 13px;
+  min-width: 88px;
+  min-height: 36px;
+  font-size: .875rem;
   color: var(--muted);
 }
 .violin-spelling b { font: 21px/1 "Times New Roman", Times, serif; }
@@ -107,7 +103,6 @@
   color: var(--ink);
 }
 .violin-spelling button:hover { color: var(--wine); }
-.violin-highlight { margin: 10px 0 20px; }
 .violin-highlight span { width: 44px; height: 26px; background: #d1cbc6; padding: 3px; border-radius: 14px; }
 .violin-highlight span::before {
   content: "";
@@ -121,53 +116,45 @@
 }
 .violin-highlight[aria-checked="true"] span { background: var(--wine); }
 .violin-highlight[aria-checked="true"] span::before { transform: translateX(18px); }
-.violin-tuning {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 22px;
-  border-top: 1px solid var(--rule);
-  color: var(--muted);
-  font-size: 13px;
-}
+.violin-tuning { gap: 10px; color: var(--muted); font-size: .875rem; }
 .violin-tuning svg { color: var(--wine); }
 
-/* The artwork, strings and touch targets share one coordinate system.
-   Narrow views crop the shoulders instead of shrinking the note buttons. */
 .violin-stage {
-  grid-area: 1 / 1 / 4 / 2;
-  height: var(--height);
-  display: flex;
-  justify-content: center;
+  grid-column: 1 / -1;
+  align-self: stretch;
   min-width: 0;
+  display: flex;
+  align-items: center;
   overflow: hidden;
-  border-radius: 16px;
-  background: radial-gradient(ellipse at 42% 22%, #fffcf6 0%, #f5f0e8 65%, #e8dfd2);
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 48% 30%, #fffcf6, #f5f1eb 75%, #ebe6dd);
   user-select: none;
 }
 .violin-drawing {
-  position: relative;
   flex: none;
-  height: 100%;
-  aspect-ratio: 600 / 824;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1480 / 560;
+  container-type: inline-size;
 }
-.violin-wood, .violin-strings {
-  position: absolute;
-  inset: 0;
+.violin-instrument {
+  display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.violin-wood { filter: drop-shadow(5px 7px 8px #361e0e36); }
+.violin-instrument image { filter: drop-shadow(1px 6px 7px #361e0e2e); }
+.violin-surface { fill: #242322; stroke: #141413; stroke-width: 2; }
 .violin-markers {
   fill: #645851;
-  font: 600 11px Arial, Helvetica, sans-serif;
-  letter-spacing: 1.6px;
+  font: 600 16px Arial, Helvetica, sans-serif;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
+  text-anchor: middle;
 }
-.violin-markers path { stroke: #b9aca0; }
+.violin-markers path { stroke: #b0a59b; fill: none; stroke-width: 1.3; }
 .violin-on-wood { fill: white; text-shadow: 0 1px 3px #251205; }
-.violin-on-wood path { stroke: #ffffffbc; }
+.violin-on-wood path { stroke: #ffffffcf; }
 .violin-page .violin-key {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -175,16 +162,18 @@
   place-items: center;
   outline: 0;
   color: #100f14;
+  width: 3.03%;
+  height: 7.8%;
+  border-radius: 50%;
 }
 .violin-key span {
   display: grid;
   place-items: center;
   background: var(--pitch);
-  height: 86%;
-  max-height: calc(var(--height) * .043);
+  width: 85%;
   aspect-ratio: 1;
   border-radius: 50%;
-  font-size: clamp(13px, var(--height) * .018, 15px);
+  font-size: clamp(12px, 1.24cqw, 17px);
   line-height: 1;
   font-weight: 600;
   box-shadow: inset 0 1px 1px #ffffff57, 0 1px 3px #000b;
@@ -196,10 +185,10 @@
   color: #dad6d2;
   box-shadow: inset 0 0 0 1px #ffffff26;
 }
-.violin-key[data-selected="true"] span { box-shadow: 0 0 0 2px #141316, 0 0 0 3.5px #fff; }
+.violin-key[data-selected="true"] span { box-shadow: 0 0 0 1.5px #141316, 0 0 0 3px #fff, 0 0 16px 4px var(--pitch); }
 .violin-key:focus-visible span { outline: 2px dashed white; outline-offset: 3px; }
 @media (hover: hover) {
-  .violin-key[data-dim]:hover:not([aria-pressed="true"]) span {
+  .violin-key[data-dim]:hover:not([aria-pressed="true"]):not([data-selected="true"]) span {
     background: var(--pitch);
     color: #100f14;
     transform: scale(1.07);
@@ -208,40 +197,89 @@
 }
 .violin-key[aria-pressed="true"] span {
   transform: scale(.94);
-  box-shadow: 0 0 0 3px white, 0 0 14px 4px #fff8;
+  box-shadow: 0 0 0 3px white, 0 0 12px 5px #fff9, 0 0 24px 5px var(--pitch);
 }
-@media (max-width: 1020px) {
-  .violin-markers { display: none; }
+@media (max-height: 680px) {
+  .violin-page { --gap: 12px; }
+  .violin-intro h1 { margin: 2px 0; }
 }
-@media (max-width: 790px) {
-  .violin-page {
-    --height: 796px;
-    grid-template-columns: minmax(0, 560px);
-    grid-template-rows: none;
-    gap: 0;
-  }
-  .violin-intro, .violin-stage, .violin-readout, .violin-settings { grid-area: auto; }
-  .violin-intro { padding: 0 0 16px; }
-  .violin-intro h1 { font-size: clamp(32px, 10vw, 54px); margin: 10px 0 6px; line-height: 1.05; }
-  .violin-intro h1 em { display: inline; }
-  .violin-intro p { font-size: 14px; max-width: none; line-height: 1.45; }
-  .violin-readout {
-    padding: 12px 0;
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: white;
-    margin-bottom: 12px;
-  }
-  .violin-pitch { gap: 12px; }
+@media (max-width: 990px) {
+  .violin-page { width: 100%; }
+  .violin-pitch { gap: 10px; min-width: 194px; }
+  .violin-readout { gap: 12px; padding-left: 16px; }
   .violin-pitch strong { width: 50px; height: 50px; font-size: 20px; }
   .violin-frequency { font-size: 23px; }
-  .violin-position { margin-top: 1px; font-size: 12px; }
-  .violin-key { scroll-margin-top: 100px; }
-  .violin-settings { padding-top: 16px; }
-  .violin-tuning { justify-content: center; padding: 16px 0; }
-  .violin-page .violin-setting { font-size: 14px; }
+  .violin-position { margin-top: 1px; font-size: .8125rem; }
+  .violin-setting { gap: 10px; }
+}
+@media (max-width: 780px) {
+  .violin-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    max-height: none;
+    gap: 14px;
+  }
+  .violin-intro { padding: 0; }
+  .violin-intro h1 { font-size: clamp(32px, 10vw, 48px); margin: 8px 0; }
+  .violin-readout { border: 0; padding: 0; justify-content: space-between; }
+  /* Keep the entire horizontal crop above four aligned rows on phones. */
+  .violin-drawing {
+    display: grid;
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+    grid-template-rows: auto repeat(4, clamp(40px, 8vw, 54px));
+    aspect-ratio: auto;
+    background: #242322;
+    padding-bottom: 6px;
+  }
+  .violin-instrument {
+    grid-column: 1 / -1;
+    height: auto;
+    margin-bottom: 6px;
+    background: #f7f3ee;
+  }
+  .violin-overlay { display: none; }
+  .violin-page .violin-key {
+    position: static;
+    transform: none;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background: linear-gradient(#bfbab5, #bfbab5) center / 100% 1px no-repeat;
+  }
+  .violin-key span {
+    width: min(87%, 38px);
+    font-size: clamp(10px, 3.1cqw, 16px);
+  }
+  .violin-key[data-selected="true"] span {
+    box-shadow: 0 0 0 1px #141316, 0 0 0 2px white, 0 0 10px 2px var(--pitch);
+  }
+  .violin-settings { flex-wrap: wrap; gap: 10px; }
+  .violin-tuning { padding: 4px 0; }
+  .violin-page .violin-setting { font-size: .875rem; }
   .violin-spelling button { min-width: 76px; min-height: 38px; }
+}
+@media (max-width: 560px) {
+  .violin-setting { width: 100%; justify-content: space-between; }
+}
+@media (orientation: landscape) and (min-width: 781px) and (max-height: 540px) {
+  .violin-page { --gap: 6px; max-height: calc(100svh - 64px); margin-block: -16px; }
+  .violin-intro h1 { font-size: 2rem; }
+  .violin-intro p { font-size: .875rem; }
+  .violin-page .violin-setting { font-size: .875rem; }
+  .violin-markers { font-size: 19px; }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .violin-page { width: min(100%, max(760px, (100svh - 208px) * 4)); }
+}
+@media (max-width: 560px) and (max-height: 800px) {
+  .violin-page { gap: 9px; }
+  .violin-intro p { font-size: .875rem; }
+}
+@media (max-width: 560px) and (max-height: 710px) {
+  .violin-page { margin-block: -14px; gap: 6px; }
+  .violin-intro h1 { margin: 3px 0; }
+  .violin-settings { gap: 4px; }
+  .violin-drawing { grid-template-rows: auto repeat(4, 36px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .violin-page *, .violin-page *::before { transition: none; }

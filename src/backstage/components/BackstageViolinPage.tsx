@@ -36,14 +36,9 @@ const BackstageViolinPage: React.FC = () => {
   return (
     <div className="violin-page">
       <header className="violin-intro">
-        <Link to="/backstage" className="violin-back">
-          <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" aria-hidden="true">
-            <path d="M17 7H2m6-6L2 7l6 6" />
-          </svg>
-          Backstage
-        </Link>
+        <Link to="/backstage" className="violin-back">Backstage</Link>
         <h1>Violin <em>fingerboard</em></h1>
-        <p>Tap a note to hear it. The same color marks that note in every octave.</p>
+        <p>Play a note to hear it. Matching colors show the same note across octaves.</p>
       </header>
 
       <div className="violin-readout">

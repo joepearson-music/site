@@ -2,37 +2,47 @@ import React from "react";
 import {
   FingerboardNote, getFingerboardNotes, INSTRUMENTS, pitchClass, pitchName, spokenPitchName,
 } from "./fingerboardModel";
-import violin from "./violin.svg";
+import violin from "./violin.webp";
 
-const WIDTH = 600;
-const HEIGHT = 824;
-const NUT = 101;
-const OCTAVE = 656;
-const BRIDGE = 756;
-
-// Use equal-tempered stopping distances within the playable octave. The
-// illustration compresses the unused length beyond it to show the bridge.
-function noteY(step: number) {
-  return step === 0 ? 63 : NUT + (OCTAVE - NUT) * 2 * (1 - 2 ** (-step / 12));
-}
-
-function stringX(index: number, y: number) {
-  const spread = 45 + (70 - 45) * Math.max(0, y - NUT) / (BRIDGE - NUT);
-  return WIDTH / 2 + (index - 1.5) * spread;
-}
-
+// Coordinates in the rotated photo. The crop ends at the bridge.
+const WIDTH = 1480;
+const HEIGHT = 560;
+const OPEN = 418;
+const OCTAVE = 1178;
 const strings = getFingerboardNotes(INSTRUMENTS.violin);
 export const openA = strings[2][0];
+
+// Expand the playable octave over the fingerboard, keeping the relative
+// spacing of the twelve equal-tempered stops. E is on top after rotation.
+function stopX(step: number) {
+  return OPEN + (OCTAVE - OPEN) * 2 * (1 - 2 ** (-step / 12));
+}
+
+function stringY(index: number, x: number) {
+  const spacing = 44 + 5 * (x - OPEN) / (OCTAVE - OPEN);
+  return (1.5 - index) * spacing;
+}
+
+// Match the four strings in the source image at both ends of the magnified area.
+function stringPath(index: number) {
+  const atNut = [19, 6, -8, -20][index];
+  const atBody = [64, 24, -22, -61][index];
+  const left = stringY(index, OPEN);
+  const right = stringY(index, OCTAVE);
+  return `M375 ${atNut} C394 ${atNut} 394 ${left} ${OPEN} ${left}
+    L${OCTAVE} ${right} C1220 ${right} 1235 ${atBody} 1270 ${atBody}`;
+}
+
 const positions = strings.flat().map(note => {
-  const y = noteY(note.semitone);
-  const gap = note.semitone === 12 ? y - noteY(11) : noteY(note.semitone + 1) - y;
+  const x = stopX(note.semitone);
+  const y = stringY(note.stringIndex, x);
   return {
     note,
     style: {
-      left: `${stringX(note.stringIndex, y) / WIDTH * 100}%`,
-      top: `${y / HEIGHT * 100}%`,
-      width: `${Math.min(54, stringX(2, y) - stringX(1, y)) / WIDTH * 100}%`,
-      height: `${Math.min(50, gap) / HEIGHT * 100}%`,
+      gridColumn: note.semitone + 1,
+      gridRow: 5 - note.stringIndex,
+      left: `${x / WIDTH * 100}%`,
+      top: `${(0.5 + y / HEIGHT) * 100}%`,
     },
   };
 });
@@ -52,35 +62,35 @@ export function stringName(note: FingerboardNote) {
 }
 
 const instrument = (
-  <>
-    <img className="violin-wood" src={violin} alt="" draggable={false} />
-    <svg className="violin-strings" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
-      {strings.map(([open], index) => {
-        const start = stringX(index, NUT);
-        const end = stringX(index, BRIDGE);
-        const gauge = [3.4, 2.8, 2.3, 1.8][index];
-        const d = `M${start} 60 V${NUT} L${end} ${BRIDGE} L${end + (1.5 - index) * 6} ${HEIGHT}`;
-        return (
-          <g key={open.id} fill="none">
-            <path d={d} stroke="#090706" strokeOpacity=".46" strokeWidth={gauge + 1.5} transform="translate(1.6 1)" />
-            <path d={d} stroke="#a99885" strokeWidth={gauge} />
-            <path d={d} stroke="#fff8e7" strokeWidth={gauge * 0.5} transform="translate(-.4 0)" />
-          </g>
-        );
-      })}
+  <svg className="violin-instrument" viewBox={`0 ${-HEIGHT / 2} ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+    <image href={violin} x="-408" y="34" width="806" height="2048" transform="rotate(-90)" />
+    {/* The wider playing surface keeps the four targets separate near the nut. */}
+    <g className="violin-overlay">
+      <path
+        className="violin-surface"
+        d="M375 -41 Q389 -91 418 -91 L1261 -105 Q1270 -105 1270 -96 V96 Q1270 105 1261 105 L418 91 Q389 91 375 41Z"
+      />
+      {strings.map(([open], index) => (
+        <path
+          key={open.id}
+          d={stringPath(index)} fill="none" stroke="#e6e1db" strokeOpacity=".72"
+          strokeWidth={3.3 - index * 0.38}
+        />
+      ))}
+      <path d="M455 -92V92" stroke="#9b9389" strokeWidth="4" />
       <g className="violin-markers">
-        <path d="M132 63H185 M414 97H468 M422 278H468" />
-        <text x="122" y="67" textAnchor="end">Open</text>
-        <text x="478" y="101">Nut</text>
-        <text x="478" y="282">Neck</text>
+        <path d="M418 -104V-139 M455 104V139 M690 -109V-139" />
+        <text x={OPEN} y="-153">Open</text>
+        <text x="690" y="-153">Neck</text>
+        <text x="455" y="163">Nut</text>
         <g className="violin-on-wood">
-          <path d="M132 656H149 M449 760H468" />
-          <text x="122" y="660" textAnchor="end">Octave</text>
-          <text x="478" y="764">Bridge</text>
+          <path d="M1178 -115V-139 M1460 91V106H1312V126" />
+          <text x={OCTAVE} y="-153">Octave</text>
+          <text x="1312" y="151">Bridge</text>
         </g>
       </g>
-    </svg>
-  </>
+    </g>
+  </svg>
 );
 
 interface Props {
