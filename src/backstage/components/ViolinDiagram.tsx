@@ -2,35 +2,23 @@ import React from "react";
 import {
   FingerboardNote, getFingerboardNotes, INSTRUMENTS, pitchClass, pitchName, spokenPitchName,
 } from "./fingerboardModel";
-import violin from "./violin.webp";
 
-// Coordinates in the rotated photo. The crop ends at the bridge.
+// The octave column sits just inside the crop to keep its buttons fully visible.
 const WIDTH = 1480;
-const HEIGHT = 560;
-const OPEN = 418;
-const OCTAVE = 1178;
+const HEIGHT = 320;
+const OPEN = 58;
+const OCTAVE = WIDTH - 58;
 const strings = getFingerboardNotes(INSTRUMENTS.violin);
 export const openA = strings[2][0];
 
-// Expand the playable octave over the fingerboard, keeping the relative
-// spacing of the twelve equal-tempered stops. E is on top after rotation.
+// The first octave spans half of the vibrating length, measured from the nut.
 function stopX(step: number) {
   return OPEN + (OCTAVE - OPEN) * 2 * (1 - 2 ** (-step / 12));
 }
 
 function stringY(index: number, x: number) {
-  const spacing = 44 + 5 * (x - OPEN) / (OCTAVE - OPEN);
+  const spacing = 31 + 8 * (x - OPEN) / (OCTAVE - OPEN);
   return (1.5 - index) * spacing;
-}
-
-// Match the four strings in the source image at both ends of the magnified area.
-function stringPath(index: number) {
-  const atNut = [19, 6, -8, -20][index];
-  const atBody = [64, 24, -22, -61][index];
-  const left = stringY(index, OPEN);
-  const right = stringY(index, OCTAVE);
-  return `M375 ${atNut} C394 ${atNut} 394 ${left} ${OPEN} ${left}
-    L${OCTAVE} ${right} C1220 ${right} 1235 ${atBody} 1270 ${atBody}`;
 }
 
 const positions = strings.flat().map(note => {
@@ -40,7 +28,7 @@ const positions = strings.flat().map(note => {
     note,
     style: {
       gridColumn: note.semitone + 1,
-      gridRow: 5 - note.stringIndex,
+      gridRow: 4 - note.stringIndex,
       left: `${x / WIDTH * 100}%`,
       top: `${(0.5 + y / HEIGHT) * 100}%`,
     },
@@ -62,34 +50,25 @@ export function stringName(note: FingerboardNote) {
 }
 
 const instrument = (
-  <svg className="violin-instrument" viewBox={`0 ${-HEIGHT / 2} ${WIDTH} ${HEIGHT}`} aria-hidden="true">
-    <image href={violin} x="-408" y="34" width="806" height="2048" transform="rotate(-90)" />
-    {/* The wider playing surface keeps the four targets separate near the nut. */}
-    <g className="violin-overlay">
-      <path
-        className="violin-surface"
-        d="M375 -41 Q389 -91 418 -91 L1261 -105 Q1270 -105 1270 -96 V96 Q1270 105 1261 105 L418 91 Q389 91 375 41Z"
+  <svg className="violin-instrument" viewBox={`0 ${-HEIGHT / 2} ${WIDTH} ${HEIGHT}`}
+    preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="ebony" x1="0" x2="0" y1="0" y2="1">
+        <stop stopColor="#141311" />
+        <stop offset=".3" stopColor="#302f2e" />
+        <stop offset=".8" stopColor="#201f1e" />
+        <stop offset="1" stopColor="#100f0e" />
+      </linearGradient>
+    </defs>
+    <path d="M0 -63 L1480 -79 V79 L0 63Z" fill="url(#ebony)" />
+    <path d={`M${OPEN} -63V63`} stroke="#b3aaa0" strokeWidth="4" />
+    {strings.map(([open], index) => (
+      <line key={open.id}
+        x1={0} y1={stringY(index, 0)}
+        x2={WIDTH} y2={stringY(index, WIDTH)}
+        stroke="#eee8df" strokeOpacity=".78" strokeWidth={2.3 - index * 0.32}
       />
-      {strings.map(([open], index) => (
-        <path
-          key={open.id}
-          d={stringPath(index)} fill="none" stroke="#e6e1db" strokeOpacity=".72"
-          strokeWidth={3.3 - index * 0.38}
-        />
-      ))}
-      <path d="M455 -92V92" stroke="#9b9389" strokeWidth="4" />
-      <g className="violin-markers">
-        <path d="M418 -104V-139 M455 104V139 M690 -109V-139" />
-        <text x={OPEN} y="-153">Open</text>
-        <text x="690" y="-153">Neck</text>
-        <text x="455" y="163">Nut</text>
-        <g className="violin-on-wood">
-          <path d="M1178 -115V-139 M1460 91V106H1312V126" />
-          <text x={OCTAVE} y="-153">Octave</text>
-          <text x="1312" y="151">Bridge</text>
-        </g>
-      </g>
-    </g>
+    ))}
   </svg>
 );
 
@@ -106,6 +85,13 @@ export default function ViolinDiagram({ selected, sounding, flats, highlight, on
     <div className="violin-stage" role="group" aria-label="Violin strings, open to one octave">
       <div className="violin-drawing">
         {instrument}
+        <div className="violin-markers" aria-hidden="true">
+          {strings[0].map(({ semitone }) => (
+            <span key={semitone} style={{ left: `${stopX(semitone) / WIDTH * 100}%` }}>
+              {semitone === 0 ? "Open" : semitone === 12 ? "Octave" : semitone}
+            </span>
+          ))}
+        </div>
         {positions.map(({ note, style }) => {
           const isPlaying = sounding.has(note.id);
           const match = selected.midi % 12 === note.midi % 12;
