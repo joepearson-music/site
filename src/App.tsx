@@ -14,6 +14,7 @@ import Lessons from "./pages/lessons"; // NEW
 import Backstage from "./backstage/Backstage";
 import BackstageFingerboardPage from "./backstage/components/BackstageFingerboardPage";
 import { INSTRUMENTS, fingerboardPath } from "./backstage/components/fingerboardModel";
+import CirclePage from "./backstage/components/CirclePage";
 import ChordBabel from "./backstage/components/ChordBabel";
 import Research from "./research/Research";
 import ResearchPaper from "./research/ResearchPaper";
@@ -105,6 +106,7 @@ const App: React.FC = () => (
         <Route path="/newmusic" element={<NewMusic />} />
         <Route path="/lessons" element={<Lessons />} /> {/* NEW */}
         <Route path="/backstage" element={<Backstage />} />
+        <Route path="/backstage/circle" element={<CirclePage />} />
         <Route path="/backstage/fretboard" element={<BackstageFingerboardPage />} />
         {["violin","viola","cello"].map(id => (
           <Route key={id} path={`/backstage/${id}`} element={<Navigate to={fingerboardPath(INSTRUMENTS[id])} replace />} />

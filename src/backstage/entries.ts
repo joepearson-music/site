@@ -6,6 +6,7 @@ import { BackstageEntry } from "./types";
  * absolute paths such as /backstage-media/<entry-id>/photo.jpg.
  */
 export const backstageEntries: BackstageEntry[] = [
+  { id: "2026-12-12-circle", title: "Circle of fifths", date: "2026-12-12", summary: [{text:"Explore diatonic modes and the geometry of chords."}], blocks: [{type:"link",href:"/backstage/circle",label:"Open the interactive circle"}] },
   {
     id: "2026-12-12-chordbabel",
     title: "Chord Progression of Babble",
