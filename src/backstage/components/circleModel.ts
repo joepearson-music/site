@@ -34,3 +34,10 @@ export function chordNotes(root:string,name:string){
 export function distinctTranspositions(pitches:number[]){
  return new Set(Array.from({length:12},(_,i)=>pitches.map(p=>mod(p+i)).sort((a,b)=>a-b).join(","))).size;
 }
+
+export const circleRoots=["C","G","D","A","E","B","F♯","D♭","A♭","E♭","B♭","F"];
+export function circleRoot(pitch:number){return circleRoots[mod(pitch*7)];}
+export function flatSide(root:string){return circleRoots.indexOf(root)>=7;}
+export function displayPitch(pitch:number,root:string){
+ return (flatSide(root)?["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"]:["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"])[mod(pitch)];
+}
