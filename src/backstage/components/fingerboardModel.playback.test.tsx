@@ -160,5 +160,8 @@ test("unified page preserves root and scale when switching instruments", () => {
   expect(notes.sort()).toEqual(["E♭","3","♭7","♯9"].sort());
   fireEvent.click(screen.getByRole("link", { name: "Guitar" }));
   expect(screen.getByLabelText("Chord")).toHaveValue("dominant seventh sharp nine");
-  expect(screen.getByLabelText("CAGED")).toHaveValue("C");
+  expect(screen.queryByLabelText("CAGED")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Scale" }));
+  fireEvent.change(screen.getByLabelText("Notes per string"), { target: { value: "2" } });
+  expect(document.querySelectorAll('[data-overlay="true"]')).toHaveLength(8);
 });

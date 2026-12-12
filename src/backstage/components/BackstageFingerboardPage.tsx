@@ -4,19 +4,19 @@ import {
   FINGERBOARDS, fingerboardPath, FingerboardNote, getFingerboardNotes, InstrumentConfiguration, midiToFrequency, pitchName,
 } from "./fingerboardModel";
 import { qualities, roots } from "./chordBabelModel";
-import { chordOverlays, scaleOverlays, SCALES, SHAPES, Shape } from "./fingerboardHarmony";
+import { chordOverlays, scaleOverlays, SCALES, NOTES_PER_STRING, NotesPerString, scaleOctaves } from "./fingerboardHarmony";
 import { useFingerboardAudio } from "./useFingerboardAudio";
 import FingerboardDiagram, { noteColor } from "./FingerboardDiagram";
 import "./BackstageFingerboardPage.css";
 
 type Mode = "Normal" | "Octaves" | "Chord" | "Scale";
-type Settings = { mode: Mode; root: string; chord: string; scale: string; shape: Shape; flats: boolean };
+type Settings = { mode: Mode; root: string; chord: string; scale: string; count: NotesPerString; flats: boolean };
 const modes: Mode[] = ["Normal","Octaves","Chord","Scale"];
 
 export default function BackstageFingerboardPage() {
   const [params] = useSearchParams();
   const instrument = FINGERBOARDS.find(i => i.id === params.get("instrument")) ?? FINGERBOARDS[3];
-  const [settings,setSettings] = useState<Settings>({mode:"Normal",root:"C",chord:"major",scale:"major",shape:"C",flats:false});
+  const [settings,setSettings] = useState<Settings>({mode:"Normal",root:"C",chord:"major",scale:"major",count:4,flats:false});
   function update(patch: Partial<Settings>) { setSettings(prev=>({...prev,...patch})); }
   useEffect(() => {
     const existing = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
@@ -33,11 +33,11 @@ export default function BackstageFingerboardPage() {
 }
 
 function InstrumentBoard({instrument,settings,update}: {instrument:InstrumentConfiguration;settings:Settings;update:(patch:Partial<Settings>)=>void}) {
-  const {mode,root,chord,scale,shape,flats} = settings;
-  const overlays = useMemo(()=>mode==="Chord"?chordOverlays(instrument,root,chord,shape):
-    mode==="Scale"?scaleOverlays(instrument,root,scale,shape):[],[instrument,mode,root,chord,scale,shape]);
+  const {mode,root,chord,scale,count,flats} = settings;
+  const overlays = useMemo(()=>mode==="Chord"?chordOverlays(instrument,root,chord):
+    mode==="Scale"?scaleOverlays(instrument,root,scale,count):[],[instrument,mode,root,chord,scale,count]);
   const overlayMode = mode==="Chord" || mode==="Scale";
-  const variantKey = [mode,root,chord,scale,shape].join("|");
+  const variantKey = [mode,root,chord,scale,count].join("|");
   const [variant,setVariant] = useState({key:"",index:0});
   const index = variant.key===variantKey ? Math.min(variant.index,Math.max(0,overlays.length-1)) : 0;
   const overlay = overlays[index];
@@ -84,14 +84,14 @@ function InstrumentBoard({instrument,settings,update}: {instrument:InstrumentCon
           <label>Root <select value={root} onChange={e=>update({root:e.target.value})}>{roots.map(r=><option key={r}>{r}</option>)}</select></label>
           {mode==="Chord" ? <label>Chord <select value={chord} onChange={e=>update({chord:e.target.value})}>{qualities.map(q=><option key={q.name} value={q.name}>{q.name}</option>)}</select></label> :
             <label>Scale <select value={scale} onChange={e=>update({scale:e.target.value})}>{Object.keys(SCALES).map(s=><option key={s}>{s}</option>)}</select></label>}
-          {instrument.fretted && <label>CAGED <select value={shape} onChange={e=>update({shape:e.target.value as Shape})}>{SHAPES.map(s=><option key={s}>{s}</option>)}</select></label>}
+          {mode==="Scale" && <label>Notes per string <select value={count} onChange={e=>update({count:Number(e.target.value) as NotesPerString})}>{NOTES_PER_STRING.map(n=><option key={n}>{n}</option>)}</select></label>}
           <div className="harmony-variant">
             <button type="button" aria-label="Previous voicing or route" disabled={index===0} onClick={()=>setVariant({key:variantKey,index:index-1})}>‹</button>
             <span>{mode==="Chord"?"Voicing":"Route"} {overlays.length?index+1:0} / {overlays.length}</span>
             <button type="button" aria-label="Next voicing or route" disabled={index+1>=overlays.length} onClick={()=>setVariant({key:variantKey,index:index+1})}>›</button>
           </div>
-          <p className="harmony-description" aria-live="polite">{overlay?overlay.description:"No candidate in this position. Try another CAGED shape or root."}
-            {mode==="Scale" ? " · Two octaves"+(scale==="melodic minor"?" · Ascending form":"") : instrument.fretted ? " · CAGED-based candidate" : " · Four strings · Roll or break chord"}
+          <p className="harmony-description" aria-live="polite">{overlay?overlay.description:"No route in the available range. Try another notes-per-string count or root."}
+            {mode==="Scale" ? (scaleOctaves(instrument,count)===2?" · Two octaves":" · One octave (string-count limit)")+(scale==="melodic minor"?" · Ascending form":"") : instrument.fretted ? " · Low to high positions" : " · Four strings · Roll or break chord"}
             {" · Fingering candidates, not verified fingerings"}</p>
         </>}
       </div>
