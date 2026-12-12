@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import App from "../../App";
-import { midiToFrequency, pitchClass, spokenPitchName } from "./fingerboardModel";
+import { midiToFrequency, pitchClass, pitchName, spokenPitchName } from "./fingerboardModel";
 
 const originalAudio = window.AudioContext;
 const start = jest.fn();
@@ -47,22 +47,23 @@ function renderBoard(path = "/backstage/violin") {
 }
 
 const tunings = [
-  { name: "Violin", open: [55, 62, 69, 76] },
-  { name: "Viola", open: [48, 55, 62, 69] },
-  { name: "Cello", open: [36, 43, 50, 57] },
+  { name: "Violin", slug: "violin", open: [55, 62, 69, 76] },
+  { name: "Viola", slug: "viola", open: [48, 55, 62, 69] },
+  { name: "Cello", slug: "cello", open: [36, 43, 50, 57] },
+  { name: "Guitar", slug: "fretboard", open: [40, 45, 50, 55, 59, 64] },
 ];
 
-test.each(tunings)("$name plays and identifies all 52 pitches and links to the other boards", ({ name, open }) => {
-  renderBoard(`/backstage/${name.toLowerCase()}`);
+test.each(tunings)("$name plays every pitch and links to the other boards", ({ name, slug, open }) => {
+  renderBoard(`/backstage/${slug}`);
   const board = screen.getByRole("group", { name: `${name} strings, open to one octave` });
   const readout = screen.getByRole("status");
   const keys = within(board).getAllByRole("button");
-  expect(keys).toHaveLength(52);
+  expect(keys).toHaveLength(open.length * 13);
   expect(start).not.toHaveBeenCalled();
   keys.forEach((key, index) => {
     const openMidi = open[Math.floor(index / 13)];
     const midi = openMidi + index % 13;
-    const string = pitchClass(openMidi);
+    const string = name === "Guitar" ? pitchName(openMidi) : pitchClass(openMidi);
     expect(key).toHaveAccessibleName(`${spokenPitchName(midi)}, ${string} string`);
     fireEvent.click(key);
     expect(frequency).toHaveBeenLastCalledWith(midiToFrequency(midi), 0);
@@ -70,9 +71,9 @@ test.each(tunings)("$name plays and identifies all 52 pitches and links to the o
     expect(readout).toHaveTextContent(`${Number(midiToFrequency(midi).toFixed(2))} Hz`);
     expect(readout).toHaveTextContent(`${string} string`);
   });
-  expect(start).toHaveBeenCalledTimes(52);
+  expect(start).toHaveBeenCalledTimes(open.length * 13);
   for (const other of tunings.filter(tuning => tuning.name !== name)) {
-    expect(screen.getByRole("link", { name: other.name })).toHaveAttribute("href", `/backstage/${other.name.toLowerCase()}`);
+    expect(screen.getByRole("link", { name: other.name })).toHaveAttribute("href", `/backstage/${other.slug}`);
   }
 });
 
@@ -115,4 +116,26 @@ test("respelling an accidental leaves playback and octave highlighting in sync",
   expect(screen.getByRole("status")).toHaveTextContent("B♭5");
   fireEvent.click(otherOctave);
   expect(frequency).toHaveBeenLastCalledWith(midiToFrequency(70), 0);
+});
+
+test("guitar uses parallel strings, labels each fret, and switches to cello", () => {
+  renderBoard("/backstage/fretboard");
+  const board = screen.getByRole("group", { name: "Guitar strings, open to one octave" });
+  const svg = board.querySelector("svg")!;
+  const lines = Array.from(svg.querySelectorAll("line")).filter(line => line.getAttribute("x1") !== line.getAttribute("x2"));
+  expect(lines).toHaveLength(6);
+  for (const line of lines) expect(line.getAttribute("y1")).toBe(line.getAttribute("y2"));
+  const fretWires = Array.from(svg.querySelectorAll("line")).filter(line => line.getAttribute("x1") === line.getAttribute("x2"));
+  expect(fretWires).toHaveLength(13);
+  const low = screen.getByRole("button", { name: "E 2, E2 string" });
+  const high = screen.getByRole("button", { name: "E 4, E4 string" });
+  expect(parseFloat(low.style.top)).toBeGreaterThan(parseFloat(high.style.top));
+  fireEvent.click(screen.getByRole("button", { name: "E 5, E4 string" }));
+  expect(screen.getByRole("status")).toHaveTextContent("E4 string · Fret 12");
+  fireEvent.click(screen.getByRole("link", { name: "Cello" }));
+  fireEvent.click(screen.getByRole("button", { name: "Play A3 again" }));
+  expect(frequency).toHaveBeenLastCalledWith(220, 0);
+  fireEvent.click(screen.getByRole("link", { name: "Guitar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Play A2 again" }));
+  expect(frequency).toHaveBeenLastCalledWith(110, 0);
 });

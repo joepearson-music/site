@@ -13,7 +13,7 @@ import Pre876876 from "./pages/pre876876";
 import Lessons from "./pages/lessons"; // NEW
 import Backstage from "./backstage/Backstage";
 import BackstageFingerboardPage from "./backstage/components/BackstageFingerboardPage";
-import { FINGERBOARDS } from "./backstage/components/fingerboardModel";
+import { FINGERBOARDS, fingerboardPath } from "./backstage/components/fingerboardModel";
 import ChordBabel from "./backstage/components/ChordBabel";
 import Research from "./research/Research";
 import ResearchPaper from "./research/ResearchPaper";
@@ -108,7 +108,7 @@ const App: React.FC = () => (
         {FINGERBOARDS.map(instrument => (
           <Route
             key={instrument.id}
-            path={`/backstage/${instrument.id}`}
+            path={fingerboardPath(instrument)}
             element={<BackstageFingerboardPage key={instrument.id} instrument={instrument} />}
           />
         ))}

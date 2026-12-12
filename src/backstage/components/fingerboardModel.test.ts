@@ -27,3 +27,18 @@ test("other tunings are data-driven, not hard-coded in the pitch mapper", () => 
   expect(getFingerboardNotes(INSTRUMENTS.cello)[0][0].name).toBe("C2");
   expect(getFingerboardNotes(INSTRUMENTS.bassGuitar)[0][0].name).toBe("E1");
 });
+
+test("standard guitar tuning maps every fret from E2 through E5", () => {
+  const strings = getFingerboardNotes(INSTRUMENTS.guitar);
+  expect(strings.map(row => row[0].name)).toEqual(["E2", "A2", "D3", "G3", "B3", "E4"]);
+  expect(strings.map(row => row[12].name)).toEqual(["E3", "A3", "D4", "G4", "B4", "E5"]);
+  expect(strings.flat()).toHaveLength(78);
+  const tuning = [40, 45, 50, 55, 59, 64];
+  strings.forEach((row, string) => row.forEach((note, fret) => {
+    expect(note.midi).toBe(tuning[string] + fret);
+    expect(midiToFrequency(note.midi)).toBeCloseTo(440 * 2 ** ((tuning[string] + fret - 69) / 12), 10);
+  }));
+  expect(midiToFrequency(40)).toBeCloseTo(82.406889, 5);
+  expect(midiToFrequency(64)).toBeCloseTo(329.627557, 5);
+  expect(midiToFrequency(76)).toBeCloseTo(659.255114, 5);
+});

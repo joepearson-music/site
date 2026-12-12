@@ -17,12 +17,24 @@ function stringY(index: number, x: number) {
   return (1.5 - index) * spacing;
 }
 
-function notePosition(note: FingerboardNote) {
-  const x = stopX(note.semitone);
-  const y = stringY(note.stringIndex, x);
+// Guitar frets use equal-tempered physical spacing; notes sit between fret wires.
+const GUITAR_NUT = 108;
+const GUITAR_END = WIDTH - 30;
+function fretX(fret: number) {
+  return GUITAR_NUT + (GUITAR_END - GUITAR_NUT) * 2 * (1 - 2 ** (-fret / 12));
+}
+function guitarNoteX(fret: number) {
+  return fret === 0 ? 54 : (fretX(fret - 1) + fretX(fret)) / 2;
+}
+function guitarStringY(index: number) {
+  return (2.5 - index) * 38;
+}
+function notePosition(note: FingerboardNote, stringCount: number, fretted: boolean) {
+  const x = fretted ? guitarNoteX(note.semitone) : stopX(note.semitone);
+  const y = fretted ? guitarStringY(note.stringIndex) : stringY(note.stringIndex, x);
   return {
     gridColumn: note.semitone + 1,
-    gridRow: 4 - note.stringIndex,
+    gridRow: stringCount - note.stringIndex,
     left: `${x / WIDTH * 100}%`,
     top: `${(0.5 + y / HEIGHT) * 100}%`,
   };
@@ -61,6 +73,38 @@ const fingerboard = (
   </svg>
 );
 
+const guitarFretboard = (
+  <svg className="violin-instrument" viewBox={`0 ${-HEIGHT / 2} ${WIDTH} ${HEIGHT}`}
+    preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="guitar-wood" x1="0" x2="0" y1="0" y2="1">
+        <stop stopColor="#36231d" />
+        <stop offset=".3" stopColor="#634235" />
+        <stop offset=".8" stopColor="#4c3027" />
+        <stop offset="1" stopColor="#2a1c18" />
+      </linearGradient>
+    </defs>
+    <rect x="0" y="-114" width={WIDTH} height="228" fill="url(#guitar-wood)" />
+    {Array.from({ length: 13 }, (_, fret) => (
+      <line key={fret} x1={fretX(fret)} x2={fretX(fret)}
+        y1={-114} y2={114} stroke={fret === 0 ? "#e1d7c7" : "#b6aea6"}
+        strokeWidth={fret === 0 ? 5 : 3} />
+    ))}
+    {[3, 5, 7, 9, 12].map(fret => (
+      <g key={fret} fill="#ded5c5" opacity=".85">
+        {fret === 12 ? <>
+          <circle cx={guitarNoteX(fret)} cy={-38} r="5" />
+          <circle cx={guitarNoteX(fret)} cy={38} r="5" />
+        </> : <circle cx={guitarNoteX(fret)} cy="0" r="5" />}
+      </g>
+    ))}
+    {Array.from({ length: 6 }, (_, index) => (
+      <line key={index} x1="0" x2={WIDTH} y1={guitarStringY(index)} y2={guitarStringY(index)}
+        stroke="#eee8df" strokeOpacity=".83" strokeWidth={2.8 - index * .36} />
+    ))}
+  </svg>
+);
+
 interface Props {
   name: string;
   strings: FingerboardNote[][];
@@ -68,18 +112,19 @@ interface Props {
   sounding: ReadonlySet<string>;
   flats: boolean;
   highlight: boolean;
+  fretted?: boolean;
   onPlay: (note: FingerboardNote) => void;
 }
 
-export default function FingerboardDiagram({ name, strings, selected, sounding, flats, highlight, onPlay }: Props) {
+export default function FingerboardDiagram({ name, strings, selected, sounding, flats, highlight, fretted = false, onPlay }: Props) {
   return (
     <div className="violin-stage" role="group" aria-label={`${name} strings, open to one octave`}>
       <div className="violin-drawing">
-        {fingerboard}
+        {fretted ? guitarFretboard : fingerboard}
         <div className="violin-markers" aria-hidden="true">
           {strings[0].map(({ semitone }) => (
-            <span key={semitone} style={{ left: `${stopX(semitone) / WIDTH * 100}%` }}>
-              {semitone === 0 ? "Open" : semitone === 12 ? "Octave" : semitone}
+            <span key={semitone} style={{ left: `${(fretted ? guitarNoteX(semitone) : stopX(semitone)) / WIDTH * 100}%` }}>
+              {semitone === 0 ? "Open" : semitone === 12 ? (fretted ? "12" : "Octave") : semitone}
             </span>
           ))}
         </div>
@@ -88,17 +133,18 @@ export default function FingerboardDiagram({ name, strings, selected, sounding, 
           const match = selected.midi % 12 === note.midi % 12;
           const pitch = pitchName(note.midi, flats);
           const spoken = spokenPitchName(note.midi, flats);
+          const stringLabel = fretted ? pitchName(note.midi - note.semitone, flats) : note.stringName;
           return (
             <button
               key={note.id}
               type="button"
               className="violin-key"
-              style={notePosition(note)}
+              style={notePosition(note, strings.length, fretted)}
               data-selected={selected.id === note.id}
               data-dim={highlight && !match && !isPlaying}
-              aria-label={`${spoken}, ${note.stringName} string`}
+              aria-label={`${spoken}, ${stringLabel} string`}
               aria-pressed={isPlaying}
-              title={`${pitch} · ${note.stringName} string · MIDI ${note.midi}`}
+              title={`${pitch} · ${stringLabel} string · MIDI ${note.midi}`}
               onClick={() => onPlay(note)}
             >
               <span style={{ "--pitch": noteColor(note) } as React.CSSProperties}>

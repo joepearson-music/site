@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  FINGERBOARDS, FingerboardNote, getFingerboardNotes, InstrumentConfiguration, midiToFrequency, pitchName,
+  FINGERBOARDS, fingerboardPath, FingerboardNote, getFingerboardNotes, InstrumentConfiguration, midiToFrequency, pitchName,
 } from "./fingerboardModel";
 import { useFingerboardAudio } from "./useFingerboardAudio";
 import FingerboardDiagram, { noteColor } from "./FingerboardDiagram";
@@ -10,7 +10,7 @@ import "./BackstageFingerboardPage.css";
 /** Standalone instrument view. The Backstage feed retains its compact grid. */
 export default function BackstageFingerboardPage({ instrument }: { instrument: InstrumentConfiguration }) {
   const strings = useMemo(() => getFingerboardNotes(instrument), [instrument]);
-  // Open A is A4 on violin and viola, A3 on cello.
+  // Select the open A in the instrument's own octave.
   const [selected, setSelected] = useState(() =>
     strings.find(([open]) => open.label === "A")?.[0] ?? strings[0][0]
   );
@@ -37,18 +37,18 @@ export default function BackstageFingerboardPage({ instrument }: { instrument: I
 
   const name = pitchName(selected.midi, flats);
   const hz = Number(midiToFrequency(selected.midi).toFixed(2));
-  const string = selected.stringName;
+  const string = instrument.fretted ? pitchName(selected.midi - selected.semitone, flats) : selected.stringName;
 
   return (
-    <div className="violin-page">
+    <div className={`violin-page${instrument.fretted ? " guitar-page" : ""}`}>
       <header className="violin-intro">
         <nav className="violin-links" aria-label="Fingerboards">
           <Link to="/backstage" className="violin-back">Backstage</Link>
           {FINGERBOARDS.filter(other => other.id !== instrument.id).map(other => (
-            <Link key={other.id} to={`/backstage/${other.id}`} className="violin-back">{other.name}</Link>
+            <Link key={other.id} to={fingerboardPath(other)} className="violin-back">{other.name}</Link>
           ))}
         </nav>
-        <h1>{`${instrument.name} `}<em>fingerboard</em></h1>
+        <h1>{`${instrument.name} `}<em>{instrument.fretted ? "fretboard" : "fingerboard"}</em></h1>
         <p>Play a note to hear it. Matching colors show the same note across octaves.</p>
       </header>
 
@@ -59,6 +59,7 @@ export default function BackstageFingerboardPage({ instrument }: { instrument: I
             <div className="violin-frequency">{hz} Hz</div>
             <div className="violin-position">
               {selected.semitone === 0 ? `Open ${string} string` :
+                instrument.fretted ? `${string} string · Fret ${selected.semitone}` :
                 `${string} string · ${selected.semitone} semitone${selected.semitone === 1 ? "" : "s"}`}
             </div>
           </div>
@@ -73,7 +74,7 @@ export default function BackstageFingerboardPage({ instrument }: { instrument: I
 
       <FingerboardDiagram
         name={instrument.name} strings={strings} selected={selected} sounding={sounding}
-        flats={flats} highlight={highlight} onPlay={play}
+        flats={flats} highlight={highlight} fretted={instrument.fretted} onPlay={play}
       />
 
       <div className="violin-settings">

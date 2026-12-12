@@ -4,18 +4,24 @@ export interface InstrumentConfiguration {
   name: string;
   openStrings: readonly number[]; // MIDI, lowest string first
   semitones: number;
+  fretted?: boolean;
+  routeSlug?: string;
 }
 
 export const INSTRUMENTS: Record<string, InstrumentConfiguration> = {
   violin: { id: "violin", name: "Violin", openStrings: [55, 62, 69, 76], semitones: 12 },
   viola: { id: "viola", name: "Viola", openStrings: [48, 55, 62, 69], semitones: 12 },
   cello: { id: "cello", name: "Cello", openStrings: [36, 43, 50, 57], semitones: 12 },
-  guitar: { id: "guitar", name: "Guitar", openStrings: [40, 45, 50, 55, 59, 64], semitones: 12 },
+  guitar: { id: "guitar", name: "Guitar", openStrings: [40, 45, 50, 55, 59, 64], semitones: 12, fretted: true, routeSlug: "fretboard" },
   bassGuitar: { id: "bass-guitar", name: "Bass guitar", openStrings: [28, 33, 38, 43], semitones: 12 },
 };
 
-// Only these instruments share the four-string Backstage diagram and navigation.
-export const FINGERBOARDS = [INSTRUMENTS.violin, INSTRUMENTS.viola, INSTRUMENTS.cello];
+// Instruments exposed in the Backstage navigation.
+export const FINGERBOARDS = [INSTRUMENTS.violin, INSTRUMENTS.viola, INSTRUMENTS.cello, INSTRUMENTS.guitar];
+
+export function fingerboardPath(instrument: InstrumentConfiguration): string {
+  return `/backstage/${instrument.routeSlug ?? instrument.id}`;
+}
 
 const SHARPS = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"] as const;
 const FLATS = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"] as const;

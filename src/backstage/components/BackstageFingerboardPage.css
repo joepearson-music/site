@@ -287,3 +287,37 @@
 @media (prefers-reduced-motion: reduce) {
   .violin-page *, .violin-page *::before { transition: none; }
 }
+
+/* Guitar only: six parallel strings and fret wires, with the original controls. */
+.guitar-page { max-height: none; }
+.guitar-page .violin-drawing { height: clamp(290px, 24vw, 370px); }
+.guitar-page .violin-markers { inset: 90% 0 auto; }
+.guitar-page .violin-markers span:last-child { font-size: inherit; font-weight: inherit; letter-spacing: normal; }
+.guitar-page .violin-key { height: 10.5%; }
+@media (max-width: 780px) {
+  .guitar-page .violin-drawing {
+    grid-template-rows: repeat(6, clamp(36px, 7vw, 48px)) 26px;
+    height: auto;
+    background: #4c3027;
+  }
+  .guitar-page .violin-key {
+    height: 100%;
+    border-right: 1px solid #b6aea6;
+  }
+  .guitar-page .violin-key:nth-child(13n + 3) { border-right: 3px solid #e1d7c7; }
+  .guitar-page .violin-markers {
+    display: grid;
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+    grid-row: 7;
+    grid-column: 1 / -1;
+    position: static;
+    align-items: center;
+    text-align: center;
+    color: #eee8df;
+  }
+  .guitar-page .violin-markers span { position: static; transform: none; }
+  .guitar-page .violin-markers span:first-child { font-size: 8px; letter-spacing: 0; }
+}
+@media (orientation: landscape) and (min-width: 781px) and (max-height: 540px) {
+  .guitar-page .violin-drawing { height: 250px; }
+}
