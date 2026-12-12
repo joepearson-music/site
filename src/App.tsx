@@ -1,6 +1,6 @@
 // src/App.tsx
 import React, { useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Link, Outlet } from "react-router-dom";
 import "./fonts.css";
 
 // Pages
@@ -13,10 +13,11 @@ import Pre876876 from "./pages/pre876876";
 import Lessons from "./pages/lessons"; // NEW
 import Backstage from "./backstage/Backstage";
 import BackstageViolinPage from "./backstage/components/BackstageViolinPage";
+import ChordBabel from "./backstage/components/ChordBabel";
 import Research from "./research/Research";
 import ResearchPaper from "./research/ResearchPaper";
 
-const App: React.FC = () => {
+const SiteLayout: React.FC = () => {
   useEffect(() => {
     document.title = "joepearson.music";
   }, []);
@@ -65,41 +66,48 @@ const App: React.FC = () => {
   };
 
   return (
-    <Router>
-      <div style={styles.mainContainer}>
-        <header style={styles.header}>
-          <nav style={styles.nav}>
-            {menuItems.map((item) => (
-              <Link key={item.path} to={item.path} style={styles.link}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </header>
+    <div style={styles.mainContainer}>
+      <header style={styles.header}>
+        <nav style={styles.nav}>
+          {menuItems.map((item) => (
+            <Link key={item.path} to={item.path} style={styles.link}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
 
-        <main style={styles.main}>
-          <Routes>
-            {/* Public routes */}
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/resume" element={<Resume />} />
-
-            {/* Unlisted research routes (accessible by direct URL only) */}
-            <Route path="/research" element={<Research />} />
-            <Route path="/research/on-temperament-and-tuning" element={<ResearchPaper />} />
-
-            {/* Hidden-but-real routes */}
-            <Route path="/selftitled" element={<SelfTitled />} />
-            <Route path="/pre876876" element={<Pre876876 />} />
-            <Route path="/newmusic" element={<NewMusic />} />
-            <Route path="/lessons" element={<Lessons />} /> {/* NEW */}
-            <Route path="/backstage" element={<Backstage />} />
-            <Route path="/backstage/violin" element={<BackstageViolinPage />} />
-          </Routes>
-        </main>
-      </div>
-    </Router>
+      <main style={styles.main}>
+        <Outlet />
+      </main>
+    </div>
   );
 };
+
+const App: React.FC = () => (
+  <Router>
+    <Routes>
+      <Route path="/backstage/chordbabel" element={<ChordBabel />} />
+      <Route element={<SiteLayout />}>
+        {/* Public routes */}
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/resume" element={<Resume />} />
+
+        {/* Unlisted research routes (accessible by direct URL only) */}
+        <Route path="/research" element={<Research />} />
+        <Route path="/research/on-temperament-and-tuning" element={<ResearchPaper />} />
+
+        {/* Hidden-but-real routes */}
+        <Route path="/selftitled" element={<SelfTitled />} />
+        <Route path="/pre876876" element={<Pre876876 />} />
+        <Route path="/newmusic" element={<NewMusic />} />
+        <Route path="/lessons" element={<Lessons />} /> {/* NEW */}
+        <Route path="/backstage" element={<Backstage />} />
+        <Route path="/backstage/violin" element={<BackstageViolinPage />} />
+      </Route>
+    </Routes>
+  </Router>
+);
 
 export default App;

@@ -7,6 +7,15 @@ import { BackstageEntry } from "./types";
  */
 export const backstageEntries: BackstageEntry[] = [
   {
+    id: "2026-12-12-chordbabel",
+    title: "Chord Progression of Babble",
+    date: "2026-12-12",
+    summary: [{ text: "Scroll through an endless chart of random chords. Click a chord to mark your place, or refresh for a new progression." }],
+    blocks: [
+      { type: "link", href: "/backstage/chordbabel", label: "Open the chord chart" }
+    ]
+  },
+  {
     id: "2026-12-06-rosebloom",
     title: "rosebloom",
     date: "2026-12-06",
