@@ -82,19 +82,42 @@ interface Props extends Score {
   alter?: number | null;
   onPlace?: (note: Pitch) => void;
   description?: string;
+  playing?: number;
 }
 
-export default function GrandStaff({ notes, fifths, alter, onPlace, description }: Props) {
+export default function GrandStaff({
+  notes,
+  fifths,
+  alter,
+  onPlace,
+  description,
+  melodic,
+  playing,
+}: Props) {
   const [cursor, setCursor] = useState<number | null>(null);
   const at = (step: number) => (alter == null ? inKey(step, fifths) : pitch(step, alter));
   const preview = cursor !== null && onPlace ? at(cursor) : null;
   const visible =
     preview && !notes.some((n) => n.step === preview.step) ? sortNotes([...notes, preview]) : notes;
-  const positions = layout(visible, fifths);
+  // Give every degree of a scale its own horizontal slot and ledger lines.
+  const first = 122 + 16 * Math.abs(fifths);
+  const positions = melodic
+    ? notes.map((n, i) => {
+        const x = first + (i * (506 - first)) / Math.max(1, notes.length - 1);
+        return {
+          n,
+          x,
+          y: pos(n.step),
+          column: n.alter === inKey(n.step, fifths).alter ? -1 : 0,
+          signX: x - 14,
+        };
+      })
+    : layout(visible, fifths);
   const ledger = new Map<number, number[]>();
-  positions.forEach(({ n, x }) =>
-    ledgerSteps(n.step).forEach((s) => ledger.set(s, [...(ledger.get(s) ?? []), x])),
-  );
+  if (!melodic)
+    positions.forEach(({ n, x }) =>
+      ledgerSteps(n.step).forEach((s) => ledger.set(s, [...(ledger.get(s) ?? []), x])),
+    );
   function pointer(e: React.PointerEvent<SVGSVGElement>) {
     const matrix = e.currentTarget.getScreenCTM();
     if (!matrix) return null;
@@ -178,8 +201,12 @@ export default function GrandStaff({ notes, fifths, alter, onPlace, description 
           <g
             key={n.step}
             data-head={n === preview ? "preview" : "note"}
-            fill={n === preview ? "#b78378" : "currentColor"}
+            fill={n === preview ? "#b78378" : n.midi === playing ? "#a9352c" : "currentColor"}
           >
+            {melodic &&
+              ledgerSteps(n.step).map((s) => (
+                <path key={s} d={`M${x - 15} ${pos(s)}h30`} stroke="currentColor" strokeWidth="2" />
+              ))}
             {column >= 0 && (
               <text x={signX} y={y} textAnchor="end">
                 {marks[n.alter + 2]}

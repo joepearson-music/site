@@ -11,6 +11,8 @@ import CircleWheel from "../backstage/components/CircleWheel";
 import { circleRoot, mod } from "../backstage/components/circleModel";
 import "../backstage/components/BackstageFingerboardPage.css";
 import GrandStaff from "./GrandStaff";
+import Piano from "./Piano";
+import { useScalePlayer } from "./useScalePlayer";
 import MidiInput from "./MidiInput";
 import {
   Pitch,
@@ -32,19 +34,22 @@ import {
   readScore,
   signatures,
   spellMidiChord,
+  scoreUrl,
 } from "./pitch";
 
 export default function Editor() {
   const [params] = useSearchParams();
   const [score, setScore] = useState(() => readScore(params));
   const { notes, fifths } = score;
-  const [stack, setStack] = useState(notes.length > 1);
+  const [stack, setStack] = useState(!score.melodic && notes.length > 1);
+  const [keyboard, setKeyboard] = useState(params.get("instrument") === "keyboard");
   const [alter, setAlter] = useState<number | null>(null);
   const [instrument, setInstrument] = useState(
     FINGERBOARDS.find((n) => n.id === params.get("instrument")) ?? FINGERBOARDS[3],
   );
   const [notice, setNotice] = useState("");
-  const { sounding, playNote, audioError } = useFingerboardAudio();
+  const { sounding, playNote, audioError, stopNotes } = useFingerboardAudio();
+  const { playing, toggle } = useScalePlayer(notes, playNote, stopNotes);
   const strings = getFingerboardNotes(instrument);
   const board = strings.flat();
   const [base] = notes;
@@ -94,7 +99,7 @@ export default function Editor() {
   function enterString(midi: number) {
     const current = notes.find((n) => n.midi === midi);
     const n = current ?? fromMidi(midi, fifths);
-    if (stack && !current && notes.some((p) => p.step === n.step)) {
+    if (stack && !current && (keyboard || notes.some((p) => p.step === n.step))) {
       const resolved = spellMidiChord([...notes.map((p) => p.midi), midi], fifths);
       if (!resolved) {
         setNotice("These pitches need another staff position.");
@@ -113,6 +118,7 @@ export default function Editor() {
       play(next);
     }
   }
+  const keyboardLink = scoreUrl(score, "keyboard", "/theory/keyboard");
   const path = fingerboardPath(instrument);
   const fullBoard = base
     ? path + (path.includes("?") ? "&" : "?") + "note=" + base.midi + (base.alter < 0 ? "&flats=1" : "")
@@ -158,17 +164,31 @@ export default function Editor() {
       </div>
       <div className="th-workbench">
         <div className="th-manuscript">
-          <GrandStaff {...score} alter={alter} onPlace={enter} />
+          <GrandStaff {...score} alter={alter} onPlace={enter} playing={playing} />
           <div className="th-reading">
-            <button className="th-play" disabled={!base} onClick={() => play(notes)}>
-              <span className="th-triangle" aria-hidden="true" /> Play
+            <button
+              className="th-play"
+              disabled={!base}
+              onClick={score.melodic ? toggle : () => play(notes)}
+            >
+              {playing === undefined ? (
+                <>
+                  <span className="th-triangle" aria-hidden="true" /> Play
+                </>
+              ) : (
+                "Stop"
+              )}
             </button>
             <div className="th-pitches" aria-live="polite">
               {notes.map((n) => (
                 <button
                   key={n.step}
                   className="th-pitch"
-                  onClick={() => write(notes.filter((p) => p !== n))}
+                  onClick={() =>
+                    score.melodic
+                      ? setScore({ ...score, notes: notes.filter((p) => p !== n) })
+                      : write(notes.filter((p) => p !== n))
+                  }
                   aria-label={"Remove " + label(n)}
                   title={"Remove " + label(n) + " · MIDI " + n.midi}
                 >
@@ -176,7 +196,7 @@ export default function Editor() {
                   {label(n)} <span>×</span>
                 </button>
               ))}
-              <span>{describe(notes)}</span>
+              <span>{score.melodic ? "Scale" : describe(notes)}</span>
             </div>
             <button className="th-text" disabled={!base} onClick={() => write([])}>
               Clear
@@ -216,9 +236,11 @@ export default function Editor() {
             <small>{base ? "From " + label(base) : "Place a note first"}</small>
           </div>
           <p className="th-hint">
-            {stack
-              ? "Tap the staff or a string to add or remove a pitch."
-              : "Tap the staff or a string to place a note. Choose Stack to add more."}
+            {score.melodic
+              ? "Play the scale or place a note to start a new voicing."
+              : stack
+                ? "Tap the staff or instrument to add or remove a pitch."
+                : "Tap the staff or instrument to place a note. Choose Stack to add more."}
           </p>
           {(notice || audioError) && <p role="status">{notice || audioError}</p>}
         </div>
@@ -248,36 +270,61 @@ export default function Editor() {
         <div className="th-instrument-bar">
           <div role="group" aria-label="Instrument" className="th-instruments">
             {[FINGERBOARDS[3], ...FINGERBOARDS.slice(0, 3)].map((i) => (
-              <button key={i.id} aria-pressed={i.id === instrument.id} onClick={() => setInstrument(i)}>
+              <button
+                key={i.id}
+                aria-pressed={!keyboard && i.id === instrument.id}
+                onClick={() => {
+                  setKeyboard(false);
+                  setInstrument(i);
+                }}
+              >
                 {i.name}
               </button>
             ))}
+            <button aria-pressed={keyboard} onClick={() => setKeyboard(true)}>
+              Keyboard
+            </button>
           </div>
-          <Link to={fullBoard}>
-            Full {instrument.fretted ? "fretboard" : "fingerboard"}
+          <Link to={keyboard ? keyboardLink : fullBoard}>
+            Full {keyboard ? "keyboard" : instrument.fretted ? "fretboard" : "fingerboard"}
             <span className="th-external" aria-hidden="true" />
           </Link>
         </div>
-        <div className={"violin-page th-board" + (instrument.fretted ? " guitar-page" : "")}>
-          <FingerboardDiagram
-            name={instrument.name}
-            strings={strings}
-            selected={matches[0] ?? board[0]}
-            sounding={new Set(active.map((f) => f.id))}
-            flats={fifths < 0}
-            highlight={false}
-            fretted={instrument.fretted}
-            overlay={overlay}
-            spellings={labels}
-            onPlay={(f) => enterString(f.midi)}
+        {keyboard ? (
+          <Piano
+            notes={notes}
+            fifths={fifths}
+            active={new Set(Array.from(sounding, Number))}
+            onDown={(midi, held) => {
+              if (!stack && held.length > 1) enterMidi(held, midi);
+              else enterString(midi);
+            }}
+            onClear={() => write([])}
           />
-        </div>
-        <p className="th-hint" role="status">
-          {missing.length > 0
-            ? "Outside the displayed range: " + missing.map(label).join(", ") + ". "
-            : ""}
-          Concert pitch · All matching positions are shown.
-        </p>
+        ) : (
+          <>
+            <div className={"violin-page th-board" + (instrument.fretted ? " guitar-page" : "")}>
+              <FingerboardDiagram
+                name={instrument.name}
+                strings={strings}
+                selected={matches[0] ?? board[0]}
+                sounding={new Set(active.map((f) => f.id))}
+                flats={fifths < 0}
+                highlight={false}
+                fretted={instrument.fretted}
+                overlay={overlay}
+                spellings={labels}
+                onPlay={(f) => enterString(f.midi)}
+              />
+            </div>
+            <p className="th-hint" role="status">
+              {missing.length > 0
+                ? "Outside the displayed range: " + missing.map(label).join(", ") + ". "
+                : ""}
+              Concert pitch · All matching positions are shown.
+            </p>
+          </>
+        )}
       </div>
     </section>
   );

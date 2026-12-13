@@ -34,7 +34,7 @@
   outline: 2px solid var(--wine);
   outline-offset: 3px;
 }
-.theory :is(button, select):not(.violin-key) {
+.theory :is(button, select):not(.violin-key, .th-piano-key) {
   font: inherit;
   font-size: 14px;
   color: var(--ink);
@@ -46,27 +46,27 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.theory select:not(.violin-key) {
+.theory select:not(.violin-key, .th-piano-key) {
   padding: 6px 8px;
   max-width: 100%;
 }
-.theory :is(button, select):not(.violin-key):disabled {
+.theory :is(button, select):not(.violin-key, .th-piano-key):disabled {
   cursor: default;
   opacity: 0.48;
 }
-.theory button:not(.violin-key):not(:disabled):hover {
+.theory button:not(.violin-key, .th-piano-key):not(:disabled):hover {
   background: var(--paper);
   color: var(--wine);
   border-color: #bea398;
 }
-.theory button:is(.th-play, .th-primary):not(.violin-key),
+.theory button:is(.th-play, .th-primary):not(.violin-key, .th-piano-key),
 .theory .th-segment button[aria-pressed="true"],
 .theory .th-midi[aria-pressed="true"] {
   background: var(--ink);
   color: white;
   border-color: var(--ink);
 }
-.theory button:is(.th-play, .th-primary):not(.violin-key):not(:disabled):hover {
+.theory button:is(.th-play, .th-primary):not(.violin-key, .th-piano-key):not(:disabled):hover {
   background: var(--wine);
   color: white;
   border-color: var(--wine);
@@ -75,8 +75,8 @@
   font-size: 0.77em;
   margin-right: 4px;
 }
-.theory button.th-text:not(.violin-key),
-.theory button.th-reset:not(.violin-key) {
+.theory button.th-text:not(.violin-key, .th-piano-key),
+.theory button.th-reset:not(.violin-key, .th-piano-key) {
   border: 0;
   padding: 5px;
   background: none;
@@ -147,7 +147,7 @@
 .th-segment {
   display: flex;
 }
-.theory .th-segment button:not(.violin-key) {
+.theory .th-segment button:not(.violin-key, .th-piano-key) {
   border-radius: 0;
 }
 .theory .th-segment button:first-child {
@@ -220,7 +220,7 @@
   padding-left: 4px;
   font: 18px var(--serif);
 }
-.theory button.th-pitch:not(.violin-key) {
+.theory button.th-pitch:not(.violin-key, .th-piano-key) {
   min-height: 32px;
   display: inline-flex;
   gap: 6px;
@@ -277,7 +277,7 @@
   display: flex;
   gap: 22px;
 }
-.theory .th-instruments button:not(.violin-key) {
+.theory .th-instruments button:not(.violin-key, .th-piano-key) {
   font: 21px var(--serif);
   border-radius: 0;
   padding: 4px 0;
@@ -286,7 +286,7 @@
   border-bottom: 2px solid transparent;
   color: var(--muted);
 }
-.theory .th-instruments button[aria-pressed="true"]:not(.violin-key) {
+.theory .th-instruments button[aria-pressed="true"]:not(.violin-key, .th-piano-key) {
   color: var(--wine);
   border-bottom-color: var(--wine);
 }
@@ -349,7 +349,7 @@
 .th-total span {
   color: var(--muted);
 }
-.theory button.th-reset:not(.violin-key) {
+.theory button.th-reset:not(.violin-key, .th-piano-key) {
   font-size: 22px;
   line-height: 1;
 }
@@ -377,12 +377,12 @@
   letter-spacing: 0.09em;
   margin: 0 0 12px;
 }
-.theory .th-answers button:not(.violin-key) {
+.theory .th-answers button:not(.violin-key, .th-piano-key) {
   font: 23px var(--serif);
   padding: 6px 0;
   min-height: 52px;
 }
-.theory .th-answers button:disabled:not(.violin-key) {
+.theory .th-answers button:disabled:not(.violin-key, .th-piano-key) {
   opacity: 0.65;
 }
 .theory .th-answers button[data-status="right"]:disabled {
@@ -514,7 +514,7 @@
   .th-answers {
     gap: 4px;
   }
-  .theory .th-answers button:not(.violin-key) {
+  .theory .th-answers button:not(.violin-key, .th-piano-key) {
     font-size: 20px;
     min-height: 44px;
   }
@@ -538,7 +538,7 @@
   }
 }
 @media (max-width: 480px) {
-  .theory .th-toolbar :is(button, select):not(.violin-key) {
+  .theory .th-toolbar :is(button, select):not(.violin-key, .th-piano-key) {
     padding: 6px 7px;
     font-size: 13px;
   }
@@ -559,7 +559,7 @@
   .th-build {
     gap: 5px;
   }
-  .th-build select:not(.violin-key) {
+  .th-build select:not(.violin-key, .th-piano-key) {
     width: calc(50% - 3px);
     font-size: 13px;
   }
@@ -581,7 +581,7 @@
   .th-instruments {
     gap: 14px;
   }
-  .theory .th-instruments button:not(.violin-key) {
+  .theory .th-instruments button:not(.violin-key, .th-piano-key) {
     font-size: 19px;
   }
 }
@@ -714,5 +714,386 @@
   }
   .theory .th-toolbar .th-acc button:not(:first-child) {
     width: 26px;
+  }
+}
+.th-heading nav {
+  gap: clamp(12px, 2.1vw, 27px);
+}
+.th-instruments {
+  flex-wrap: wrap;
+}
+.th-named-answers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.theory .th-named-answers button:not(.violin-key) {
+  font-size: 20px;
+  padding: 8px 5px;
+  line-height: 1.1;
+}
+.th-named-answers button:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+
+.th-keyboard-reading {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(16px, 5vw, 64px);
+  align-items: center;
+  margin: 0 0 22px;
+}
+.th-keyboard-reading > div {
+  border-left: 1px solid var(--rule);
+  padding: 12px 0 12px clamp(20px, 4vw, 46px);
+}
+.th-keyboard-reading .th-score {
+  max-height: clamp(185px, 29vh, 294px);
+}
+.th-keyboard h2 {
+  font: 400 clamp(28px, 3vw, 38px) / 1.15 var(--serif);
+  letter-spacing: -0.025em;
+  margin: 0 0 12px;
+}
+.th-keyboard p {
+  color: var(--muted);
+  margin: 8px 0 14px;
+  max-width: 40ch;
+}
+.th-keyboard > .th-hint {
+  max-width: none;
+  text-align: center;
+  margin-top: 18px;
+}
+.th-live-notes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-height: 120px;
+  overflow: auto;
+}
+.th-live-notes:not(:empty) {
+  margin: 12px 0;
+}
+.th-live-notes span {
+  display: inline-block;
+  min-width: 40px;
+  text-align: center;
+  padding: 5px 8px;
+  font-size: 15px;
+  border-radius: 5px;
+}
+.th-keyboard-reading a {
+  font-size: 14px;
+}
+.th-piano {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  user-select: none;
+}
+.th-piano input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  accent-color: var(--wine);
+}
+.th-keys-window {
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: solid #282423;
+  border-width: 7px 4px 4px;
+  border-radius: 6px;
+  background: #241e19;
+  box-shadow: 0 2px 2px #241c1818;
+}
+.th-keys-window::-webkit-scrollbar {
+  display: none;
+}
+.th-keys {
+  position: relative;
+  isolation: isolate;
+  height: clamp(146px, 21vh, 196px);
+  border-top: 3px solid #95322b;
+  touch-action: none;
+}
+.th-piano-key {
+  position: absolute;
+  top: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  font:
+    normal clamp(10px, 1.05vw, 13px) / 1 Arial,
+    sans-serif;
+  border: solid #332d29;
+  border-width: 0 1px 1px 0;
+  border-radius: 0 0 3px 3px;
+  color: var(--muted);
+  background: linear-gradient(#ddd9d3 0%, #f8f7f4 16%, #fff 70%);
+  box-shadow:
+    inset 0 -5px 0 #e1ded8,
+    inset 0 -6px 0 #bdb9b3,
+    inset 1px 0 2px #0001;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.th-piano-key span {
+  margin: 6px 0 16px;
+  min-height: 1em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.th-piano-key[data-black="true"] {
+  height: 62%;
+  z-index: 1;
+  color: #fdfdfb;
+  font-size: 11px;
+  background: linear-gradient(90deg, #121111, #343131 20%, #201e1e 85%, #100e0e);
+  border: 1px solid #120f0f;
+  box-shadow:
+    inset 0 -6px 0 #131211,
+    inset 0 -8px 1px #565351,
+    1px 3px 3px #0005;
+}
+.th-piano-key[data-black="true"] span {
+  margin-bottom: 14px;
+}
+.th-piano-key i {
+  display: block;
+  width: min(75%, 15px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tint);
+  box-shadow: 0 0 0 1px #0002;
+  pointer-events: none;
+}
+.th-piano-key[data-selected="true"][data-black="false"] {
+  background: linear-gradient(#ddd9d3, #fff 40%, color-mix(in srgb, var(--tint) 36%, white));
+  color: #211712;
+}
+.th-piano-key[aria-pressed="true"] {
+  background: linear-gradient(#ffffff55, #ffffff00), var(--tint) !important;
+  box-shadow:
+    inset 0 4px 10px #0002,
+    inset 0 -3px 0 #0004;
+  color: #241c18;
+}
+.th-piano-key[data-black="true"][aria-pressed="true"] {
+  box-shadow:
+    inset 0 3px 4px #0004,
+    inset 0 -5px 0 #0004;
+  color: #241c18;
+}
+.th-piano-key[aria-pressed="true"] i {
+  background: #241c18;
+  width: 6px;
+}
+.th-piano-key:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: -3px;
+}
+.th-piano-full .th-piano-key {
+  font-size: 10px;
+}
+.th-piano-full .th-piano-key[data-black="true"] span {
+  font-size: 9px;
+  letter-spacing: -0.08em;
+}
+@media (hover: hover) {
+  .th-piano-key:hover {
+    filter: brightness(0.94);
+  }
+  .th-piano-key[data-black="true"]:hover {
+    filter: brightness(1.35);
+  }
+}
+.th-key-options,
+.th-octaves {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.th-key-options {
+  margin-top: 14px;
+}
+.th-key-options small {
+  margin-left: auto;
+}
+.th-octaves {
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.theory .th-octaves button:not(.violin-key) {
+  padding: 3px 9px;
+  min-width: 32px;
+  min-height: 34px;
+  font-size: 18px;
+}
+.theory .th-key-options button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+@media (max-width: 960px) {
+  .th-heading {
+    display: block;
+  }
+  .th-heading nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .th-key-options small {
+    margin: 0;
+  }
+}
+@media (max-width: 780px) {
+  .th-keyboard-reading {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-bottom: 14px;
+  }
+  .th-keyboard-reading .th-score {
+    max-height: 175px;
+  }
+  .th-keyboard-reading > div {
+    border: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .th-keyboard-reading h2 {
+    margin: 0;
+    font-size: 24px;
+  }
+  .th-keyboard-reading p {
+    margin: 0;
+    font-size: 14px;
+  }
+  .th-live-notes:not(:empty) {
+    margin: 0;
+  }
+  .th-keyboard-reading a {
+    display: block;
+  }
+  .th-keyboard .th-toolbar {
+    display: flex;
+  }
+  .th-keyboard .th-toolbar .th-key {
+    width: auto;
+    flex: 1;
+  }
+  .th-keyboard .th-midi {
+    margin-left: auto;
+  }
+  .th-keyboard .th-toolbar .th-segment button {
+    flex: auto;
+  }
+  .th-instruments {
+    gap: 3px 14px;
+  }
+  .th-keys {
+    height: 146px;
+  }
+  .theory .th-named-answers button:not(.violin-key) {
+    font-size: 17px;
+    padding: 6px 4px;
+    min-height: 42px;
+  }
+  .th-key-options {
+    gap: 6px;
+  }
+  .th-piano .th-piano-key {
+    font-size: 10px;
+  }
+  .th-piano .th-piano-key[data-black="true"] span {
+    font-size: 9px;
+  }
+}
+@media (max-width: 590px) {
+  .th-heading nav {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 20px;
+    font-size: 14px;
+  }
+  .th-heading nav a {
+    padding: 7px 0;
+  }
+  .th-instruments {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px 9px;
+  }
+  .theory .th-instruments button:not(.violin-key) {
+    font-size: 18px;
+  }
+  .theory .th-key-options :is(select, button):not(.violin-key) {
+    font-size: 13px;
+    padding: 4px 6px;
+  }
+  .th-octaves {
+    gap: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .th-instruments {
+    gap: 4px 7px;
+  }
+  .theory .th-instruments button:not(.violin-key) {
+    font-size: 16px;
+  }
+}
+.th-keyboard-reading {
+  min-height: 220px;
+}
+.th-keyboard-reading > div {
+  min-width: 0;
+}
+.th-keyboard .th-toolbar .th-key {
+  min-width: 188px;
+}
+@media (max-width: 780px) {
+  .th-keyboard-reading {
+    min-height: 0;
+  }
+  .th-keyboard-reading > div {
+    align-content: center;
+    min-height: 102px;
+  }
+  .th-keyboard-reading h2 {
+    font-size: 22px;
+  }
+  .th-keyboard .th-toolbar .th-key {
+    min-width: 140px;
+  }
+  .th-keyboard .th-toolbar .th-midi {
+    margin-left: 0;
+  }
+  .th-keyboard .th-toolbar select:nth-child(2) {
+    flex: 0 0 100px;
+  }
+}
+@media (max-width: 590px) {
+  .th-keyboard .th-toolbar .th-key {
+    flex-basis: 55%;
+  }
+  .th-keyboard .th-toolbar .th-midi {
+    margin-left: auto;
+  }
+  .th-keyboard-reading > div {
+    min-height: 116px;
+  }
+  .th-keyboard .th-toolbar {
+    gap: 6px;
   }
 }

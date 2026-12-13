@@ -27,7 +27,15 @@ export function useFingerboardAudio() {
     };
   }, []);
 
-  const playNote = useCallback((midi: number, id: string) => {
+  const stopNotes=useCallback(()=>{
+    const now=contextRef.current?.currentTime??0;
+    voicesRef.current.forEach(({oscillator,gain})=>{
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0,now,.008);
+      oscillator.stop(now+.04);
+    });
+  },[]);
+  const playNote = useCallback((midi: number, id: string,duration=NOTE_DURATION) => {
     const AudioContextType = window.AudioContext ||
       (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextType) {
@@ -64,8 +72,8 @@ export function useFingerboardAudio() {
       oscillator.frequency.setValueAtTime(midiToFrequency(midi), now);
       gain.gain.setValueAtTime(0, now);
       gain.gain.linearRampToValueAtTime(0.12, now + 0.012);
-      gain.gain.setValueAtTime(0.12, now + 0.66);
-      gain.gain.linearRampToValueAtTime(0, now + NOTE_DURATION);
+      gain.gain.setValueAtTime(0.12, now + duration - 0.12);
+      gain.gain.linearRampToValueAtTime(0, now + duration);
       oscillator.connect(gain);
       gain.connect(context.destination);
 
@@ -79,7 +87,7 @@ export function useFingerboardAudio() {
         }
       };
       oscillator.start(now);
-      oscillator.stop(now + NOTE_DURATION);
+      oscillator.stop(now + duration);
       voices.set(midi, { oscillator, gain, id });
       updateSounding();
       setAudioError("");
@@ -88,5 +96,5 @@ export function useFingerboardAudio() {
     }
   }, []);
 
-  return { sounding, audioError, playNote };
+  return { sounding, audioError, playNote,stopNotes };
 }

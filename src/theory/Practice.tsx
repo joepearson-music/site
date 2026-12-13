@@ -1,10 +1,13 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useFingerboardAudio } from "../backstage/components/useFingerboardAudio";
+import { useScalePlayer } from "./useScalePlayer";
 import GrandStaff from "./GrandStaff";
 import { intervalRows, scoreUrl } from "./pitch";
 import {
   answerRows,
+  chordChoices,
+  scaleChoices,
   Drill,
   initial,
   keyAnswers,
@@ -19,7 +22,14 @@ export default function Practice({ type }: { type: Drill }) {
   const [wrong, setWrong] = useState<string[]>([]);
   const [outcome, setOutcome] = useState<"correct" | "revealed" | null>(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
-  const { playNote, audioError } = useFingerboardAudio();
+  const { playNote, audioError, stopNotes } = useFingerboardAudio();
+  const { playing, toggle } = useScalePlayer(q.notes, playNote, stopNotes);
+  const choices =
+    type === "scale"
+      ? Object.keys(scaleChoices(options))
+      : type === "chord"
+        ? chordChoices(options).map((c) => c.answer)
+        : null;
   const keys = type === "keysig";
   const done = !!outcome;
   function advance(settings = options) {
@@ -78,18 +88,32 @@ export default function Practice({ type }: { type: Drill }) {
       </div>
       <div className="th-practice-content">
         <div className="th-question">
-          <GrandStaff notes={q.notes} fifths={q.fifths} description={scoreDescription(q)} />
+          <GrandStaff
+            notes={q.notes}
+            fifths={q.fifths}
+            description={scoreDescription(q)}
+            melodic={q.melodic}
+            playing={playing}
+          />
           <div className="th-question-tools">
             {!keys && (
               <button
                 className="th-play"
-                onClick={() => q.notes.forEach((n) => playNote(n.midi, String(n.midi)))}
+                onClick={
+                  q.melodic ? toggle : () => q.notes.forEach((n) => playNote(n.midi, String(n.midi)))
+                }
               >
-                <span className="th-triangle" aria-hidden="true" /> Listen
+                {playing !== undefined ? (
+                  "Stop"
+                ) : (
+                  <>
+                    <span className="th-triangle" aria-hidden="true" /> Listen
+                  </>
+                )}
               </button>
             )}
             {done ? (
-              <Link to={scoreUrl(q)}>
+              <Link to={scoreUrl(q, choices ? "keyboard" : "guitar")}>
                 Open in notation
                 <span className="th-external" aria-hidden="true" />
               </Link>
@@ -103,29 +127,41 @@ export default function Practice({ type }: { type: Drill }) {
         </div>
         <div className="th-responses">
           <div className="th-response-label">
-            {type === "interval" ? "Quality & number" : keys ? "Tonic" : "Note name"}
+            {type === "scale"
+              ? options.scaleGroup === "modes"
+                ? "Mode"
+                : "Scale type"
+              : type === "chord"
+                ? "Chord quality"
+                : type === "interval"
+                  ? "Quality & number"
+                  : keys
+                    ? "Tonic"
+                    : "Note name"}
           </div>
-          <div className="th-answers">
-            {type === "interval"
-              ? intervalRows.map((row, i) =>
-                  options.intervals === "common" && (i === 0 || i === 3) ? null : (
-                    <React.Fragment key={i}>
-                      {row.map((interval, j) =>
-                        interval ? answerButton(interval.code, interval.name) : <span key={j} />,
-                      )}
-                    </React.Fragment>
-                  ),
-                )
-              : answerRows.map((row, i) =>
-                  (!keys && options.notes === "natural" && i !== 1) ||
-                  (keys && !row.some((v) => available.includes(v))) ? null : (
-                    <React.Fragment key={i}>
-                      {row.map((v) =>
-                        keys && !available.includes(v) ? <span key={v} /> : answerButton(v),
-                      )}
-                    </React.Fragment>
-                  ),
-                )}
+          <div className={choices ? "th-answers th-named-answers" : "th-answers"}>
+            {choices
+              ? choices.map((v) => answerButton(v))
+              : type === "interval"
+                ? intervalRows.map((row, i) =>
+                    options.intervals === "common" && (i === 0 || i === 3) ? null : (
+                      <React.Fragment key={i}>
+                        {row.map((interval, j) =>
+                          interval ? answerButton(interval.code, interval.name) : <span key={j} />,
+                        )}
+                      </React.Fragment>
+                    ),
+                  )
+                : answerRows.map((row, i) =>
+                    (!keys && options.notes === "natural" && i !== 1) ||
+                    (keys && !row.some((v) => available.includes(v))) ? null : (
+                      <React.Fragment key={i}>
+                        {row.map((v) =>
+                          keys && !available.includes(v) ? <span key={v} /> : answerButton(v),
+                        )}
+                      </React.Fragment>
+                    ),
+                  )}
           </div>
           <div className="th-feedback">
             <div role="status" className={done ? "th-result" : wrong.length ? "th-missed" : ""}>
@@ -201,6 +237,55 @@ export default function Practice({ type }: { type: Drill }) {
               </label>
             </>
           )}
+          {type === "scale" && (
+            <>
+              <label>
+                Types
+                <select
+                  value={options.scaleGroup}
+                  onChange={(e) => reset({ scaleGroup: e.target.value as Settings["scaleGroup"] })}
+                >
+                  <option value="scales">Major & minor scales</option>
+                  <option value="modes">Seven modes</option>
+                </select>
+              </label>
+              <label>
+                Accidentals
+                <select
+                  value={Number(options.scaleSignatures)}
+                  onChange={(e) => reset({ scaleSignatures: e.target.value === "1" })}
+                >
+                  <option value="0">Beside each note</option>
+                  <option value="1">Use key signatures</option>
+                </select>
+              </label>
+            </>
+          )}
+          {type === "chord" && (
+            <>
+              <label>
+                Chords
+                <select
+                  value={options.chordGroup}
+                  onChange={(e) => reset({ chordGroup: e.target.value as Settings["chordGroup"] })}
+                >
+                  <option value="all">Triads & sevenths</option>
+                  <option value="triads">Triads</option>
+                  <option value="sevenths">Sevenths</option>
+                </select>
+              </label>
+              <label>
+                Voicing
+                <select
+                  value={Number(options.inversions)}
+                  onChange={(e) => reset({ inversions: e.target.value === "1" })}
+                >
+                  <option value="0">Root position</option>
+                  <option value="1">Include inversions</option>
+                </select>
+              </label>
+            </>
+          )}
           {type === "interval" && (
             <>
               <label>
@@ -213,6 +298,10 @@ export default function Practice({ type }: { type: Drill }) {
                   <option value="common">Major, minor & perfect</option>
                 </select>
               </label>
+            </>
+          )}
+          {(type === "chord" || type === "interval") && (
+            <>
               <label>
                 Key signatures
                 <select

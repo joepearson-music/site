@@ -7,6 +7,7 @@ export type Pitch = Readonly<{ step: number; alter: number; midi: number; tpc: n
 export interface Score {
   fifths: number;
   notes: Pitch[];
+  melodic?: boolean;
 }
 export const letters = "CDEFGAB";
 export const low = 14; // C2
@@ -106,7 +107,7 @@ export function changeKey(score: Score, fifths: number): Score {
   });
   // Keep manually written unisons and split accidentals distinct.
   if (new Set(notes.map((n) => n.step)).size !== notes.length) return { ...score, fifths };
-  return { notes, fifths };
+  return { ...score, notes, fifths };
 }
 
 // One note per staff position. An accidental replaces the one on that line.
@@ -166,6 +167,21 @@ export function chord(root: Pitch, type: (typeof chordTypes)[number]) {
   });
 }
 
+// Match the pitch-class set, including inversions and octave doublings.
+// Try the bass first for ambiguous collections such as C6 and Am7/C.
+function harmony(midis: number[]) {
+  const pcs = Array.from(new Set(midis.map(mod)));
+  if (pcs.length !== 3 && pcs.length !== 4) return;
+  for (const root of pcs) {
+    const type = chordTypes.find(
+      (q) =>
+        q.tones.length === pcs.length &&
+        q.tones.every(([interval]) => pcs.includes(mod(root + interval))),
+    );
+    if (type) return { root, type };
+  }
+}
+
 export function describe(notes: Pitch[]) {
   const [root, second] = notes;
   if (!root) return "";
@@ -178,22 +194,21 @@ export function describe(notes: Pitch[]) {
     const d = second.midi - root.midi;
     return d + " semitone" + (d === 1 ? "" : "s");
   }
-  const type = chordTypes.find(
-    (q) =>
-      q.tones.length === notes.length &&
-      chord(root, q).every((n, i) => n.tpc === notes[i].tpc && n.midi === notes[i].midi),
-  );
-  return type ? nameOf(root) + " " + type.name : notes.length + " notes";
+  const match = harmony(notes.map((n) => n.midi));
+  if (!match) return notes.length + " notes";
+  const tonic = notes.find((n) => mod(n.midi) === match.root)!;
+  return nameOf(tonic) + " " + match.type.name + (tonic === root ? "" : " / " + nameOf(root));
 }
 
 // Small links allow the existing pages and exercises to open an exact voicing.
-export function scoreUrl(score: Score, instrument = "guitar") {
+export function scoreUrl(score: Score, instrument = "guitar", path = "/theory") {
   const query = new URLSearchParams({
     key: String(score.fifths),
     instrument,
     notes: score.notes.map((n) => n.step + "." + n.alter).join(","),
   });
-  return "/theory?" + query;
+  if (score.melodic) query.set("line", "1");
+  return path + "?" + query;
 }
 export function readScore(params: URLSearchParams): Score {
   const key = Number(params.get("key"));
@@ -206,19 +221,30 @@ export function readScore(params: URLSearchParams): Score {
     const n = pitch(step, alter);
     if (playable(n) && !notes.some((p) => p.step === n.step)) notes.push(n);
   }
-  return { fifths, notes: sortNotes(notes) };
+  return { fifths, notes: sortNotes(notes), ...(params.get("line") === "1" ? { melodic: true } : {}) };
 }
 
 // In a MIDI chord such as C and C sharp, try alternate spellings before
 // dropping a pitch. A single written line can't carry two different signs.
 export function spellMidiChord(midis: number[], fifths: number): Pitch[] | null {
   const ordered = Array.from(new Set(midis)).sort((a, b) => a - b);
-  if (ordered.length > 8) return null;
+  if (ordered.length > 8 || ordered.some((m) => m < 36 || m > 91)) return null;
+  const match = harmony(ordered);
+  if (match) {
+    const root = fromMidi(60 + match.root, fifths);
+    const tones = chord(root, match.type);
+    const spelled = ordered.map((midi) => {
+      const tone = tones.find((n) => mod(n.midi) === mod(midi))!;
+      return written(midi, nameOf(tone));
+    });
+    if (spelled.every(playable) && new Set(spelled.map((n) => n.step)).size === ordered.length)
+      return spelled;
+  }
   const result: Pitch[] = [];
   function add(index: number): boolean {
     if (index === ordered.length) return true;
     const midi = ordered[index];
-    if (midi < 36 || midi > 91) return false;
+
     const first = fromMidi(midi, fifths);
     const other = [first.step - 1, first.step + 1].map((step) => pitch(step, midi - naturalMidi(step)));
     for (const next of [first, ...other]) {
