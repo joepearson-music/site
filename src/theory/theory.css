@@ -734,56 +734,6 @@
   grid-column: 1/-1;
 }
 
-.th-keyboard-reading {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: clamp(16px, 5vw, 64px);
-  align-items: center;
-  margin: 0 0 22px;
-}
-.th-keyboard-reading > div {
-  border-left: 1px solid var(--rule);
-  padding: 12px 0 12px clamp(20px, 4vw, 46px);
-}
-.th-keyboard-reading .th-score {
-  max-height: clamp(185px, 29vh, 294px);
-}
-.th-keyboard h2 {
-  font: 400 clamp(28px, 3vw, 38px) / 1.15 var(--serif);
-  letter-spacing: -0.025em;
-  margin: 0 0 12px;
-}
-.th-keyboard p {
-  color: var(--muted);
-  margin: 8px 0 14px;
-  max-width: 40ch;
-}
-.th-keyboard > .th-hint {
-  max-width: none;
-  text-align: center;
-  margin-top: 18px;
-}
-.th-live-notes {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  max-height: 120px;
-  overflow: auto;
-}
-.th-live-notes:not(:empty) {
-  margin: 12px 0;
-}
-.th-live-notes span {
-  display: inline-block;
-  min-width: 40px;
-  text-align: center;
-  padding: 5px 8px;
-  font-size: 15px;
-  border-radius: 5px;
-}
-.th-keyboard-reading a {
-  font-size: 14px;
-}
 .th-piano {
   min-width: 0;
   max-width: 100%;
@@ -897,13 +847,7 @@
   outline: 2px solid var(--wine);
   outline-offset: -3px;
 }
-.th-piano-full .th-piano-key {
-  font-size: 10px;
-}
-.th-piano-full .th-piano-key[data-black="true"] span {
-  font-size: 9px;
-  letter-spacing: -0.08em;
-}
+
 @media (hover: hover) {
   .th-piano-key:hover {
     filter: brightness(0.94);
@@ -955,49 +899,6 @@
   }
 }
 @media (max-width: 780px) {
-  .th-keyboard-reading {
-    grid-template-columns: 1fr;
-    gap: 0;
-    margin-bottom: 14px;
-  }
-  .th-keyboard-reading .th-score {
-    max-height: 175px;
-  }
-  .th-keyboard-reading > div {
-    border: 0;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-  }
-  .th-keyboard-reading h2 {
-    margin: 0;
-    font-size: 24px;
-  }
-  .th-keyboard-reading p {
-    margin: 0;
-    font-size: 14px;
-  }
-  .th-live-notes:not(:empty) {
-    margin: 0;
-  }
-  .th-keyboard-reading a {
-    display: block;
-  }
-  .th-keyboard .th-toolbar {
-    display: flex;
-  }
-  .th-keyboard .th-toolbar .th-key {
-    width: auto;
-    flex: 1;
-  }
-  .th-keyboard .th-midi {
-    margin-left: auto;
-  }
-  .th-keyboard .th-toolbar .th-segment button {
-    flex: auto;
-  }
   .th-instruments {
     gap: 3px 14px;
   }
@@ -1053,47 +954,6 @@
     font-size: 16px;
   }
 }
-.th-keyboard-reading {
-  min-height: 220px;
-}
-.th-keyboard-reading > div {
-  min-width: 0;
-}
-.th-keyboard .th-toolbar .th-key {
-  min-width: 188px;
-}
-@media (max-width: 780px) {
-  .th-keyboard-reading {
-    min-height: 0;
-  }
-  .th-keyboard-reading > div {
-    align-content: center;
-    min-height: 102px;
-  }
-  .th-keyboard-reading h2 {
-    font-size: 22px;
-  }
-  .th-keyboard .th-toolbar .th-key {
-    min-width: 140px;
-  }
-  .th-keyboard .th-toolbar .th-midi {
-    margin-left: 0;
-  }
-  .th-keyboard .th-toolbar select:nth-child(2) {
-    flex: 0 0 100px;
-  }
-}
-@media (max-width: 590px) {
-  .th-keyboard .th-toolbar .th-key {
-    flex-basis: 55%;
-  }
-  .th-keyboard .th-toolbar .th-midi {
-    margin-left: auto;
-  }
-  .th-keyboard-reading > div {
-    min-height: 116px;
-  }
-  .th-keyboard .th-toolbar {
-    gap: 6px;
-  }
+.th-piano .th-board .violin-key span {
+  font-size: clamp(9px, 1cqw, 12px);
 }

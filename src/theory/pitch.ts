@@ -201,14 +201,14 @@ export function describe(notes: Pitch[]) {
 }
 
 // Small links allow the existing pages and exercises to open an exact voicing.
-export function scoreUrl(score: Score, instrument = "guitar", path = "/theory") {
+export function scoreUrl(score: Score, instrument = "keyboard") {
   const query = new URLSearchParams({
     key: String(score.fifths),
     instrument,
     notes: score.notes.map((n) => n.step + "." + n.alter).join(","),
   });
   if (score.melodic) query.set("line", "1");
-  return path + "?" + query;
+  return "/theory?" + query;
 }
 export function readScore(params: URLSearchParams): Score {
   const key = Number(params.get("key"));

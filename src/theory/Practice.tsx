@@ -113,7 +113,7 @@ export default function Practice({ type }: { type: Drill }) {
               </button>
             )}
             {done ? (
-              <Link to={scoreUrl(q, choices ? "keyboard" : "guitar")}>
+              <Link to={scoreUrl(q)}>
                 Open in notation
                 <span className="th-external" aria-hidden="true" />
               </Link>

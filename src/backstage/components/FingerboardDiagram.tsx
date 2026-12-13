@@ -115,11 +115,12 @@ interface Props {
   fretted?: boolean;
   overlay?: ReadonlyMap<string,string>;
   root?: string;
+  markerText?: (midi:number)=>string;
   spellings?: ReadonlyMap<number, { name: string; label: string }>;
   onPlay: (note: FingerboardNote) => void;
 }
 
-export default function FingerboardDiagram({ name, strings, selected, sounding, flats, highlight, fretted = false, overlay, root, spellings, onPlay }: Props) {
+export default function FingerboardDiagram({ name, strings, selected, sounding, flats, highlight, fretted = false, overlay, root, spellings, markerText, onPlay }: Props) {
   const maxStep = strings[0].length - 1;
   return (
     <div className="violin-stage" role="group" aria-label={`${name} strings, ${maxStep === 12 ? "open to one octave" : `open to ${maxStep} semitones`}`}>
@@ -157,7 +158,7 @@ export default function FingerboardDiagram({ name, strings, selected, sounding, 
               onClick={() => onPlay(note)}
             >
               <span style={{ "--pitch": noteColor(note) } as React.CSSProperties}>
-                {degree ?? spelling?.name ?? pitchClass(note.midi, flats)}
+                {markerText?.(note.midi) ?? degree ?? spelling?.name ?? pitchClass(note.midi, flats)}
               </span>
             </button>
           );

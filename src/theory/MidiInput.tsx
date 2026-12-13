@@ -11,36 +11,24 @@ interface Access {
   inputs: { forEach: (fn: (port: Port) => void) => void };
   onstatechange: (() => void) | null;
 }
-interface Props {
-  onInput: (held: number[], midi: number, velocity: number) => void;
-  onRelease?: (midi: number) => void;
-  onPedal?: (down: boolean) => void;
-  onEnable?: () => void;
-}
-export default function MidiInput(props: Props) {
+export default function MidiInput({ onInput }: { onInput: (held: number[], midi: number) => void }) {
   const [access, setAccess] = useState<Access | null>(null);
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
-  const receive = useRef(props);
+  const receive = useRef(onInput);
   useEffect(() => {
-    receive.current = props;
-  }, [props]);
+    receive.current = onInput;
+  }, [onInput]);
   useEffect(() => {
     if (!access) return;
     const held = new Map<string, number>();
     const connected = new Set<Port>();
-    const allOff = () => {
-      const midis = new Set(Array.from(held.values()));
-      held.clear();
-      midis.forEach((midi) => receive.current.onRelease?.(midi));
-      receive.current.onPedal?.(false);
-    };
     const detach = () => {
       connected.forEach((port) => {
         port.onmidimessage = null;
       });
       connected.clear();
-      allOff();
+      held.clear();
     };
     function bind() {
       detach();
@@ -53,12 +41,10 @@ export default function MidiInput(props: Props) {
           const key = port.id + "/" + (status & 15) + "/" + midi;
           if (type === 144 && velocity > 0) {
             held.set(key, midi);
-            receive.current.onInput(Array.from(new Set(Array.from(held.values()))), midi, velocity);
+            receive.current(Array.from(new Set(Array.from(held.values()))), midi);
           } else if (type === 128 || type === 144) {
-            if (held.delete(key) && !Array.from(held.values()).includes(midi))
-              receive.current.onRelease?.(midi);
-          } else if (type === 176 && (midi === 120 || midi === 123)) allOff();
-          else if (type === 176 && midi === 64) receive.current.onPedal?.(velocity >= 64);
+            held.delete(key);
+          } else if (type === 176 && (midi === 120 || midi === 123)) held.clear();
         };
       });
       setStatus(connected.size ? "" : "Waiting for a MIDI keyboard");
@@ -81,7 +67,6 @@ export default function MidiInput(props: Props) {
       setStatus("MIDI input is unavailable in this browser.");
       return;
     }
-    props.onEnable?.();
     setPending(true);
     try {
       setAccess(await nav.requestMIDIAccess());

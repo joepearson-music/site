@@ -21,43 +21,30 @@ type Props = {
   notes: Pitch[];
   fifths: number;
   active: Set<number>;
-  full?: boolean;
+  renderStrings?: (keyText: (midi: number) => string) => React.ReactNode;
   onDown: (midi: number, held: number[]) => void;
-  onUp?: (midi: number) => void;
-  onPedal?: (down: boolean) => void;
   onClear?: () => void;
 };
 
-export default function Piano({
-  notes,
-  fifths,
-  active,
-  full = false,
-  onDown,
-  onUp,
-  onPedal,
-  onClear,
-}: Props) {
-  const first = full ? 21 : 36,
-    last = full ? 108 : 91;
+export default function Piano({ notes, fifths, active, renderStrings, onDown, onClear }: Props) {
+  const first = 36,
+    last = 91;
+  const keyboard = !renderStrings;
   const { keys, whites } = pianoKeys(first, last);
   const [octave, setOctave] = useState(4);
-  const [labels, setLabels] = useState(full ? "c" : "notes");
+  const [labels, setLabels] = useState("notes");
   const [zoom, setZoom] = useState(false);
   const [scroll, setScroll] = useState({ max: 0, x: 0 });
   const roll = useRef<HTMLDivElement>(null);
   const sources = useRef(new Map<string, number>());
-  const handlers = useRef({ onDown, onUp, onPedal, onClear });
+  const handlers = useRef({ onDown, onClear });
   useEffect(() => {
-    handlers.current = { onDown, onUp, onPedal, onClear };
+    handlers.current = { onDown, onClear };
   });
   // A held key may have several owners (touch, mouse and typing).
   const release = useCallback((id: string) => {
     const map = sources.current;
-    const midi = map.get(id);
-    if (midi === undefined) return;
     map.delete(id);
-    if (!Array.from(map.values()).includes(midi)) handlers.current.onUp?.(midi);
   }, []);
   const press = useCallback(
     (id: string, midi: number) => {
@@ -72,8 +59,8 @@ export default function Piano({
     [first, last, release],
   );
   const base = (octave + 1) * 12;
-  const octaveMin = full ? 1 : 2,
-    octaveMax = full ? 7 : 6;
+  const octaveMin = 2,
+    octaveMax = 6;
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || e.isComposing) return;
@@ -91,22 +78,12 @@ export default function Piano({
         e.preventDefault();
         if (!e.repeat) press("key" + e.code, base + idx);
       } else if (e.key === "Escape") handlers.current.onClear?.();
-      else if (
-        full &&
-        e.code === "Space" &&
-        !(e.target instanceof HTMLElement && e.target.closest("button,a,summary"))
-      ) {
-        e.preventDefault();
-        if (!e.repeat) handlers.current.onPedal?.(true);
-      }
     };
     const up = (e: KeyboardEvent) => {
       release("key" + e.code);
-      if (e.code === "Space") handlers.current.onPedal?.(false);
     };
     const reset = () => {
       Array.from(sources.current.keys()).forEach(release);
-      handlers.current.onPedal?.(false);
     };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -117,9 +94,10 @@ export default function Piano({
       window.removeEventListener("blur", reset);
       reset();
     };
-  }, [base, octaveMin, octaveMax, full, press, release]);
+  }, [base, octaveMin, octaveMax, press, release]);
   useEffect(() => {
-    const el = roll.current!;
+    const el = roll.current;
+    if (!el) return;
     const sync = () => setScroll({ x: el.scrollLeft, max: el.scrollWidth - el.clientWidth });
     const observer = new ResizeObserver(sync);
     observer.observe(el);
@@ -130,20 +108,22 @@ export default function Piano({
       observer.disconnect();
       el.removeEventListener("scroll", sync);
     };
-  }, []);
+  }, [keyboard]);
   const center = useRef(notes[0]?.midi ?? 60);
   useEffect(() => {
-    const el = roll.current!;
+    const el = roll.current;
+    if (!el) return;
     const focus = el.querySelector<HTMLElement>(
       '[data-midi="' + (octave === 4 ? center.current : base) + '"]',
     );
     if (focus) el.scrollLeft = focus.offsetLeft - el.clientWidth * 0.4;
-  }, [base, zoom, octave]);
+  }, [base, zoom, octave, keyboard]);
   const lastActive = Array.from(active).pop();
   useEffect(() => {
     if (lastActive === undefined || Array.from(sources.current.keys()).some((k) => k.startsWith("touch")))
       return;
-    const el = roll.current!;
+    const el = roll.current;
+    if (!el) return;
     const key = el.querySelector<HTMLElement>('[data-midi="' + lastActive + '"]');
     if (
       key &&
@@ -151,7 +131,7 @@ export default function Piano({
         key.offsetLeft + key.offsetWidth > el.scrollLeft + el.clientWidth)
     )
       el.scrollLeft = key.offsetLeft - el.clientWidth / 2;
-  }, [lastActive]);
+  }, [lastActive, keyboard]);
   const pointerKey = (e: React.PointerEvent) => {
     const key = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-midi]");
     const id = "touch" + e.pointerId;
@@ -159,91 +139,101 @@ export default function Piano({
     else release(id);
   };
   return (
-    <div className={"th-piano" + (full ? " th-piano-full" : "")}>
-      <div className="th-keys-window" ref={roll}>
-        <div
-          className="th-keys"
-          role="group"
-          aria-label="Piano keys"
-          style={{ minWidth: whites * (zoom ? 40 : 20), height: zoom ? 215 : undefined }}
-          onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            e.preventDefault();
-            e.currentTarget.setPointerCapture(e.pointerId);
-            pointerKey(e);
-          }}
-          onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) pointerKey(e);
-          }}
-          onLostPointerCapture={(e) => release("touch" + e.pointerId)}
-          onPointerUp={(e) => release("touch" + e.pointerId)}
-          onPointerCancel={(e) => release("touch" + e.pointerId)}
-        >
-          {keys.map(({ midi, black, offset }) => {
-            const selected = notes.find((n) => n.midi === midi);
-            const note = selected ?? fromMidi(midi, fifths);
-            const playing = active.has(midi);
-            const shortcut = shortcuts[midi - base];
-            const text =
-              labels === "typing"
-                ? shortcut
-                : labels === "notes"
-                  ? midi % 12 === 0
-                    ? label(note)
-                    : nameOf(note)
-                  : midi % 12 === 0
-                    ? label(note)
-                    : "";
-            const left = black ? offset - 0.31 : offset;
-            return (
-              <button
-                key={midi}
-                type="button"
-                data-midi={midi}
-                data-black={black}
-                data-selected={!!selected}
-                className="th-piano-key"
-                aria-label={label(note)}
-                aria-pressed={playing}
-                title={label(note) + " · MIDI " + midi + (shortcut ? " · " + shortcut : "")}
-                style={
-                  {
-                    left: (left / whites) * 100 + "%",
-                    width: ((black ? 0.62 : 1) / whites) * 100 + "%",
-                    "--tint": noteColor({ midi }),
-                  } as React.CSSProperties
-                }
-                onKeyDown={(e) => {
-                  if (e.key === " " || e.key === "Enter") {
-                    e.preventDefault();
-                    if (!e.repeat) press("key" + e.code, midi);
-                  }
-                }}
-                onClick={(e) => {
-                  if (e.detail === 0) {
-                    press("assist", midi);
-                    release("assist");
-                  }
-                }}
-              >
-                {selected && <i />}
-                <span>{text}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      {scroll.max > 0 && (
-        <input
-          aria-label="Scroll piano keys"
-          type="range"
-          min={0}
-          max={scroll.max}
-          value={Math.round(scroll.x)}
-          onChange={(e) => {
-            roll.current!.scrollLeft = Number(e.target.value);
-          }}
-        />
+    <div className="th-piano">
+      {renderStrings ? (
+        renderStrings((midi) => {
+          const note = notes.find((n) => n.midi === midi) ?? fromMidi(midi, fifths);
+          if (labels === "typing") return shortcuts[midi - base] ?? "";
+          return labels === "c" ? label(note) : nameOf(note);
+        })
+      ) : (
+        <>
+          <div className="th-keys-window" ref={roll}>
+            <div
+              className="th-keys"
+              role="group"
+              aria-label="Piano keys"
+              style={{ minWidth: whites * (zoom ? 40 : 20), height: zoom ? 215 : undefined }}
+              onPointerDown={(e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                e.currentTarget.setPointerCapture(e.pointerId);
+                pointerKey(e);
+              }}
+              onPointerMove={(e) => {
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) pointerKey(e);
+              }}
+              onLostPointerCapture={(e) => release("touch" + e.pointerId)}
+              onPointerUp={(e) => release("touch" + e.pointerId)}
+              onPointerCancel={(e) => release("touch" + e.pointerId)}
+            >
+              {keys.map(({ midi, black, offset }) => {
+                const selected = notes.find((n) => n.midi === midi);
+                const note = selected ?? fromMidi(midi, fifths);
+                const playing = active.has(midi);
+                const shortcut = shortcuts[midi - base];
+                const text =
+                  labels === "typing"
+                    ? shortcut
+                    : labels === "notes"
+                      ? midi % 12 === 0
+                        ? label(note)
+                        : nameOf(note)
+                      : midi % 12 === 0
+                        ? label(note)
+                        : "";
+                const left = black ? offset - 0.31 : offset;
+                return (
+                  <button
+                    key={midi}
+                    type="button"
+                    data-midi={midi}
+                    data-black={black}
+                    data-selected={!!selected}
+                    className="th-piano-key"
+                    aria-label={label(note)}
+                    aria-pressed={playing}
+                    title={label(note) + " · MIDI " + midi + (shortcut ? " · " + shortcut : "")}
+                    style={
+                      {
+                        left: (left / whites) * 100 + "%",
+                        width: ((black ? 0.62 : 1) / whites) * 100 + "%",
+                        "--tint": noteColor({ midi }),
+                      } as React.CSSProperties
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === " " || e.key === "Enter") {
+                        e.preventDefault();
+                        if (!e.repeat) press("key" + e.code, midi);
+                      }
+                    }}
+                    onClick={(e) => {
+                      if (e.detail === 0) {
+                        press("assist", midi);
+                        release("assist");
+                      }
+                    }}
+                  >
+                    {selected && <i />}
+                    <span>{text}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {scroll.max > 0 && (
+            <input
+              aria-label="Scroll piano keys"
+              type="range"
+              min={0}
+              max={scroll.max}
+              value={Math.round(scroll.x)}
+              onChange={(e) => {
+                roll.current!.scrollLeft = Number(e.target.value);
+              }}
+            />
+          )}
+        </>
       )}
       <div className="th-key-options">
         <select
@@ -258,9 +248,11 @@ export default function Piano({
           <option value="c">Octaves</option>
           <option value="typing">Typing keys</option>
         </select>
-        <button aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
-          Zoom
-        </button>
+        {keyboard && (
+          <button aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
+            Zoom
+          </button>
+        )}
         <span className="th-octaves">
           <button
             disabled={octave === octaveMin}
