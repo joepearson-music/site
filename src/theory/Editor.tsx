@@ -1,0 +1,284 @@
+import React, { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  FINGERBOARDS,
+  fingerboardPath,
+  getFingerboardNotes,
+} from "../backstage/components/fingerboardModel";
+import FingerboardDiagram, { noteColor } from "../backstage/components/FingerboardDiagram";
+import { useFingerboardAudio } from "../backstage/components/useFingerboardAudio";
+import CircleWheel from "../backstage/components/CircleWheel";
+import { circleRoot, mod } from "../backstage/components/circleModel";
+import "../backstage/components/BackstageFingerboardPage.css";
+import GrandStaff from "./GrandStaff";
+import MidiInput from "./MidiInput";
+import {
+  Pitch,
+  above,
+  changeKey,
+  chord,
+  chordTypes,
+  describe,
+  fifthForWedge,
+  fromMidi,
+  intervals,
+  keyLabel,
+  keyName,
+  keyScale,
+  label,
+  nameOf,
+  place,
+  playable,
+  readScore,
+  signatures,
+  spellMidiChord,
+} from "./pitch";
+
+export default function Editor() {
+  const [params] = useSearchParams();
+  const [score, setScore] = useState(() => readScore(params));
+  const { notes, fifths } = score;
+  const [stack, setStack] = useState(notes.length > 1);
+  const [alter, setAlter] = useState<number | null>(null);
+  const [instrument, setInstrument] = useState(
+    FINGERBOARDS.find((n) => n.id === params.get("instrument")) ?? FINGERBOARDS[3],
+  );
+  const [notice, setNotice] = useState("");
+  const { sounding, playNote, audioError } = useFingerboardAudio();
+  const strings = getFingerboardNotes(instrument);
+  const board = strings.flat();
+  const [base] = notes;
+  const matches = board.filter((f) => notes.some((n) => n.midi === f.midi));
+  const missing = notes.filter((n) => !matches.some((f) => f.midi === n.midi));
+  const labels = new Map(
+    board.map((f) => {
+      const n = notes.find((n) => n.midi === f.midi) ?? fromMidi(f.midi, fifths);
+      return [f.midi, { name: nameOf(n), label: label(n) }];
+    }),
+  );
+  const overlay = new Map(matches.map((f) => [f.id, labels.get(f.midi)!.name]));
+  const active = matches.filter((f) => sounding.has(String(f.midi)));
+  const scale = keyScale(fifths);
+  const noteClasses = notes.map((n) => mod(n.midi));
+  const key = keyName(fifths);
+  function setKey(value: number) {
+    setScore(changeKey(score, value));
+    setAlter(null);
+    setNotice("");
+  }
+  function write(next: Pitch[]) {
+    setNotice("");
+    setScore({ notes: next, fifths });
+  }
+  function play(all: Pitch[]) {
+    Array.from(new Set(all.map((n) => n.midi))).forEach((midi) => playNote(midi, String(midi)));
+  }
+  function enter(n: Pitch) {
+    const next = place(notes, n, stack);
+    if (next === notes) {
+      setNotice("This staff holds up to eight notes.");
+      return;
+    }
+    if (next.includes(n)) play([n]);
+    write(next);
+  }
+  function enterMidi(held: number[], midi: number) {
+    const next = spellMidiChord(held, fifths);
+    if (!next) {
+      setNotice("Use up to eight pitches from C2 to G6, one per written position.");
+      return;
+    }
+    playNote(midi, String(midi));
+    write(next);
+  }
+  function enterString(midi: number) {
+    const current = notes.find((n) => n.midi === midi);
+    const n = current ?? fromMidi(midi, fifths);
+    if (stack && !current && notes.some((p) => p.step === n.step)) {
+      const resolved = spellMidiChord([...notes.map((p) => p.midi), midi], fifths);
+      if (!resolved) {
+        setNotice("These pitches need another staff position.");
+        return;
+      }
+      play([n]);
+      write(resolved);
+      return;
+    }
+    enter(n);
+  }
+  function build(next: Pitch[]) {
+    if (next.every(playable)) {
+      write(next);
+      setStack(true);
+      play(next);
+    }
+  }
+  const path = fingerboardPath(instrument);
+  const fullBoard = base
+    ? path + (path.includes("?") ? "&" : "?") + "note=" + base.midi + (base.alter < 0 ? "&flats=1" : "")
+    : path;
+  return (
+    <section className="th-editor">
+      <div className="th-toolbar">
+        <select
+          className="th-key"
+          aria-label="Key signature"
+          value={fifths}
+          onChange={(e) => setKey(Number(e.target.value))}
+        >
+          {signatures.map((f) => (
+            <option value={f} key={f}>
+              {keyLabel(f)}
+              {f ? "  (" + Math.abs(f) + (f > 0 ? "♯" : "♭") + ")" : ""}
+            </option>
+          ))}
+        </select>
+        <div className="th-segment" role="group" aria-label="Note entry">
+          <button aria-pressed={!stack} onClick={() => setStack(false)}>
+            Single
+          </button>
+          <button aria-pressed={stack} onClick={() => setStack(true)}>
+            Stack
+          </button>
+        </div>
+        <div className="th-segment th-acc" role="group" aria-label="Accidental">
+          {[null, -1, 0, 1].map((v, i) => (
+            <button
+              key={i}
+              aria-label={["Follow key signature", "Flat", "Natural", "Sharp"][i]}
+              title={["Follow key signature", "Flat", "Natural", "Sharp"][i]}
+              aria-pressed={alter === v}
+              onClick={() => setAlter(v)}
+            >
+              {["In key", "♭", "♮", "♯"][i]}
+            </button>
+          ))}
+        </div>
+        <MidiInput onInput={enterMidi} />
+      </div>
+      <div className="th-workbench">
+        <div className="th-manuscript">
+          <GrandStaff {...score} alter={alter} onPlace={enter} />
+          <div className="th-reading">
+            <button className="th-play" disabled={!base} onClick={() => play(notes)}>
+              <span className="th-triangle" aria-hidden="true" /> Play
+            </button>
+            <div className="th-pitches" aria-live="polite">
+              {notes.map((n) => (
+                <button
+                  key={n.step}
+                  className="th-pitch"
+                  onClick={() => write(notes.filter((p) => p !== n))}
+                  aria-label={"Remove " + label(n)}
+                  title={"Remove " + label(n) + " · MIDI " + n.midi}
+                >
+                  <i style={{ background: noteColor({ midi: n.midi }) }} />
+                  {label(n)} <span>×</span>
+                </button>
+              ))}
+              <span>{describe(notes)}</span>
+            </div>
+            <button className="th-text" disabled={!base} onClick={() => write([])}>
+              Clear
+            </button>
+          </div>
+          <div className="th-build">
+            <select
+              value=""
+              disabled={!base}
+              aria-label="Build an interval above the lowest note"
+              onChange={(e) => build([base, above(base, intervals[Number(e.target.value)])])}
+            >
+              <option value="" disabled>
+                Build interval
+              </option>
+              {intervals.map((i, index) => (
+                <option key={i.code} disabled={!!base && !playable(above(base, i))} value={index}>
+                  {i.name} ({i.code})
+                </option>
+              ))}
+            </select>
+            <select
+              value=""
+              disabled={!base}
+              aria-label="Build a chord above the lowest note"
+              onChange={(e) => build(chord(base, chordTypes[Number(e.target.value)]))}
+            >
+              <option value="" disabled>
+                Build chord
+              </option>
+              {chordTypes.map((q, index) => (
+                <option key={q.name} disabled={!!base && !chord(base, q).every(playable)} value={index}>
+                  {q.name}
+                </option>
+              ))}
+            </select>
+            <small>{base ? "From " + label(base) : "Place a note first"}</small>
+          </div>
+          <p className="th-hint">
+            {stack
+              ? "Tap the staff or a string to add or remove a pitch."
+              : "Tap the staff or a string to place a note. Choose Stack to add more."}
+          </p>
+          {(notice || audioError) && <p role="status">{notice || audioError}</p>}
+        </div>
+        <aside className="th-wheel">
+          <CircleWheel
+            compact
+            title={key + " major"}
+            root={key}
+            caption={keyName(fifths, true) + " minor"}
+            notes={[...scale, ...noteClasses.map((pc) => ({ pc }))]}
+            markers={noteClasses}
+            labelFor={(p) => {
+              const note = notes.find((n) => mod(n.midi) === p);
+              return note ? nameOf(note) : (scale.find((n) => n.pc === p)?.name ?? circleRoot(p));
+            }}
+            actionLabel={(p) => "Set key to " + keyName(fifthForWedge(p, fifths)) + " major"}
+            selectPitch={(p) => setKey(fifthForWedge(p, fifths))}
+          />
+          <p>Choose a key. Dots mark your notes.</p>
+          <Link to={"/backstage/circle?tonic=" + encodeURIComponent(key)}>
+            Circle of fifths
+            <span className="th-external" aria-hidden="true" />
+          </Link>
+        </aside>
+      </div>
+      <div className="th-instrument">
+        <div className="th-instrument-bar">
+          <div role="group" aria-label="Instrument" className="th-instruments">
+            {[FINGERBOARDS[3], ...FINGERBOARDS.slice(0, 3)].map((i) => (
+              <button key={i.id} aria-pressed={i.id === instrument.id} onClick={() => setInstrument(i)}>
+                {i.name}
+              </button>
+            ))}
+          </div>
+          <Link to={fullBoard}>
+            Full {instrument.fretted ? "fretboard" : "fingerboard"}
+            <span className="th-external" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className={"violin-page th-board" + (instrument.fretted ? " guitar-page" : "")}>
+          <FingerboardDiagram
+            name={instrument.name}
+            strings={strings}
+            selected={matches[0] ?? board[0]}
+            sounding={new Set(active.map((f) => f.id))}
+            flats={fifths < 0}
+            highlight={false}
+            fretted={instrument.fretted}
+            overlay={overlay}
+            spellings={labels}
+            onPlay={(f) => enterString(f.midi)}
+          />
+        </div>
+        <p className="th-hint" role="status">
+          {missing.length > 0
+            ? "Outside the displayed range: " + missing.map(label).join(", ") + ". "
+            : ""}
+          Concert pitch · All matching positions are shown.
+        </p>
+      </div>
+    </section>
+  );
+}

@@ -1,18 +1,13 @@
 import React,{useEffect,useState} from "react";
-import {Link} from "react-router-dom";
+import {Link,useSearchParams} from "react-router-dom";
 import {MODES,Mode,pc,mod,modeNotes,diatonicChords,collections,chordNotes,distinctTranspositions,circleRoots,circleRoot,displayPitch} from "./circleModel";
-import {noteColor} from "./FingerboardDiagram";
+import CircleWheel,{colors} from "./CircleWheel";
+import {circleScoreUrl} from "../../theory/links";
 import "./CirclePage.css";
-const point=(i:number,r:number)=>({x:250+r*Math.sin(i*Math.PI/6),y:250-r*Math.cos(i*Math.PI/6)});
-const sector=(i:number,inner:number,outer:number,highlight=false)=>{
- // Keep the three highlight edges inside the wedge so neighbors cannot cover them.
- const half=highlight ? 0.46 : 0.5;
- const a=point(i-half,outer),b=point(i+half,outer),c=point(i+half,inner),d=point(i-half,inner);
- return `M${a.x} ${a.y} A${outer} ${outer} 0 0 1 ${b.x} ${b.y} L${c.x} ${c.y} A${inner} ${inner} 0 0 0 ${d.x} ${d.y}${highlight ? "" : " Z"}`;
-};
-const colors=Array.from({length:12},(_,midi)=>noteColor({midi} as Parameters<typeof noteColor>[0]));
 export default function CirclePage(){
- const [modeRoot,setModeRoot]=useState("");
+ const [params]=useSearchParams();
+ const tonic=params.get("tonic")||"";
+ const [modeRoot,setModeRoot]=useState(()=>[...circleRoots,"C♯","G♭","C♭"].includes(tonic)?tonic:"");
  const [chordRoot,setChordRoot]=useState("C");
  const [mode,setMode]=useState<Mode>("Ionian"),[view,setView]=useState<"mode"|"chord">("mode"),[quality,setQuality]=useState("major"),[order,setOrder]=useState<"fifths"|"chromatic">("fifths");
  useEffect(()=>{const old=document.querySelector<HTMLMetaElement>('meta[name="robots"]');const meta=old??document.createElement("meta");const previous=meta.content;if(!old){meta.name="robots";document.head.appendChild(meta);}meta.content="noindex, nofollow";return()=>{if(old)meta.content=previous;else meta.remove();};},[]);
@@ -39,24 +34,12 @@ export default function CirclePage(){
  const selectPitch=(pitch:number)=>{
    if(!root || pitch!==pc(root)) setRoot(circleRoot(pitch));
  };
- const positions=Array.from({length:12},(_,i)=>({i,pc:mod(i*(order==="fifths"?7:1)),...point(i,193)}));
- const active=positions.filter(p=>notes.some(n=>n.pc===p.pc));
  const rotate=(step:number)=>setRoot(circleRoot(mod(pc(root)+step*(order==="fifths"?7:1))));
  return <main className="circle-page">
- <header><nav><Link to="/backstage">Backstage</Link><Link to="/backstage/fretboard">Fretboard</Link><Link to="/backstage/chordbabel">Chord Babel</Link></nav><h1>Circle of <em>fifths</em></h1><p>Explore modes, chord structures and the geometry of pitch.</p></header>
+ <header><nav><Link to="/backstage">Backstage</Link><Link to={circleScoreUrl(root,mode,view==="chord"?quality:null,modeRoot)}>Notation</Link><Link to="/backstage/fretboard">Fretboard</Link><Link to="/backstage/chordbabel">Chord Babel</Link></nav><h1>Circle of <em>fifths</em></h1><p>Explore modes, chord structures and the geometry of pitch.</p></header>
  <div className="circle-layout">
  <div className="circle-visual">
- <svg viewBox="0 0 500 500" aria-label={title+" pitch circle"}>
- {positions.map(p=>{const n=notes.find(n=>n.pc===p.pc),tonic=!!root&&p.pc===pc(root),label=labelFor(p.pc),a=point(p.i,167);
- return <g key={p.pc} role="button" tabIndex={0} aria-label={"Select "+label} aria-pressed={tonic} className="circle-node" onClick={()=>selectPitch(p.pc)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectPitch(p.pc);}}}>
- <path d={sector(p.i,150,239)} fill={colors[p.pc]} fillOpacity={!root||n ? 1 : 0.035} stroke="white" strokeWidth="3" style={{transition:"fill-opacity .15s"}}/>
- <path className="circle-wedge" d={sector(p.i,153,236,true)} fill="none" stroke={tonic?"#241c18":"transparent"} strokeWidth="3" pointerEvents="none"/>
- <text x={p.x} y={p.y+8} textAnchor="middle" fontSize="25" fontWeight={tonic?700:400} fill="#241c18" pointerEvents="none">{label}</text>
- {view==="mode"&&n&&<text x={a.x} y={a.y+4} textAnchor="middle" fontSize="12" pointerEvents="none">{n.degree}</text>}
- </g>;})}
- {view==="chord"&&<polygon points={active.map(p=>{const a=point(p.i,125);return a.x+","+a.y;}).join(" ")} fill="#8a3027" fillOpacity=".12" stroke="#8a3027" strokeWidth="2.5" strokeLinejoin="round" pointerEvents="none"/>}
- {view==="mode"&&root&&<><text x="250" y="244" textAnchor="middle" fontSize="40" fontFamily="Times New Roman">{root}</text><text x="250" y="270" textAnchor="middle" fontSize="17">{mode}</text></>}
- </svg>
+ <CircleWheel title={title} root={root} notes={notes} order={order} caption={mode} labelFor={labelFor} selectPitch={selectPitch} showDegrees={view==="mode"} geometry={view==="chord"}/>
  {root&&<div className="circle-rotate"><button onClick={()=>rotate(-1)} aria-label="Rotate counterclockwise">←</button><span>Transpose</span><button onClick={()=>rotate(1)} aria-label="Rotate clockwise">→</button></div>}
  </div>
  <section className="circle-controls">

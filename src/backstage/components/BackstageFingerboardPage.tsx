@@ -8,6 +8,7 @@ import { chordOverlays, scaleOverlays, SCALES, NOTES_PER_STRING, NotesPerString,
 import { useFingerboardAudio } from "./useFingerboardAudio";
 import FingerboardDiagram, { noteColor } from "./FingerboardDiagram";
 import "./BackstageFingerboardPage.css";
+import {fingerboardScoreUrl} from "../../theory/links";
 
 type Mode = "Normal" | "Octaves" | "Chord" | "Scale";
 type Settings = { mode: Mode; root: string; chord: string; scale: string; count: NotesPerString; flats: boolean };
@@ -16,7 +17,7 @@ const modes: Mode[] = ["Normal","Octaves","Chord","Scale"];
 export default function BackstageFingerboardPage() {
   const [params] = useSearchParams();
   const instrument = FINGERBOARDS.find(i => i.id === params.get("instrument")) ?? FINGERBOARDS[3];
-  const [settings,setSettings] = useState<Settings>({mode:"Normal",root:"C",chord:"major",scale:"major",count:4,flats:false});
+  const [settings,setSettings] = useState<Settings>({mode:"Normal",root:"C",chord:"major",scale:"major",count:4,flats:params.get("flats")==="1"});
   function update(patch: Partial<Settings>) { setSettings(prev=>({...prev,...patch})); }
   useEffect(() => {
     const existing = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
@@ -43,7 +44,8 @@ function InstrumentBoard({instrument,settings,update}: {instrument:InstrumentCon
   const overlay = overlays[index];
   const maxStep = Math.max(instrument.semitones,...(overlay?.notes.map(n=>n.semitone) ?? []));
   const strings = useMemo(()=>getFingerboardNotes({...instrument,semitones:maxStep}),[instrument,maxStep]);
-  const defaultNote = strings.find(([open])=>open.label==="A")?.[0] ?? strings[0][0];
+  const [params]=useSearchParams();
+  const defaultNote = strings.flat().find(n=>n.midi===Number(params.get("note"))) ?? strings.find(([open])=>open.label==="A")?.[0] ?? strings[0][0];
   const [selection,setSelection] = useState<FingerboardNote>(defaultNote);
   const selected = strings[selection.stringIndex]?.[selection.semitone] ?? defaultNote;
   const { sounding, audioError, playNote } = useFingerboardAudio();
@@ -56,6 +58,7 @@ function InstrumentBoard({instrument,settings,update}: {instrument:InstrumentCon
       <header className="violin-intro">
         <nav className="violin-links" aria-label="Fingerboards">
           <Link to="/backstage" className="violin-back">Backstage</Link>
+          <Link className="violin-back" to={fingerboardScoreUrl(instrument.id,mode,root,scale,chord,flats,selected,overlay?.notes)}>Notation</Link>
           {FINGERBOARDS.map(other=><Link key={other.id} to={fingerboardPath(other)} className="violin-back" aria-current={other.id===instrument.id?"page":undefined}>{other.name}</Link>)}
         </nav>
         <h1>{instrument.name} <em>{instrument.fretted?"fretboard":"fingerboard"}</em></h1>

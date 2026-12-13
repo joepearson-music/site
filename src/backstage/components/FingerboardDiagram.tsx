@@ -46,7 +46,7 @@ const colors = [
   "#badb58", "#ffca4b", "#ffa8a1", "#ff71b4", "#edabf6", "#c190ff",
 ];
 
-export function noteColor(note: FingerboardNote) {
+export function noteColor(note: Pick<FingerboardNote, "midi">) {
   return colors[note.midi % 12];
 }
 
@@ -115,10 +115,11 @@ interface Props {
   fretted?: boolean;
   overlay?: ReadonlyMap<string,string>;
   root?: string;
+  spellings?: ReadonlyMap<number, { name: string; label: string }>;
   onPlay: (note: FingerboardNote) => void;
 }
 
-export default function FingerboardDiagram({ name, strings, selected, sounding, flats, highlight, fretted = false, overlay, root, onPlay }: Props) {
+export default function FingerboardDiagram({ name, strings, selected, sounding, flats, highlight, fretted = false, overlay, root, spellings, onPlay }: Props) {
   const maxStep = strings[0].length - 1;
   return (
     <div className="violin-stage" role="group" aria-label={`${name} strings, ${maxStep === 12 ? "open to one octave" : `open to ${maxStep} semitones`}`}>
@@ -135,8 +136,9 @@ export default function FingerboardDiagram({ name, strings, selected, sounding, 
           const isPlaying = sounding.has(note.id);
           const match = selected.midi % 12 === note.midi % 12;
           const degree = overlay?.get(note.id);
-          const pitch = pitchName(note.midi, flats);
-          const spoken = spokenPitchName(note.midi, flats);
+          const spelling = spellings?.get(note.midi);
+          const pitch = spelling?.label ?? pitchName(note.midi, flats);
+          const spoken = spelling?.label ?? spokenPitchName(note.midi, flats);
           const stringLabel = fretted ? pitchName(note.midi - note.semitone, flats) : note.stringName;
           return (
             <button
@@ -155,7 +157,7 @@ export default function FingerboardDiagram({ name, strings, selected, sounding, 
               onClick={() => onPlay(note)}
             >
               <span style={{ "--pitch": noteColor(note) } as React.CSSProperties}>
-                {degree ?? pitchClass(note.midi, flats)}
+                {degree ?? spelling?.name ?? pitchClass(note.midi, flats)}
               </span>
             </button>
           );

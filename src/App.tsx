@@ -19,6 +19,8 @@ import ChordBabel from "./backstage/components/ChordBabel";
 import Research from "./research/Research";
 import ResearchPaper from "./research/ResearchPaper";
 
+const TheoryPage = React.lazy(() => import("./theory/TheoryPage"));
+
 const SiteLayout: React.FC = () => {
   useEffect(() => {
     document.title = "joepearson.music";
@@ -95,6 +97,8 @@ const App: React.FC = () => (
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/resume" element={<Resume />} />
+
+        <Route path="/theory/*" element={<React.Suspense fallback={<p>Loading notation…</p>}><TheoryPage /></React.Suspense>} />
 
         {/* Unlisted research routes (accessible by direct URL only) */}
         <Route path="/research" element={<Research />} />

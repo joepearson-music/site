@@ -1,0 +1,718 @@
+@font-face {
+  font-family: "Theory Leland";
+  src: url("./Leland.otf") format("opentype");
+  font-display: block;
+}
+.theory {
+  --ink: #241c18;
+  --wine: #8a3027;
+  --rule: #e1dbd6;
+  --muted: #685f58;
+  --paper: #f8f6f3;
+  --serif: "Times New Roman", Times, serif;
+  font:
+    15px/1.45 Arial,
+    Helvetica,
+    sans-serif;
+  width: min(100%, 1060px);
+  min-width: 0;
+  color: var(--ink);
+  padding-bottom: 26px;
+}
+.theory * {
+  box-sizing: border-box;
+}
+.theory a {
+  color: var(--wine);
+  text-decoration: none;
+}
+.theory a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.theory :focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+.theory :is(button, select):not(.violin-key) {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  min-height: 38px;
+  padding: 6px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.theory select:not(.violin-key) {
+  padding: 6px 8px;
+  max-width: 100%;
+}
+.theory :is(button, select):not(.violin-key):disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+.theory button:not(.violin-key):not(:disabled):hover {
+  background: var(--paper);
+  color: var(--wine);
+  border-color: #bea398;
+}
+.theory button:is(.th-play, .th-primary):not(.violin-key),
+.theory .th-segment button[aria-pressed="true"],
+.theory .th-midi[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.theory button:is(.th-play, .th-primary):not(.violin-key):not(:disabled):hover {
+  background: var(--wine);
+  color: white;
+  border-color: var(--wine);
+}
+.theory .th-play span {
+  font-size: 0.77em;
+  margin-right: 4px;
+}
+.theory button.th-text:not(.violin-key),
+.theory button.th-reset:not(.violin-key) {
+  border: 0;
+  padding: 5px;
+  background: none;
+  color: var(--wine);
+}
+.th-heading,
+.th-practice-head,
+.th-instrument-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.th-heading {
+  border-bottom: 1px solid var(--rule);
+  align-items: stretch;
+}
+.th-heading h1 {
+  font: 400 clamp(44px, 5.1vw, 68px) / 1 var(--serif);
+  letter-spacing: -0.045em;
+  margin: 0 0 18px;
+}
+.th-heading em {
+  color: var(--wine);
+}
+.th-heading nav {
+  display: flex;
+  gap: clamp(16px, 2.6vw, 36px);
+}
+.th-heading nav a {
+  display: flex;
+  align-items: center;
+  padding: 8px 0 4px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+.th-heading nav a[aria-current],
+.th-heading nav a:hover {
+  color: var(--wine);
+  text-decoration: none;
+  border-bottom-color: var(--wine);
+}
+.th-heading nav a[aria-current] {
+  font-weight: 600;
+}
+.th-toolbar,
+.th-reading,
+.th-build,
+.th-midi,
+.th-question-tools,
+.th-option-list,
+.th-total,
+.th-feedback,
+.th-pitches {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.th-toolbar {
+  padding: 18px 0;
+  gap: 12px 18px;
+}
+.th-toolbar .th-key {
+  width: 234px;
+}
+.th-segment {
+  display: flex;
+}
+.theory .th-segment button:not(.violin-key) {
+  border-radius: 0;
+}
+.theory .th-segment button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.theory .th-segment button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.theory .th-segment button + button {
+  margin-left: -1px;
+}
+.theory .th-acc button:not(:first-child) {
+  font: 22px/1 var(--serif);
+  width: 40px;
+  padding: 0;
+}
+.th-toolbar .th-midi {
+  gap: 7px;
+  margin-left: auto;
+}
+.theory small,
+.th-hint,
+.th-wheel p,
+.th-options p {
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+.th-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: clamp(20px, 5vw, 60px);
+  align-items: center;
+}
+.th-manuscript,
+.th-question {
+  min-width: 0;
+}
+.th-score {
+  display: block;
+  width: 100%;
+  max-height: clamp(256px, 35vh, 360px);
+  color: #161210;
+  overflow: visible;
+  user-select: none;
+}
+.th-score[tabindex] {
+  cursor: crosshair;
+  touch-action: pinch-zoom;
+}
+.th-engraving {
+  font: 56px "Theory Leland";
+  fill: currentColor;
+  pointer-events: none;
+}
+.th-cursor {
+  fill: var(--wine);
+  font: 22px var(--serif);
+}
+.th-reading {
+  border-top: 1px solid var(--rule);
+  padding: 12px 0;
+}
+.th-pitches {
+  flex: 1;
+  gap: 6px;
+  line-height: 1.2;
+}
+.th-pitches > span {
+  padding-left: 4px;
+  font: 18px var(--serif);
+}
+.theory button.th-pitch:not(.violin-key) {
+  min-height: 32px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 8px;
+  border: 0;
+  background: var(--paper);
+}
+.th-pitch span {
+  color: var(--muted);
+  font-size: 15px;
+}
+.th-pitch i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.th-build {
+  gap: 8px;
+}
+.th-build select {
+  width: 145px;
+}
+.th-build small {
+  margin-left: 4px;
+}
+.th-hint {
+  margin: 10px 0 0;
+}
+.th-wheel {
+  text-align: center;
+  border-left: 1px solid var(--rule);
+  padding-left: clamp(12px, 3.5vw, 46px);
+}
+.th-wheel svg {
+  display: block;
+  margin: auto;
+  width: min(100%, 330px);
+}
+.th-wheel p {
+  margin: 10px 0 4px;
+}
+.th-wheel a,
+.th-instrument-bar a,
+.th-question-tools a {
+  font-size: 14px;
+}
+.th-instrument {
+  border-top: 1px solid var(--rule);
+  margin-top: 22px;
+  padding: 13px 0;
+}
+.th-instruments {
+  display: flex;
+  gap: 22px;
+}
+.theory .th-instruments button:not(.violin-key) {
+  font: 21px var(--serif);
+  border-radius: 0;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+.theory .th-instruments button[aria-pressed="true"]:not(.violin-key) {
+  color: var(--wine);
+  border-bottom-color: var(--wine);
+}
+.theory .th-board.violin-page {
+  max-height: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.th-board .violin-stage {
+  margin: 0;
+}
+.theory .th-board .violin-key span {
+  white-space: nowrap;
+}
+.th-instrument > .th-hint {
+  text-align: center;
+}
+.theory footer {
+  border-top: 1px solid var(--rule);
+  padding: 14px 0;
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+@media (min-width: 781px) {
+  .th-board .violin-drawing {
+    height: 232px;
+  }
+  .th-board.guitar-page .violin-drawing {
+    height: 260px;
+  }
+  .th-board .violin-key span {
+    min-height: 20px;
+  }
+  .th-board .violin-key {
+    min-width: 26px;
+  }
+  .th-instrument > .th-hint {
+    margin-top: -6px;
+  }
+}
+.th-practice-head {
+  padding: 27px 0 8px;
+}
+.th-practice-head h2 {
+  font: 400 clamp(26px, 3vw, 36px) / 1.1 var(--serif);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.th-total {
+  font-variant-numeric: tabular-nums;
+  gap: 16px;
+}
+.th-total strong {
+  font: 22px var(--serif);
+}
+.th-total span {
+  color: var(--muted);
+}
+.theory button.th-reset:not(.violin-key) {
+  font-size: 22px;
+  line-height: 1;
+}
+.th-practice-content {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(30px, 5vw, 60px);
+  padding: 18px 0 32px;
+}
+.th-question-tools {
+  justify-content: center;
+  gap: 20px;
+}
+.th-answers {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.th-response-label {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  margin: 0 0 12px;
+}
+.theory .th-answers button:not(.violin-key) {
+  font: 23px var(--serif);
+  padding: 6px 0;
+  min-height: 52px;
+}
+.theory .th-answers button:disabled:not(.violin-key) {
+  opacity: 0.65;
+}
+.theory .th-answers button[data-status="right"]:disabled {
+  color: #21593a;
+  background: #edf7ed;
+  border-color: #7da283;
+  opacity: 1;
+}
+.theory .th-answers button[data-status="wrong"]:disabled {
+  color: #8a3027;
+  background: #fbeeea;
+  border-color: #c58881;
+  opacity: 1;
+  text-decoration: line-through;
+}
+.th-feedback {
+  justify-content: space-between;
+  min-height: 50px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.th-feedback .th-missed {
+  color: var(--wine);
+}
+.th-feedback .th-result {
+  color: #285438;
+}
+.th-options {
+  border-top: 1px solid var(--rule);
+  padding: 18px 0;
+}
+.th-options summary {
+  color: var(--wine);
+  cursor: pointer;
+  width: fit-content;
+}
+.th-option-list {
+  margin-top: 16px;
+  gap: 15px 24px;
+}
+.th-option-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+@media (max-width: 880px) {
+  .th-heading {
+    gap: 0 12px;
+  }
+  .th-toolbar {
+    gap: 8px;
+  }
+  .th-heading h1 {
+    margin-bottom: 10px;
+  }
+  .th-heading nav {
+    gap: 16px;
+    font-size: 14px;
+  }
+  .th-workbench {
+    grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr);
+    gap: 18px;
+  }
+  .th-practice-content {
+    gap: 24px;
+  }
+}
+@media (max-width: 780px) {
+  .th-heading {
+    display: block;
+  }
+  .th-heading nav {
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+  .th-heading nav a {
+    padding-bottom: 10px;
+  }
+  .th-toolbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .th-toolbar .th-key {
+    width: 100%;
+    min-width: 0;
+  }
+  .th-toolbar .th-midi {
+    justify-self: end;
+  }
+  .th-toolbar small {
+    grid-column: 1/-1;
+  }
+  .th-workbench,
+  .th-practice-content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .th-wheel {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    padding: 14px 0 0;
+    order: 2;
+  }
+  .th-wheel svg {
+    width: min(80%, 300px);
+  }
+  .th-instrument-bar {
+    padding: 0 0 15px;
+    gap: 10px;
+  }
+  .th-practice-head {
+    gap: 5px 15px;
+    padding: 18px 0 4px;
+  }
+  .th-practice-content {
+    padding: 0 0 14px;
+  }
+  .th-question .th-score {
+    max-height: 230px;
+  }
+  .th-response-label {
+    display: none;
+  }
+  .th-answers {
+    gap: 4px;
+  }
+  .theory .th-answers button:not(.violin-key) {
+    font-size: 20px;
+    min-height: 44px;
+  }
+  .th-feedback {
+    margin-top: 8px;
+  }
+  .th-build select {
+    width: 38%;
+  }
+  .th-build small {
+    margin: 0;
+  }
+  .th-toolbar .th-segment button {
+    flex: 1;
+  }
+  .th-instruments {
+    gap: 18px;
+  }
+  .th-options {
+    padding: 12px 0;
+  }
+}
+@media (max-width: 480px) {
+  .theory .th-toolbar :is(button, select):not(.violin-key) {
+    padding: 6px 7px;
+    font-size: 13px;
+  }
+  .theory .th-toolbar .th-acc button:not(:first-child) {
+    font-size: 21px;
+    width: 32px;
+  }
+  .th-toolbar .th-acc {
+    max-width: 196px;
+  }
+  .th-heading nav {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .th-heading h1 {
+    font-size: 38px;
+  }
+  .th-build {
+    gap: 5px;
+  }
+  .th-build select:not(.violin-key) {
+    width: calc(50% - 3px);
+    font-size: 13px;
+  }
+  .th-reading {
+    gap: 6px;
+  }
+  .th-pitches > span {
+    font-size: 16px;
+  }
+  .th-total {
+    gap: 10px;
+  }
+  .th-total strong {
+    font-size: 18px;
+  }
+  .th-practice-head h2 {
+    font-size: 24px;
+  }
+  .th-instruments {
+    gap: 14px;
+  }
+  .theory .th-instruments button:not(.violin-key) {
+    font-size: 19px;
+  }
+}
+.th-external {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-top: 1.4px solid;
+  border-right: 1.4px solid;
+  margin: 0 2px 2px 6px;
+  position: relative;
+}
+.th-external:after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 0;
+  width: 11px;
+  border-top: 1.4px solid;
+  transform-origin: 100% 0;
+  transform: rotate(-45deg);
+}
+.theory .th-play .th-triangle {
+  display: inline-block;
+  border: 5px solid transparent;
+  border-left: 8px solid;
+  margin-right: 1px;
+  border-right: 0;
+}
+.th-acc button:first-child {
+  white-space: nowrap;
+}
+.th-board .violin-key[data-overlay="true"] span {
+  box-shadow: 0 0 0 1.5px white;
+}
+.th-board .violin-key[aria-pressed="true"] span {
+  box-shadow:
+    0 0 0 2px white,
+    0 0 10px 3px var(--pitch);
+}
+@media (min-width: 781px) {
+  .th-editor .th-score {
+    max-height: clamp(215px, 29vh, 325px);
+  }
+  .th-editor .th-instrument {
+    margin-top: clamp(12px, 1.8vh, 20px);
+    padding-top: 8px;
+  }
+  .th-editor .th-instrument-bar {
+    margin-bottom: 7px;
+  }
+  .th-editor .th-board.guitar-page .violin-drawing {
+    height: clamp(205px, 25vh, 260px);
+  }
+  .th-editor .th-instrument > .th-hint {
+    margin: 8px 0;
+  }
+  .th-editor .th-wheel svg {
+    max-height: clamp(234px, 31vh, 340px);
+  }
+  .th-editor .th-reading {
+    padding: 9px 0;
+  }
+}
+@media (min-width: 781px) and (max-height: 920px) {
+  .theory:has(.th-editor) {
+    margin-top: -13px;
+  }
+  .theory:has(.th-editor) .th-heading h1 {
+    font-size: clamp(38px, 6vh, 55px);
+    margin-bottom: 8px;
+  }
+  .th-toolbar {
+    padding: 10px 0 4px;
+  }
+  .th-editor .th-reading {
+    padding: 6px 0;
+  }
+  .th-editor .th-hint {
+    margin: 6px 0 0;
+  }
+  .th-wheel p {
+    margin-top: 3px;
+  }
+  .th-workbench {
+    gap: 20px;
+  }
+  .th-editor .th-instrument {
+    margin-top: 10px;
+    padding-top: 4px;
+  }
+  .th-editor .th-board.violin-page:not(.guitar-page) .violin-drawing {
+    height: 210px;
+  }
+}
+@media (max-width: 780px) {
+  .th-editor {
+    display: flex;
+    flex-direction: column;
+  }
+  .th-editor .th-workbench {
+    display: contents;
+  }
+  .th-editor .th-instrument {
+    margin-top: 14px;
+  }
+  .th-editor .th-score {
+    max-height: 240px;
+  }
+  .th-toolbar {
+    padding-bottom: 6px;
+  }
+  .th-instrument-bar {
+    margin: 0;
+  }
+  .th-toolbar .th-acc button:first-child {
+    min-width: 56px;
+  }
+  .th-instrument .th-instrument-bar {
+    padding-bottom: 8px;
+  }
+}
+@media (max-width: 370px) {
+  .th-heading nav {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .th-toolbar .th-acc button:first-child {
+    min-width: 45px;
+  }
+  .theory .th-toolbar .th-acc button:not(:first-child) {
+    width: 26px;
+  }
+}
