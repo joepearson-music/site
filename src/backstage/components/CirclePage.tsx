@@ -4,9 +4,11 @@ import {MODES,Mode,pc,mod,modeNotes,diatonicChords,collections,chordNotes,distin
 import {noteColor} from "./FingerboardDiagram";
 import "./CirclePage.css";
 const point=(i:number,r:number)=>({x:250+r*Math.sin(i*Math.PI/6),y:250-r*Math.cos(i*Math.PI/6)});
-const sector=(i:number,inner:number,outer:number)=>{
- const a=point(i-.5,outer),b=point(i+.5,outer),c=point(i+.5,inner),d=point(i-.5,inner);
- return `M${a.x} ${a.y} A${outer} ${outer} 0 0 1 ${b.x} ${b.y} L${c.x} ${c.y} A${inner} ${inner} 0 0 0 ${d.x} ${d.y} Z`;
+const sector=(i:number,inner:number,outer:number,highlight=false)=>{
+ // Keep the three highlight edges inside the wedge so neighbors cannot cover them.
+ const half=highlight ? 0.46 : 0.5;
+ const a=point(i-half,outer),b=point(i+half,outer),c=point(i+half,inner),d=point(i-half,inner);
+ return `M${a.x} ${a.y} A${outer} ${outer} 0 0 1 ${b.x} ${b.y} L${c.x} ${c.y} A${inner} ${inner} 0 0 0 ${d.x} ${d.y}${highlight ? "" : " Z"}`;
 };
 const colors=Array.from({length:12},(_,midi)=>noteColor({midi} as Parameters<typeof noteColor>[0]));
 export default function CirclePage(){
@@ -47,8 +49,8 @@ export default function CirclePage(){
  <svg viewBox="0 0 500 500" aria-label={title+" pitch circle"}>
  {positions.map(p=>{const n=notes.find(n=>n.pc===p.pc),tonic=!!root&&p.pc===pc(root),label=labelFor(p.pc),a=point(p.i,167);
  return <g key={p.pc} role="button" tabIndex={0} aria-label={"Select "+label} aria-pressed={tonic} className="circle-node" onClick={()=>selectPitch(p.pc)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectPitch(p.pc);}}}>
- <path className="circle-wedge" d={sector(p.i,150,239)} fill={colors[p.pc]} fillOpacity={!root||n?1:.22} stroke="white" strokeWidth="3"/>
- {tonic&&<path d={sector(p.i,151,237)} fill="none" stroke="#241c18" strokeWidth="3" pointerEvents="none"/>}
+ <path d={sector(p.i,150,239)} fill={colors[p.pc]} fillOpacity={!root||n ? 1 : 0.035} stroke="white" strokeWidth="3" style={{transition:"fill-opacity .15s"}}/>
+ <path className="circle-wedge" d={sector(p.i,153,236,true)} fill="none" stroke={tonic?"#241c18":"transparent"} strokeWidth="3" pointerEvents="none"/>
  <text x={p.x} y={p.y+8} textAnchor="middle" fontSize="25" fontWeight={tonic?700:400} fill="#241c18" pointerEvents="none">{label}</text>
  {view==="mode"&&n&&<text x={a.x} y={a.y+4} textAnchor="middle" fontSize="12" pointerEvents="none">{n.degree}</text>}
  </g>;})}
