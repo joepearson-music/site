@@ -109,11 +109,11 @@ export default function ChordBabel() {
   const order = [active, ...pens.map((_, i) => i).filter(i => i !== active && lines[i].points.length)];
 
   return (
-    <main className="chord-babel" aria-label="Chord Progression of Babble">
+    <main className="chord-babel" aria-label="Babel">
       <BabelBoard {...{ seed, center, size, active, lines, pan, setCenter, draw, inspect, hover }} />
       <aside className="babel-panel" aria-label="Chart controls and progressions">
         <div className="babel-tools">
-          <h1>Chord Progression <em>of Babble</em></h1>
+          <h1>Babel</h1>
           <div className="babel-zoom-label">
             <h2>Zoom</h2>
             {size >= 16 && chord && <ChordSymbol chord={chord} />}
