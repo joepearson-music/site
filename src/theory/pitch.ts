@@ -1,3 +1,4 @@
+import { analyze } from "./harmony";
 import { mod, pc, modeNotes, circleRoot } from "../backstage/components/circleModel";
 import { qualities } from "../backstage/components/chordBabelModel";
 
@@ -101,6 +102,13 @@ export function sortNotes(notes: Pitch[]) {
 }
 export function changeKey(score: Score, fifths: number): Score {
   if (score.fifths === fifths) return score;
+  if (!score.melodic) {
+    const spelled = spellMidiChord(
+      score.notes.map((n) => n.midi),
+      fifths,
+    );
+    if (spelled && spelled.length === score.notes.length) return { notes: spelled, fifths };
+  }
   const notes = score.notes.map((n) => {
     const next = fromMidi(n.midi, fifths);
     return playable(next) ? next : n;
@@ -110,11 +118,13 @@ export function changeKey(score: Score, fifths: number): Score {
   return { ...score, notes, fifths };
 }
 
-// One note per staff position. An accidental replaces the one on that line.
+// A manual accidental replaces the note on that line. For an imported
+// split accidental, toggling a note removes just the selected pitch.
 export function place(notes: Pitch[], n: Pitch, stack: boolean) {
   if (!stack) return [n];
+  const exact = notes.find((p) => p.step === n.step && p.alter === n.alter);
+  if (exact) return notes.filter((p) => p !== exact);
   const other = notes.filter((p) => p.step !== n.step);
-  if (notes.some((p) => p.step === n.step && p.alter === n.alter)) return other;
   if (other.length >= 8) return notes;
   return sortNotes([...other, n]);
 }
@@ -167,37 +177,30 @@ export function chord(root: Pitch, type: (typeof chordTypes)[number]) {
   });
 }
 
-// Match the pitch-class set, including inversions and octave doublings.
-// Try the bass first for ambiguous collections such as C6 and Am7/C.
-function harmony(midis: number[]) {
-  const pcs = Array.from(new Set(midis.map(mod)));
-  if (pcs.length !== 3 && pcs.length !== 4) return;
-  for (const root of pcs) {
-    const type = chordTypes.find(
-      (q) =>
-        q.tones.length === pcs.length &&
-        q.tones.every(([interval]) => pcs.includes(mod(root + interval))),
-    );
-    if (type) return { root, type };
+// Circle readings use the sounding pitches. The staff can retain the last
+// written voicing after key-up so a student can study or replay it.
+export function reading(midis: number[], fifths: number, writtenNotes?: Pitch[]) {
+  const result = analyze(midis, keyScale(fifths), fifths < 0);
+  if (writtenNotes && result.names.size <= 2) {
+    const pitches = sortNotes(writtenNotes.filter((n) => midis.includes(n.midi)));
+    if (pitches.length === 1 && midis.length === 1) result.symbol = nameOf(pitches[0]);
+    if (pitches.length === 2 && result.names.size === 2) {
+      const [a, b] = pitches;
+      const exact = intervals.find((i) => i.steps === b.step - a.step && i.semitones === b.midi - a.midi);
+      if (exact && exact.steps < 7) result.symbol = exact.code;
+    }
+    pitches.forEach((n) => result.names.set(mod(n.midi), nameOf(n)));
   }
+  return result;
 }
 
-export function describe(notes: Pitch[]) {
-  const [root, second] = notes;
-  if (!root) return "";
-  if (!second) return "MIDI " + root.midi;
-  if (notes.length === 2) {
-    const i = intervals.find(
-      (v) => v.steps === second.step - root.step && v.semitones === second.midi - root.midi,
-    );
-    if (i) return i.name;
-    const d = second.midi - root.midi;
-    return d + " semitone" + (d === 1 ? "" : "s");
-  }
-  const match = harmony(notes.map((n) => n.midi));
-  if (!match) return notes.length + " notes";
-  const tonic = notes.find((n) => mod(n.midi) === match.root)!;
-  return nameOf(tonic) + " " + match.type.name + (tonic === root ? "" : " / " + nameOf(root));
+export function describe(notes: Pitch[], fifths = 0) {
+  if (notes.length === 1) return "MIDI " + notes[0].midi;
+  return reading(
+    notes.map((n) => n.midi),
+    fifths,
+    notes,
+  ).symbol;
 }
 
 // Small links allow the existing pages and exercises to open an exact voicing.
@@ -219,42 +222,19 @@ export function readScore(params: URLSearchParams): Score {
     if (!/^\d{1,2}\.-?[0-2]$/.test(part)) continue;
     const [step, alter] = part.split(".").map(Number);
     const n = pitch(step, alter);
-    if (playable(n) && !notes.some((p) => p.step === n.step)) notes.push(n);
+    if (playable(n) && !notes.some((p) => p.step === n.step && p.alter === n.alter)) notes.push(n);
   }
   return { fifths, notes: sortNotes(notes), ...(params.get("line") === "1" ? { melodic: true } : {}) };
 }
 
-// In a MIDI chord such as C and C sharp, try alternate spellings before
-// dropping a pitch. A single written line can't carry two different signs.
+// Split alterations (e.g. both D flat and D sharp over C7) must retain
+// their own sign. GrandStaff offsets the second head on the same step.
 export function spellMidiChord(midis: number[], fifths: number): Pitch[] | null {
   const ordered = Array.from(new Set(midis)).sort((a, b) => a - b);
   if (ordered.length > 8 || ordered.some((m) => m < 36 || m > 91)) return null;
-  const match = harmony(ordered);
-  if (match) {
-    const root = fromMidi(60 + match.root, fifths);
-    const tones = chord(root, match.type);
-    const spelled = ordered.map((midi) => {
-      const tone = tones.find((n) => mod(n.midi) === mod(midi))!;
-      return written(midi, nameOf(tone));
-    });
-    if (spelled.every(playable) && new Set(spelled.map((n) => n.step)).size === ordered.length)
-      return spelled;
-  }
-  const result: Pitch[] = [];
-  function add(index: number): boolean {
-    if (index === ordered.length) return true;
-    const midi = ordered[index];
-
-    const first = fromMidi(midi, fifths);
-    const other = [first.step - 1, first.step + 1].map((step) => pitch(step, midi - naturalMidi(step)));
-    for (const next of [first, ...other]) {
-      if (!playable(next) || Math.abs(next.alter) > 1 || next.step <= (result[index - 1]?.step ?? 0))
-        continue;
-      result.push(next);
-      if (add(index + 1)) return true;
-      result.pop();
-    }
-    return false;
-  }
-  return add(0) ? result : null;
+  const { names } = reading(ordered, fifths);
+  return ordered.map((midi) => {
+    const n = written(midi, names.get(mod(midi))!);
+    return playable(n) ? n : fromMidi(midi, fifths);
+  });
 }

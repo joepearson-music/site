@@ -49,6 +49,13 @@ function Staff({ fifths, lower = false }: { fifths: number; lower?: boolean }) {
 // non-overlapping columns. An adjacent accidental never sits over a note.
 function layout(notes: Pitch[], fifths: number) {
   const columns: number[][] = [];
+  const splitColumns: number[][] = [];
+  function columnFor(bank: number[][], y: number) {
+    const index = bank.findIndex((list) => list.every((other) => Math.abs(y - other) >= 43));
+    if (index < 0) return bank.push([y]) - 1;
+    bank[index].push(y);
+    return index;
+  }
   let previous = -100,
     shifted = false;
   const heads = notes
@@ -56,26 +63,24 @@ function layout(notes: Pitch[], fifths: number) {
     .sort((a, b) => a.step - b.step)
     .map((n) => {
       const y = pos(n.step);
+      // Chromatic unisons need an accidental beside each separate head.
+      // Put the extra sign/head pairs to the right of the main column.
+      if (previous === n.step) {
+        return { n, y, shifted: false, column: 0, split: columnFor(splitColumns, y) };
+      }
       shifted = previous + 1 === n.step && !shifted && n.step !== 28;
       previous = n.step;
-      const showSign = n.alter !== inKey(n.step, fifths).alter;
-      let column = -1;
-      if (showSign) {
-        column = columns.findIndex((list) => list.every((other) => Math.abs(y - other) >= 43));
-        if (column === -1) {
-          column = columns.length;
-          columns.push([]);
-        }
-        columns[column].push(y);
-      }
-      return { n, y, shifted, column };
+      const showSign =
+        n.alter !== inKey(n.step, fifths).alter ||
+        notes.some((other) => other !== n && other.step === n.step);
+      return { n, y, shifted, column: showSign ? columnFor(columns, y) : -1, split: -1 };
     });
-  const anchor = Math.max(308, 92 + 16 * Math.abs(fifths) + columns.length * 24 + 26);
-  return heads.map((h) => ({
-    ...h,
-    x: anchor + (h.shifted ? 21 : 0),
-    signX: anchor - 17 - h.column * 24,
-  }));
+  const left = 92 + 16 * Math.abs(fifths) + columns.length * 24 + 26;
+  const anchor = Math.max(left, Math.min(308, 490 - 54 * splitColumns.length));
+  return heads.map((h) => {
+    const x = anchor + (h.split >= 0 ? 72 + h.split * 54 : h.shifted ? 21 : 0);
+    return { ...h, x, signX: (h.split >= 0 ? x : anchor) - 17 - h.column * 24 };
+  });
 }
 
 interface Props extends Score {
@@ -85,15 +90,7 @@ interface Props extends Score {
   playing?: number;
 }
 
-export default function GrandStaff({
-  notes,
-  fifths,
-  alter,
-  onPlace,
-  description,
-  melodic,
-  playing,
-}: Props) {
+export default function GrandStaff({ notes, fifths, alter, onPlace, description, melodic, playing }: Props) {
   const [cursor, setCursor] = useState<number | null>(null);
   const at = (step: number) => (alter == null ? inKey(step, fifths) : pitch(step, alter));
   const preview = cursor !== null && onPlace ? at(cursor) : null;
@@ -173,8 +170,7 @@ export default function GrandStaff({
       onPointerUp={
         onPlace
           ? (e) => {
-              if (!e.isPrimary || e.button !== 0 || !e.currentTarget.hasPointerCapture(e.pointerId))
-                return;
+              if (!e.isPrimary || e.button !== 0 || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
               const step = pointer(e);
               if (step !== null) onPlace(at(step));
               setCursor(null);
@@ -199,7 +195,7 @@ export default function GrandStaff({
         ))}
         {positions.map(({ n, x, y, column, signX }) => (
           <g
-            key={n.step}
+            key={label(n)}
             data-head={n === preview ? "preview" : "note"}
             fill={n === preview ? "#b78378" : n.midi === playing ? "#a9352c" : "currentColor"}
           >

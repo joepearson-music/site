@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { midiToFrequency } from "./fingerboardModel";
 
-type Voice = { oscillator: OscillatorNode; gain: GainNode; id: string };
+type Voice = { oscillator: OscillatorNode; gain: GainNode; id: string; startedAt: number };
 const NOTE_DURATION = 0.78;
 
 /** Start audio only in response to a gesture. Each fingerboard owns its voices. */
@@ -27,16 +27,31 @@ export function useFingerboardAudio() {
     };
   }, []);
 
-  const stopNotes=useCallback(()=>{
-    const now=contextRef.current?.currentTime??0;
-    voicesRef.current.forEach(({oscillator,gain})=>{
+  const stopNotes = useCallback(() => {
+    const now = contextRef.current?.currentTime ?? 0;
+    voicesRef.current.forEach(({ oscillator, gain }) => {
       gain.gain.cancelScheduledValues(now);
-      gain.gain.setTargetAtTime(0,now,.008);
-      oscillator.stop(now+.04);
+      gain.gain.setTargetAtTime(0, now, 0.008);
+      oscillator.stop(now + 0.04);
     });
-  },[]);
-  const playNote = useCallback((midi: number, id: string,duration=NOTE_DURATION) => {
-    const AudioContextType = window.AudioContext ||
+  }, []);
+  const releaseNote = useCallback((midi: number) => {
+    const voice = voicesRef.current.get(midi);
+    const context = contextRef.current;
+    if (!voice || !context) return;
+    // Even an assistive click that presses and releases in the same frame
+    // should reach the end of the attack and be audible.
+    const release = Math.max(context.currentTime, voice.startedAt + 0.04);
+    voice.gain.gain.cancelScheduledValues(release);
+    voice.gain.gain.setValueAtTime(0.12, release);
+    voice.gain.gain.linearRampToValueAtTime(0, release + 0.045);
+    voice.oscillator.stop(release + 0.045);
+  }, []);
+
+  // A null duration belongs to a physical key and ends on note-off.
+  const playNote = useCallback((midi: number, id: string, duration: number | null = NOTE_DURATION) => {
+    const AudioContextType =
+      window.AudioContext ||
       (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextType) {
       setAudioError("This browser does not support Web Audio.");
@@ -72,12 +87,14 @@ export function useFingerboardAudio() {
       oscillator.frequency.setValueAtTime(midiToFrequency(midi), now);
       gain.gain.setValueAtTime(0, now);
       gain.gain.linearRampToValueAtTime(0.12, now + 0.012);
-      gain.gain.setValueAtTime(0.12, now + duration - 0.12);
-      gain.gain.linearRampToValueAtTime(0, now + duration);
+      if (duration !== null) {
+        gain.gain.setValueAtTime(0.12, now + duration - 0.12);
+        gain.gain.linearRampToValueAtTime(0, now + duration);
+      }
       oscillator.connect(gain);
       gain.connect(context.destination);
 
-      const updateSounding = () => setSounding(new Set(Array.from(voices.values(), voice => voice.id)));
+      const updateSounding = () => setSounding(new Set(Array.from(voices.values(), (voice) => voice.id)));
       oscillator.onended = () => {
         oscillator.disconnect();
         gain.disconnect();
@@ -87,8 +104,8 @@ export function useFingerboardAudio() {
         }
       };
       oscillator.start(now);
-      oscillator.stop(now + duration);
-      voices.set(midi, { oscillator, gain, id });
+      if (duration !== null) oscillator.stop(now + duration);
+      voices.set(midi, { oscillator, gain, id, startedAt: now });
       updateSounding();
       setAudioError("");
     } catch {
@@ -96,5 +113,5 @@ export function useFingerboardAudio() {
     }
   }, []);
 
-  return { sounding, audioError, playNote,stopNotes };
+  return { sounding, audioError, playNote, releaseNote, stopNotes };
 }

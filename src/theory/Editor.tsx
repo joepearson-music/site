@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { FINGERBOARDS, getFingerboardNotes } from "../backstage/components/fingerboardModel";
 import FingerboardDiagram, { noteColor } from "../backstage/components/FingerboardDiagram";
 import { useFingerboardAudio } from "../backstage/components/useFingerboardAudio";
 import CircleWheel from "../backstage/components/CircleWheel";
-import { circleRoot, mod } from "../backstage/components/circleModel";
+import { circleRoot } from "../backstage/components/circleModel";
 import "../backstage/components/BackstageFingerboardPage.css";
 import GrandStaff from "./GrandStaff";
 import Piano from "./Piano";
@@ -27,6 +27,7 @@ import {
   nameOf,
   place,
   playable,
+  reading,
   readScore,
   signatures,
   spellMidiChord,
@@ -44,7 +45,16 @@ export default function Editor({ standalone = false }: { standalone?: boolean })
     FINGERBOARDS.find((n) => n.id === params.get("instrument")) ?? FINGERBOARDS[3],
   );
   const [notice, setNotice] = useState("");
-  const { sounding, playNote, audioError, stopNotes } = useFingerboardAudio();
+  const { sounding, playNote, releaseNote, audioError, stopNotes } = useFingerboardAudio();
+  const sources = useRef<{ piano: number[]; midi: number[] }>({ piano: [], midi: [] });
+  const [held, setHeld] = useState<number[]>([]);
+  // A preview (Play, staff, string, scale) follows the scheduled sine voices.
+  // Hardware and typing follow note-off directly, even if audio is blocked.
+  const preview = Array.from(sounding)
+    .filter((id) => !id.startsWith("key"))
+    .map(Number);
+  const live = Array.from(new Set([...held, ...preview]));
+  const analysis = reading(live, fifths, held.length ? undefined : notes);
   const { playing, toggle } = useScalePlayer(notes, playNote, stopNotes);
   const strings = getFingerboardNotes(instrument);
   const board = strings.flat();
@@ -58,9 +68,8 @@ export default function Editor({ standalone = false }: { standalone?: boolean })
     }),
   );
   const overlay = new Map(matches.map((f) => [f.id, labels.get(f.midi)!.name]));
-  const active = matches.filter((f) => sounding.has(String(f.midi)));
+  const active = board.filter((f) => live.includes(f.midi));
   const scale = keyScale(fifths);
-  const noteClasses = notes.map((n) => mod(n.midi));
   const key = keyName(fifths);
   function setKey(value: number) {
     setScore(changeKey(score, value));
@@ -74,38 +83,51 @@ export default function Editor({ standalone = false }: { standalone?: boolean })
   function play(all: Pitch[]) {
     Array.from(new Set(all.map((n) => n.midi))).forEach((midi) => playNote(midi, String(midi)));
   }
-  function enter(n: Pitch) {
+  function enter(n: Pitch, audition = true) {
     const next = place(notes, n, stack);
     if (next === notes) {
       setNotice("This staff holds up to eight notes.");
       return;
     }
-    if (next.includes(n)) play([n]);
+    if (audition && next.includes(n)) play([n]);
     write(next);
   }
-  function enterMidi(held: number[], midi: number) {
-    const next = spellMidiChord(held, fifths);
-    if (!next) {
-      setNotice("Use up to eight pitches from C2 to G6, one per written position.");
+  function input(source: "midi" | "piano", keys: number[], down?: number) {
+    const ports = sources.current;
+    const before = new Set([...ports.midi, ...ports.piano]);
+    ports[source] = keys;
+    const combined = Array.from(new Set([...ports.midi, ...ports.piano]));
+    before.forEach((m) => {
+      if (!combined.includes(m)) releaseNote(m);
+    });
+    setHeld(combined);
+    if (down === undefined) return;
+    playNote(down, "key" + down, null);
+    if (source === "piano" && stack) {
+      enterString(down, false);
       return;
     }
-    playNote(midi, String(midi));
-    write(next);
+    const next = spellMidiChord(combined, fifths);
+    if (next) write(next);
+    else {
+      write([]);
+      setNotice("The circle follows all keys. The staff fits up to eight notes from C2 to G6.");
+    }
   }
-  function enterString(midi: number) {
+  function enterString(midi: number, audition = true) {
     const current = notes.find((n) => n.midi === midi);
     const n = current ?? fromMidi(midi, fifths);
     if (stack && !current) {
       const resolved = spellMidiChord([...notes.map((p) => p.midi), midi], fifths);
       if (!resolved) {
-        setNotice("These pitches need another staff position.");
+        setNotice("This staff holds up to eight notes.");
         return;
       }
-      play([n]);
+      if (audition) play([n]);
       write(resolved);
       return;
     }
-    enter(n);
+    enter(n, audition);
   }
   function build(next: Pitch[]) {
     if (next.every(playable)) {
@@ -116,153 +138,160 @@ export default function Editor({ standalone = false }: { standalone?: boolean })
   }
   return (
     <section className="th-editor">
-      {!standalone && <>
-      <div
-        className="th-toolbar"
-        onChange={(e) => {
-          if (e.target instanceof HTMLSelectElement) e.target.blur();
-        }}
-      >
-        <select
-          className="th-key"
-          aria-label="Key signature"
-          value={fifths}
-          onChange={(e) => setKey(Number(e.target.value))}
-        >
-          {signatures.map((f) => (
-            <option value={f} key={f}>
-              {keyLabel(f)}
-              {f ? "  (" + Math.abs(f) + (f > 0 ? "♯" : "♭") + ")" : ""}
-            </option>
-          ))}
-        </select>
-        <Link to="/theory/notation">Notation</Link>
-        <div className="th-segment" role="group" aria-label="Note entry">
-          <button aria-pressed={!stack} onClick={() => setStack(false)}>
-            Single
-          </button>
-          <button aria-pressed={stack} onClick={() => setStack(true)}>
-            Stack
-          </button>
-        </div>
-        <div className="th-segment th-acc" role="group" aria-label="Accidental">
-          {[null, -1, 0, 1].map((v, i) => (
-            <button
-              key={i}
-              aria-label={["Follow key signature", "Flat", "Natural", "Sharp"][i]}
-              title={["Follow key signature", "Flat", "Natural", "Sharp"][i]}
-              aria-pressed={alter === v}
-              onClick={() => setAlter(v)}
+      {!standalone && (
+        <>
+          <div
+            className="th-toolbar"
+            onChange={(e) => {
+              if (e.target instanceof HTMLSelectElement) e.target.blur();
+            }}
+          >
+            <select
+              className="th-key"
+              aria-label="Key signature"
+              value={fifths}
+              onChange={(e) => setKey(Number(e.target.value))}
             >
-              {["In key", "♭", "♮", "♯"][i]}
-            </button>
-          ))}
-        </div>
-        <MidiInput onInput={enterMidi} />
-        <Link to="/circle">Circle</Link>
-        <Link to={keyboard ? "/theory/instruments" : "/theory/instruments?instrument=" + instrument.id}>Instruments</Link>
-      </div>
-      <div className="th-workbench">
-        <div className="th-manuscript">
-          <GrandStaff {...score} alter={alter} onPlace={enter} playing={playing} />
-          <div className="th-reading">
-            <button
-              className="th-play"
-              disabled={!base}
-              onClick={score.melodic ? toggle : () => play(notes)}
-            >
-              {playing === undefined ? (
-                <>
-                  <span className="th-triangle" aria-hidden="true" /> Play
-                </>
-              ) : (
-                "Stop"
-              )}
-            </button>
-            <div className="th-pitches" aria-live="polite">
-              {notes.map((n) => (
+              {signatures.map((f) => (
+                <option value={f} key={f}>
+                  {keyLabel(f)}
+                  {f ? "  (" + Math.abs(f) + (f > 0 ? "♯" : "♭") + ")" : ""}
+                </option>
+              ))}
+            </select>
+            <Link to="/theory/notation">Notation</Link>
+            <div className="th-segment" role="group" aria-label="Note entry">
+              <button aria-pressed={!stack} onClick={() => setStack(false)}>
+                Single
+              </button>
+              <button aria-pressed={stack} onClick={() => setStack(true)}>
+                Stack
+              </button>
+            </div>
+            <div className="th-segment th-acc" role="group" aria-label="Accidental">
+              {[null, -1, 0, 1].map((v, i) => (
                 <button
-                  key={n.step}
-                  className="th-pitch"
-                  onClick={() =>
-                    score.melodic
-                      ? setScore({ ...score, notes: notes.filter((p) => p !== n) })
-                      : write(notes.filter((p) => p !== n))
-                  }
-                  aria-label={"Remove " + label(n)}
-                  title={"Remove " + label(n) + " · MIDI " + n.midi}
+                  key={i}
+                  aria-label={["Follow key signature", "Flat", "Natural", "Sharp"][i]}
+                  title={["Follow key signature", "Flat", "Natural", "Sharp"][i]}
+                  aria-pressed={alter === v}
+                  onClick={() => setAlter(v)}
                 >
-                  <i style={{ background: noteColor({ midi: n.midi }) }} />
-                  {label(n)} <span>×</span>
+                  {["In key", "♭", "♮", "♯"][i]}
                 </button>
               ))}
-              <span>{score.melodic ? "Scale" : describe(notes)}</span>
             </div>
-            <button className="th-text" disabled={!base} onClick={() => write([])}>
-              Clear
-            </button>
+            <MidiInput onInput={(keys, down) => input("midi", keys, down)} />
+            <Link to="/circle">Circle</Link>
           </div>
-          <div className="th-build">
-            <select
-              value=""
-              disabled={!base}
-              aria-label="Build an interval above the lowest note"
-              onChange={(e) => build([base, above(base, intervals[Number(e.target.value)])])}
-            >
-              <option value="" disabled>
-                Build interval
-              </option>
-              {intervals.map((i, index) => (
-                <option key={i.code} disabled={!!base && !playable(above(base, i))} value={index}>
-                  {i.name} ({i.code})
-                </option>
-              ))}
-            </select>
-            <select
-              value=""
-              disabled={!base}
-              aria-label="Build a chord above the lowest note"
-              onChange={(e) => build(chord(base, chordTypes[Number(e.target.value)]))}
-            >
-              <option value="" disabled>
-                Build chord
-              </option>
-              {chordTypes.map((q, index) => (
-                <option key={q.name} disabled={!!base && !chord(base, q).every(playable)} value={index}>
-                  {q.name}
-                </option>
-              ))}
-            </select>
-            <small>{base ? "From " + label(base) : "Place a note first"}</small>
+          <div className="th-workbench">
+            <div className="th-manuscript">
+              <GrandStaff {...score} alter={alter} onPlace={enter} playing={playing} />
+              <div className="th-reading">
+                <button
+                  className="th-play"
+                  disabled={!base}
+                  onClick={score.melodic ? toggle : () => play(notes)}
+                >
+                  {playing === undefined ? (
+                    <>
+                      <span className="th-triangle" aria-hidden="true" /> Play
+                    </>
+                  ) : (
+                    "Stop"
+                  )}
+                </button>
+                <div className="th-pitches" aria-live="polite">
+                  {notes.map((n) => (
+                    <button
+                      key={label(n)}
+                      className="th-pitch"
+                      onClick={() =>
+                        score.melodic
+                          ? setScore({ ...score, notes: notes.filter((p) => p !== n) })
+                          : write(notes.filter((p) => p !== n))
+                      }
+                      aria-label={"Remove " + label(n)}
+                      title={"Remove " + label(n) + " · MIDI " + n.midi}
+                    >
+                      <i style={{ background: noteColor({ midi: n.midi }) }} />
+                      {label(n)} <span>×</span>
+                    </button>
+                  ))}
+                  <span>{score.melodic ? "Scale" : describe(notes, fifths)}</span>
+                </div>
+                <button className="th-text" disabled={!base} onClick={() => write([])}>
+                  Clear
+                </button>
+              </div>
+              <div className="th-build">
+                <select
+                  value=""
+                  disabled={!base}
+                  aria-label="Build an interval above the lowest note"
+                  onChange={(e) => build([base, above(base, intervals[Number(e.target.value)])])}
+                >
+                  <option value="" disabled>
+                    Build interval
+                  </option>
+                  {intervals.map((i, index) => (
+                    <option key={i.code} disabled={!!base && !playable(above(base, i))} value={index}>
+                      {i.name} ({i.code})
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value=""
+                  disabled={!base}
+                  aria-label="Build a chord above the lowest note"
+                  onChange={(e) => build(chord(base, chordTypes[Number(e.target.value)]))}
+                >
+                  <option value="" disabled>
+                    Build chord
+                  </option>
+                  {chordTypes.map((q, index) => (
+                    <option key={q.name} disabled={!!base && !chord(base, q).every(playable)} value={index}>
+                      {q.name}
+                    </option>
+                  ))}
+                </select>
+                <small>{base ? "From " + label(base) : "Place a note first"}</small>
+              </div>
+              <p className="th-hint" role="status">
+                {notice ||
+                  audioError ||
+                  (score.melodic
+                    ? "Play the scale or place a note to start a new voicing."
+                    : stack
+                      ? "Tap the staff or instrument to add or remove a pitch."
+                      : "Tap the staff or instrument to place a note. Choose Stack to add more.")}
+              </p>
+            </div>
+            <aside className="th-wheel">
+              <CircleWheel
+                compact
+                title={keyLabel(fifths)}
+                root={key}
+                caption={key + " / " + keyName(fifths, true) + "m"}
+                notes={Array.from(analysis.names.keys(), (pc) => ({ pc }))}
+                symbol={analysis.symbol}
+                labelFor={(p) =>
+                  analysis.names.get(p) ?? scale.find((n) => n.pc === p)?.name ?? circleRoot(p)
+                }
+                actionLabel={(p) => "Set key to " + keyName(fifthForWedge(p, fifths)) + " major"}
+                selectPitch={(p) => setKey(fifthForWedge(p, fifths))}
+              />
+              <p>Select a note to change the key.</p>
+            </aside>
           </div>
-          <p className="th-hint" role="status">
-            {notice || audioError || (score.melodic
-              ? "Play the scale or place a note to start a new voicing."
-              : stack
-                ? "Tap the staff or instrument to add or remove a pitch."
-                : "Tap the staff or instrument to place a note. Choose Stack to add more.")}
-          </p>
-        </div>
-        <aside className="th-wheel">
-          <CircleWheel
-            compact
-            title={key + " major"}
-            root={key}
-            caption={keyName(fifths, true) + " minor"}
-            notes={[...scale, ...noteClasses.map((pc) => ({ pc }))]}
-            markers={noteClasses}
-            labelFor={(p) => {
-              const note = notes.find((n) => mod(n.midi) === p);
-              return note ? nameOf(note) : (scale.find((n) => n.pc === p)?.name ?? circleRoot(p));
-            }}
-            actionLabel={(p) => "Set key to " + keyName(fifthForWedge(p, fifths)) + " major"}
-            selectPitch={(p) => setKey(fifthForWedge(p, fifths))}
-          />
-          <p>Choose a key. Dots mark your notes.</p>
-        </aside>
-      </div>
-      </>}
+        </>
+      )}
       <div className="th-instrument">
+        {!standalone && (
+          <Link to={keyboard ? "/theory/instruments" : "/theory/instruments?instrument=" + instrument.id}>
+            Instruments
+          </Link>
+        )}
         <div className="th-instrument-bar">
           <div role="group" aria-label="Instrument" className="th-instruments">
             <button aria-pressed={keyboard} onClick={() => setKeyboard(true)}>
@@ -283,15 +312,16 @@ export default function Editor({ standalone = false }: { standalone?: boolean })
             ))}
           </div>
         </div>
-        {standalone && <p aria-live="polite">{notes.map(label).join(" · ")} {describe(notes)}</p>}
+        {standalone && (
+          <p aria-live="polite">
+            {notes.map(label).join(" · ")} {describe(notes, fifths)}
+          </p>
+        )}
         <Piano
           notes={notes}
           fifths={fifths}
-          active={new Set(Array.from(sounding, Number))}
-          onDown={(midi, held) => {
-            if (!stack && held.length > 1) enterMidi(held, midi);
-            else enterString(midi);
-          }}
+          active={new Set(live)}
+          onInput={(keys, down) => input("piano", keys, down)}
           onClear={() => write([])}
           renderStrings={
             keyboard

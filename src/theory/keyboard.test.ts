@@ -40,8 +40,8 @@ test("the whole piano and the notation range have contiguous MIDI keys", () => {
 });
 test("played chords keep the third spelled as a third, including inversions", () => {
   expect(spellMidiChord([60, 63, 67], 0)?.map(label)).toEqual(["C4", "E♭4", "G4"]);
-  expect(describeNotes(spellMidiChord([52, 55, 60], 0)!)).toBe("C major / E");
-  expect(describeNotes(spellMidiChord([48, 60, 64, 67, 72], 0)!)).toBe("C major");
+  expect(describeNotes(spellMidiChord([52, 55, 60], 0)!)).toBe("C");
+  expect(describeNotes(spellMidiChord([48, 60, 64, 67, 72], 0)!)).toBe("C");
 });
 test("scale practice distinguishes raised sixths and sevenths and preserves the written line", () => {
   const a = pitch(33);

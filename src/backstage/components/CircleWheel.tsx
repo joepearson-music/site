@@ -30,7 +30,40 @@ interface Props {
   showDegrees?: boolean;
   geometry?: boolean;
   compact?: boolean;
-  markers?: number[];
+  symbol?: string;
+}
+
+// Keep the symbol legible in the small wheel. Long alterations get their
+// own line inside the ring, with the signature always subordinate.
+function LiveCenter({ symbol, caption }: { symbol: string; caption?: string }) {
+  const split = symbol.length > 7 ? symbol.indexOf("(") : -1;
+  const head = split < 0 ? symbol : symbol.slice(0, split);
+  const detail = split < 0 ? "" : symbol.slice(split);
+  const size = Math.min(80, 412 / Math.max(1, head.length));
+  return (
+    <g textAnchor="middle" pointerEvents="none">
+      <g
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="th-live-symbol"
+        fill="#241c18"
+        fontFamily="Times New Roman, serif"
+      >
+        <text x="250" y={(detail ? 204 : 226) + size * 0.32} fontSize={size}>
+          {head}
+        </text>
+        {detail && (
+          <text x="250" y="277" fontSize={Math.min(42, 448 / detail.length)}>
+            {detail}
+          </text>
+        )}
+      </g>
+      <text x="250" y={symbol ? (detail ? 329 : 306) : 261} fill="#685f58" fontSize={symbol ? 26 : 32}>
+        Key {caption}
+      </text>
+    </g>
+  );
 }
 
 export default function CircleWheel({
@@ -45,7 +78,7 @@ export default function CircleWheel({
   showDegrees,
   geometry,
   compact,
-  markers,
+  symbol = "",
 }: Props) {
   const positions = Array.from({ length: 12 }, (_, i) => ({
     i,
@@ -59,7 +92,7 @@ export default function CircleWheel({
         const n = notes.find((n) => n.pc === p.pc),
           tonic = !!root && p.pc === pc(root),
           label = labelFor(p.pc),
-          a = point(p.i, markers ? 135 : 167);
+          a = point(p.i, 167);
         return (
           <g
             key={p.pc}
@@ -67,6 +100,7 @@ export default function CircleWheel({
             tabIndex={0}
             aria-label={actionLabel ? actionLabel(p.pc) : "Select " + label}
             aria-pressed={tonic}
+            data-active={compact ? !!n : undefined}
             className="circle-node"
             onClick={() => selectPitch(p.pc)}
             onKeyDown={(e) => {
@@ -79,17 +113,17 @@ export default function CircleWheel({
             {actionLabel && <title>{actionLabel(p.pc)}</title>}
             <path
               d={sector(p.i, 150, 239)}
-              fill={colors[p.pc]}
-              fillOpacity={!root || n ? 1 : 0.035}
-              stroke="white"
-              strokeWidth="3"
-              style={{ transition: "fill-opacity .15s" }}
+              fill={compact && !n ? "#faf9f7" : colors[p.pc]}
+              fillOpacity={compact || !root || n ? 1 : 0.035}
+              stroke={compact && !n ? "#ded9d4" : "white"}
+              strokeWidth={compact ? 1.8 : 3}
+              style={compact ? undefined : { transition: "fill-opacity .15s" }}
             />
             <path
               className="circle-wedge"
               d={sector(p.i, 153, 236, true)}
               fill="none"
-              stroke={tonic ? "#241c18" : "transparent"}
+              stroke={!compact && tonic ? "#241c18" : "transparent"}
               strokeWidth="3"
               pointerEvents="none"
             />
@@ -98,13 +132,12 @@ export default function CircleWheel({
               y={p.y + 8}
               textAnchor="middle"
               fontSize={compact ? 32 : 25}
-              fontWeight={tonic ? 700 : 400}
+              fontWeight={(compact ? !!n : tonic) ? 700 : 400}
               fill="#241c18"
               pointerEvents="none"
             >
               {label}
             </text>
-            {markers?.includes(p.pc) && <circle cx={a.x} cy={a.y} r="7" fill="#241c18" />}
             {showDegrees && n && (
               <text x={a.x} y={a.y + 4} textAnchor="middle" fontSize="12" pointerEvents="none">
                 {n.degree}
@@ -129,18 +162,13 @@ export default function CircleWheel({
           pointerEvents="none"
         />
       )}
-      {!geometry && root && (
+      {compact && <LiveCenter symbol={symbol} caption={caption} />}
+      {!compact && !geometry && root && (
         <>
-          <text
-            x="250"
-            y="244"
-            textAnchor="middle"
-            fontSize={compact ? 57 : 40}
-            fontFamily="Times New Roman"
-          >
+          <text x="250" y="244" textAnchor="middle" fontSize={40} fontFamily="Times New Roman">
             {root}
           </text>
-          <text x="250" y={compact ? 286 : 270} textAnchor="middle" fontSize={compact ? 26 : 17}>
+          <text x="250" y="270" textAnchor="middle" fontSize={17}>
             {caption}
           </text>
         </>

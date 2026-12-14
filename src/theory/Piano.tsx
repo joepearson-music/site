@@ -22,11 +22,11 @@ type Props = {
   fifths: number;
   active: Set<number>;
   renderStrings?: (keyText: (midi: number) => string) => React.ReactNode;
-  onDown: (midi: number, held: number[]) => void;
+  onInput: (held: number[], down?: number) => void;
   onClear?: () => void;
 };
 
-export default function Piano({ notes, fifths, active, renderStrings, onDown, onClear }: Props) {
+export default function Piano({ notes, fifths, active, renderStrings, onInput, onClear }: Props) {
   const first = 36,
     last = 91;
   const keyboard = !renderStrings;
@@ -37,14 +37,18 @@ export default function Piano({ notes, fifths, active, renderStrings, onDown, on
   const [scroll, setScroll] = useState({ max: 0, x: 0 });
   const roll = useRef<HTMLDivElement>(null);
   const sources = useRef(new Map<string, number>());
-  const handlers = useRef({ onDown, onClear });
+  const handlers = useRef({ onInput, onClear });
   useEffect(() => {
-    handlers.current = { onDown, onClear };
+    handlers.current = { onInput, onClear };
   });
   // A held key may have several owners (touch, mouse and typing).
   const release = useCallback((id: string) => {
     const map = sources.current;
+    const midi = map.get(id);
+    if (midi === undefined) return;
     map.delete(id);
+    const held = Array.from(new Set(Array.from(map.values())));
+    if (!held.includes(midi)) handlers.current.onInput(held);
   }, []);
   const press = useCallback(
     (id: string, midi: number) => {
@@ -54,7 +58,7 @@ export default function Piano({ notes, fifths, active, renderStrings, onDown, on
       if (midi < first || midi > last) return;
       const already = Array.from(map.values()).includes(midi);
       map.set(id, midi);
-      if (!already) handlers.current.onDown(midi, Array.from(new Set(Array.from(map.values()))));
+      if (!already) handlers.current.onInput(Array.from(new Set(Array.from(map.values()))), midi);
     },
     [first, last, release],
   );
@@ -64,16 +68,12 @@ export default function Piano({ notes, fifths, active, renderStrings, onDown, on
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || e.isComposing) return;
-      if (
-        e.target instanceof HTMLElement &&
-        e.target.closest("input,select,textarea,[contenteditable=true]")
-      )
+      if (e.target instanceof HTMLElement && e.target.closest("input,select,textarea,[contenteditable=true]"))
         return;
       const k = e.key.toUpperCase();
       const idx = k.length === 1 ? shortcuts.indexOf(k) : -1;
       if (k === "Z" || k === "X") {
-        if (!e.repeat)
-          setOctave((o) => Math.max(octaveMin, Math.min(octaveMax, o + (k === "Z" ? -1 : 1))));
+        if (!e.repeat) setOctave((o) => Math.max(octaveMin, Math.min(octaveMax, o + (k === "Z" ? -1 : 1))));
       } else if (idx >= 0) {
         e.preventDefault();
         if (!e.repeat) press("key" + e.code, base + idx);
@@ -127,8 +127,7 @@ export default function Piano({ notes, fifths, active, renderStrings, onDown, on
     const key = el.querySelector<HTMLElement>('[data-midi="' + lastActive + '"]');
     if (
       key &&
-      (key.offsetLeft < el.scrollLeft ||
-        key.offsetLeft + key.offsetWidth > el.scrollLeft + el.clientWidth)
+      (key.offsetLeft < el.scrollLeft || key.offsetLeft + key.offsetWidth > el.scrollLeft + el.clientWidth)
     )
       el.scrollLeft = key.offsetLeft - el.clientWidth / 2;
   }, [lastActive, keyboard]);

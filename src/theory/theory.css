@@ -264,7 +264,7 @@
   margin: 10px 0 4px;
 }
 .th-wheel a,
-.th-instrument-bar a,
+.th-instrument > a,
 .th-question-tools a {
   font-size: 14px;
 }
@@ -272,6 +272,11 @@
   border-top: 1px solid var(--rule);
   margin-top: 22px;
   padding: 13px 0;
+}
+.th-instrument > a {
+  display: inline-block;
+  padding: 2px 0;
+  text-underline-offset: 3px;
 }
 .th-instruments {
   display: flex;

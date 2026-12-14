@@ -11,7 +11,7 @@ interface Access {
   inputs: { forEach: (fn: (port: Port) => void) => void };
   onstatechange: (() => void) | null;
 }
-export default function MidiInput({ onInput }: { onInput: (held: number[], midi: number) => void }) {
+export default function MidiInput({ onInput }: { onInput: (held: number[], down?: number) => void }) {
   const [access, setAccess] = useState<Access | null>(null);
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
@@ -21,31 +21,44 @@ export default function MidiInput({ onInput }: { onInput: (held: number[], midi:
   }, [onInput]);
   useEffect(() => {
     if (!access) return;
-    const held = new Map<string, number>();
-    const connected = new Set<Port>();
-    const detach = () => {
-      connected.forEach((port) => {
-        port.onmidimessage = null;
-      });
-      connected.clear();
-      held.clear();
-    };
+    // Keep ownership per port and channel. Releasing one of two unisons,
+    // or connecting another device, must not extinguish the other voice.
+    const connected = new Map<Port, Map<number, number>>();
+    function notify(down?: number) {
+      const notes = Array.from(connected.values()).flatMap((channel) => Array.from(channel.values()));
+      receive.current(Array.from(new Set(notes)), down);
+    }
     function bind() {
-      detach();
+      const current = new Set<Port>();
       access?.inputs.forEach((port) => {
         if (port.state !== "connected") return;
-        connected.add(port);
+        current.add(port);
+        if (connected.has(port)) return;
+        const held = new Map<number, number>();
+        connected.set(port, held);
         port.onmidimessage = ({ data }) => {
           const [status, midi, velocity] = Array.from(data);
           const type = status & 240;
-          const key = port.id + "/" + (status & 15) + "/" + midi;
+          const channel = status & 15;
+          const key = 128 * channel + midi;
           if (type === 144 && velocity > 0) {
             held.set(key, midi);
-            receive.current(Array.from(new Set(Array.from(held.values()))), midi);
+            notify(midi);
           } else if (type === 128 || type === 144) {
-            held.delete(key);
-          } else if (type === 176 && (midi === 120 || midi === 123)) held.clear();
+            if (held.delete(key)) notify();
+          } else if (type === 176 && (midi === 120 || midi === 123)) {
+            held.forEach((_, id) => {
+              if (Math.floor(id / 128) === channel) held.delete(id);
+            });
+            notify();
+          }
         };
+      });
+      connected.forEach((_, port) => {
+        if (current.has(port)) return;
+        port.onmidimessage = null;
+        connected.delete(port);
+        notify();
       });
       setStatus(connected.size ? "" : "Waiting for a MIDI keyboard");
     }
@@ -53,7 +66,11 @@ export default function MidiInput({ onInput }: { onInput: (held: number[], midi:
     access.onstatechange = bind;
     return () => {
       access.onstatechange = null;
-      detach();
+      connected.forEach((_, port) => {
+        port.onmidimessage = null;
+      });
+      connected.clear();
+      notify();
     };
   }, [access]);
   async function toggle() {
@@ -86,14 +103,7 @@ export default function MidiInput({ onInput }: { onInput: (held: number[], midi:
         onClick={toggle}
         title="Use a MIDI keyboard"
       >
-        <svg
-          width="17"
-          height="15"
-          viewBox="0 0 20 16"
-          fill="none"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
+        <svg width="17" height="15" viewBox="0 0 20 16" fill="none" stroke="currentColor" aria-hidden="true">
           <rect x="1" y="1" width="18" height="14" rx="1.8" />
           <path d="M7 8v7m6-7v7" />
           <path d="M7 1v8m6-8v8" strokeWidth="3" />
