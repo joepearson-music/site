@@ -9,6 +9,7 @@ import "../backstage/components/BackstageFingerboardPage.css";
 import GrandStaff from "./GrandStaff";
 import Piano from "./Piano";
 import { useScalePlayer } from "./useScalePlayer";
+import { intervalSymbol } from "./harmony";
 import MidiInput from "./MidiInput";
 import {
   Pitch,
@@ -104,7 +105,7 @@ export default function Editor({ standalone = false }: { standalone?: boolean })
     if (down === undefined) return;
     playNote(down, "key" + down, null);
     if (source === "piano" && stack) {
-      enterString(down, false);
+      enterString(down, false, combined);
       return;
     }
     const next = spellMidiChord(combined, fifths);
@@ -114,11 +115,13 @@ export default function Editor({ standalone = false }: { standalone?: boolean })
       setNotice("The circle follows all keys. The staff fits up to eight notes from C2 to G6.");
     }
   }
-  function enterString(midi: number, audition = true) {
+  function enterString(midi: number, audition = true, pressed = [midi]) {
     const current = notes.find((n) => n.midi === midi);
     const n = current ?? fromMidi(midi, fifths);
-    if (stack && !current) {
-      const resolved = spellMidiChord([...notes.map((p) => p.midi), midi], fifths);
+    // A tap toggles an individual pitch. A chord must keep every held
+    // key, including a note already on the staff when playing started.
+    if (stack && (!current || pressed.length > 1)) {
+      const resolved = spellMidiChord([...notes.map((p) => p.midi), ...pressed], fifths);
       if (!resolved) {
         setNotice("This staff holds up to eight notes.");
         return;
@@ -236,7 +239,7 @@ export default function Editor({ standalone = false }: { standalone?: boolean })
                   </option>
                   {intervals.map((i, index) => (
                     <option key={i.code} disabled={!!base && !playable(above(base, i))} value={index}>
-                      {i.name} ({i.code})
+                      {i.name} ({intervalSymbol(i.code)})
                     </option>
                   ))}
                 </select>

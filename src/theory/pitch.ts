@@ -1,4 +1,4 @@
-import { analyze } from "./harmony";
+import { analyze, intervalSymbol } from "./harmony";
 import { mod, pc, modeNotes, circleRoot } from "../backstage/components/circleModel";
 import { qualities } from "../backstage/components/chordBabelModel";
 
@@ -187,7 +187,7 @@ export function reading(midis: number[], fifths: number, writtenNotes?: Pitch[])
     if (pitches.length === 2 && result.names.size === 2) {
       const [a, b] = pitches;
       const exact = intervals.find((i) => i.steps === b.step - a.step && i.semitones === b.midi - a.midi);
-      if (exact && exact.steps < 7) result.symbol = exact.code;
+      if (exact && exact.steps < 7) result.symbol = intervalSymbol(exact.code);
     }
     pitches.forEach((n) => result.names.set(mod(n.midi), nameOf(n)));
   }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useFingerboardAudio } from "../backstage/components/useFingerboardAudio";
 import { useScalePlayer } from "./useScalePlayer";
 import GrandStaff from "./GrandStaff";
+import { intervalSymbol } from "./harmony";
 import { intervalRows, scoreUrl } from "./pitch";
 import {
   answerRows,
@@ -63,7 +64,7 @@ export default function Practice({ type }: { type: Drill }) {
         disabled={done || missed}
         onClick={() => check(value)}
       >
-        {value}
+        {type === "interval" ? intervalSymbol(value) : value}
       </button>
     );
   }

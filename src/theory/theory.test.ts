@@ -73,7 +73,8 @@ test("single sonority preserves letter spelling and accidentals independently of
   const score = { notes: seventh, fifths: -3 };
   expect(parse(scoreUrl(score))).toEqual(score);
   expect(changeKey(score, 4).notes.map((n) => n.midi)).toEqual([60, 63, 66, 69]);
-  expect(spellMidiChord([60, 61, 64], 0)?.map(label)).toEqual(["C4", "D♭4", "E4"]);
+  expect(spellMidiChord([60, 61, 64], 0)?.map(label)).toEqual(["B♯3", "C♯4", "E4"]);
+  expect(spellMidiChord([60, 61, 64, 70], 0)?.map(label)).toEqual(["C4", "D♭4", "E4", "B♭4"]);
   expect(spellMidiChord([88, 64, 76, 52], 0)?.map(label)).toEqual(["E3", "E4", "E5", "E6"]);
   expect(spellMidiChord([20], 0)).toBeNull();
 });
