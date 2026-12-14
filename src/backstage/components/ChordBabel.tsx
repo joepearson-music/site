@@ -68,7 +68,7 @@ export default function ChordBabel() {
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "Chord Progression of Babble | joepearson.music";
+    document.title = "Babel | joepearson.music";
     const meta = document.createElement("meta");
     meta.name = "robots";
     meta.content = "noindex, nofollow";

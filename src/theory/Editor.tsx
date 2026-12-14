@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { FINGERBOARDS, getFingerboardNotes } from "../backstage/components/fingerboardModel";
 import FingerboardDiagram, { noteColor } from "../backstage/components/FingerboardDiagram";
 import { useFingerboardAudio } from "../backstage/components/useFingerboardAudio";
@@ -32,7 +32,8 @@ import {
   spellMidiChord,
 } from "./pitch";
 
-export default function Editor() {
+export default function Editor({ standalone = false }: { standalone?: boolean }) {
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const [score, setScore] = useState(() => readScore(params));
   const { notes, fifths } = score;
@@ -115,6 +116,7 @@ export default function Editor() {
   }
   return (
     <section className="th-editor">
+      {!standalone && <>
       <div
         className="th-toolbar"
         onChange={(e) => {
@@ -134,6 +136,7 @@ export default function Editor() {
             </option>
           ))}
         </select>
+        <Link to="/theory/notation">Notation</Link>
         <div className="th-segment" role="group" aria-label="Note entry">
           <button aria-pressed={!stack} onClick={() => setStack(false)}>
             Single
@@ -156,6 +159,8 @@ export default function Editor() {
           ))}
         </div>
         <MidiInput onInput={enterMidi} />
+        <Link to="/circle">Circle</Link>
+        <Link to={keyboard ? "/theory/instruments" : "/theory/instruments?instrument=" + instrument.id}>Instruments</Link>
       </div>
       <div className="th-workbench">
         <div className="th-manuscript">
@@ -230,14 +235,13 @@ export default function Editor() {
             </select>
             <small>{base ? "From " + label(base) : "Place a note first"}</small>
           </div>
-          <p className="th-hint">
-            {score.melodic
+          <p className="th-hint" role="status">
+            {notice || audioError || (score.melodic
               ? "Play the scale or place a note to start a new voicing."
               : stack
                 ? "Tap the staff or instrument to add or remove a pitch."
-                : "Tap the staff or instrument to place a note. Choose Stack to add more."}
+                : "Tap the staff or instrument to place a note. Choose Stack to add more.")}
           </p>
-          {(notice || audioError) && <p role="status">{notice || audioError}</p>}
         </div>
         <aside className="th-wheel">
           <CircleWheel
@@ -257,6 +261,7 @@ export default function Editor() {
           <p>Choose a key. Dots mark your notes.</p>
         </aside>
       </div>
+      </>}
       <div className="th-instrument">
         <div className="th-instrument-bar">
           <div role="group" aria-label="Instrument" className="th-instruments">
@@ -268,6 +273,7 @@ export default function Editor() {
                 key={i.id}
                 aria-pressed={!keyboard && i.id === instrument.id}
                 onClick={() => {
+                  if (standalone) return navigate("/theory/instruments?instrument=" + i.id);
                   setKeyboard(false);
                   setInstrument(i);
                 }}
@@ -277,6 +283,7 @@ export default function Editor() {
             ))}
           </div>
         </div>
+        {standalone && <p aria-live="polite">{notes.map(label).join(" · ")} {describe(notes)}</p>}
         <Piano
           notes={notes}
           fifths={fifths}

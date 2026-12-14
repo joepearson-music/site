@@ -6,14 +6,13 @@ import { BackstageEntry } from "./types";
  * absolute paths such as /backstage-media/<entry-id>/photo.jpg.
  */
 export const backstageEntries: BackstageEntry[] = [
-  { id: "2026-12-12-circle", title: "Circle of fifths", date: "2026-12-12", summary: [{text:"Explore diatonic modes and the geometry of chords."}], blocks: [{type:"link",href:"/backstage/circle",label:"Open the interactive circle"}] },
   {
     id: "2026-12-12-chordbabel",
-    title: "Chord Progression of Babble",
+    title: "Babel",
     date: "2026-12-12",
     summary: [{ text: "Explore an endless grid of chords. Tap chords in order or draw arrows between them. Each color traces a separate progression." }],
     blocks: [
-      { type: "link", href: "/backstage/chordbabel", label: "Open the chord chart" }
+      { type: "link", href: "/backstage/babel", label: "Open the chord chart" }
     ]
   },
   {
@@ -32,7 +31,6 @@ export const backstageEntries: BackstageEntry[] = [
     summary: [{ text: "An interactive chromatic pitch grid for violin. Select notes to play pure sine waves." }],
     blocks: [
       { type: "custom", componentId: "violin-fingerboard" },
-      { type: "link", href: "/backstage/fretboard?instrument=violin", label: "Open the unified fretboard" }
     ]
   },
   {

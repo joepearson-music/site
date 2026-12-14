@@ -143,7 +143,7 @@ export default function GrandStaff({
   return (
     <svg
       className="th-score"
-      viewBox="0 0 540 290"
+      viewBox="0 -18 540 324"
       role={onPlace ? "group" : "img"}
       tabIndex={onPlace ? 0 : undefined}
       aria-label={description ?? "Grand staff. Use up and down arrows, then Enter to place a note."}

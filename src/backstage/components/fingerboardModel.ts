@@ -20,7 +20,7 @@ export const INSTRUMENTS: Record<string, InstrumentConfiguration> = {
 export const FINGERBOARDS = [INSTRUMENTS.violin, INSTRUMENTS.viola, INSTRUMENTS.cello, INSTRUMENTS.guitar];
 
 export function fingerboardPath(instrument: InstrumentConfiguration): string {
-  return instrument.id === "guitar" ? "/backstage/fretboard" : `/backstage/fretboard?instrument=${instrument.id}`;
+  return instrument.id === "guitar" ? "/theory/instruments?instrument=guitar" : `/theory/instruments?instrument=${instrument.id}`;
 }
 
 const SHARPS = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"] as const;

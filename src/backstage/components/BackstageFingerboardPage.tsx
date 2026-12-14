@@ -57,8 +57,8 @@ function InstrumentBoard({instrument,settings,update}: {instrument:InstrumentCon
     <div className={`violin-page unified-board${instrument.fretted?" guitar-page":""}`}>
       <header className="violin-intro">
         <nav className="violin-links" aria-label="Fingerboards">
-          <Link to="/backstage" className="violin-back">Backstage</Link>
-          <Link className="violin-back" to={fingerboardScoreUrl(instrument.id,mode,root,scale,chord,flats,selected,overlay?.notes)}>Notation</Link>
+          <Link to="/theory/instruments" className="violin-back">Keyboard</Link>
+          <Link className="violin-back" to={fingerboardScoreUrl(instrument.id,mode,root,scale,chord,flats,selected,overlay?.notes)}>Send to theory</Link>
           {FINGERBOARDS.map(other=><Link key={other.id} to={fingerboardPath(other)} className="violin-back" aria-current={other.id===instrument.id?"page":undefined}>{other.name}</Link>)}
         </nav>
         <h1>{instrument.name} <em>{instrument.fretted?"fretboard":"fingerboard"}</em></h1>

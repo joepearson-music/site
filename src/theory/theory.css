@@ -957,3 +957,28 @@
 .th-piano .th-board .violin-key span {
   font-size: clamp(9px, 1cqw, 12px);
 }
+
+.th-toolbar a, .th-heading > a {
+  color: var(--wine);
+  text-underline-offset: 4px;
+  font-size: 15px;
+}
+.theory .th-toolbar { gap: 10px 14px; }
+.th-editor .th-reading { flex-wrap: nowrap; }
+.th-editor .th-pitches {
+  min-width: 0;
+  height: 46px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.th-pitches > * { flex-shrink: 0; }
+.th-editor .th-build small { min-width: 110px; }
+.th-manuscript > .th-hint { min-height: 2.96em; }
+@media (max-width: 780px) {
+  .theory .th-toolbar { display: flex; gap: 8px; justify-content: space-between; }
+  .theory .th-toolbar .th-key { width: calc(100% - 86px); }
+  .theory .th-toolbar .th-midi { margin-left: 0; }
+  .th-editor .th-pitches > span { order: -1; }
+}

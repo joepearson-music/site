@@ -36,7 +36,7 @@ export default function CirclePage(){
  };
  const rotate=(step:number)=>setRoot(circleRoot(mod(pc(root)+step*(order==="fifths"?7:1))));
  return <main className="circle-page">
- <header><nav><Link to="/backstage">Backstage</Link><Link to={circleScoreUrl(root,mode,view==="chord"?quality:null,modeRoot)}>Notation</Link><Link to="/backstage/fretboard">Fretboard</Link><Link to="/backstage/chordbabel">Chord Babel</Link></nav><h1>Circle of <em>fifths</em></h1><p>Explore modes, chord structures and the geometry of pitch.</p></header>
+ <header><nav><Link to="/theory">Theory</Link><Link to={circleScoreUrl(root,mode,view==="chord"?quality:null,modeRoot)}>Send to theory</Link><Link to="/theory/instruments">Instruments</Link></nav><h1>Circle of <em>fifths</em></h1><p>Explore modes, chord structures and the geometry of pitch.</p></header>
  <div className="circle-layout">
  <div className="circle-visual">
  <CircleWheel title={title} root={root} notes={notes} order={order} caption={mode} labelFor={labelFor} selectPitch={selectPitch} showDegrees={view==="mode"} geometry={view==="chord"}/>

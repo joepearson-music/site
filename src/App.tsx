@@ -12,7 +12,7 @@ import SelfTitled from "./pages/selftitled";
 import Pre876876 from "./pages/pre876876";
 import Lessons from "./pages/lessons"; // NEW
 import Backstage from "./backstage/Backstage";
-import BackstageFingerboardPage from "./backstage/components/BackstageFingerboardPage";
+
 import { INSTRUMENTS, fingerboardPath } from "./backstage/components/fingerboardModel";
 import CirclePage from "./backstage/components/CirclePage";
 import ChordBabel from "./backstage/components/ChordBabel";
@@ -91,7 +91,8 @@ const SiteLayout: React.FC = () => {
 const App: React.FC = () => (
   <Router>
     <Routes>
-      <Route path="/backstage/chordbabel" element={<ChordBabel />} />
+      <Route path="/backstage/chordbabel" element={<Navigate replace to="/backstage/babel" />} />
+      <Route path="/backstage/babel" element={<ChordBabel />} />
       <Route element={<SiteLayout />}>
         {/* Public routes */}
         <Route path="/" element={<Home />} />
@@ -110,8 +111,9 @@ const App: React.FC = () => (
         <Route path="/newmusic" element={<NewMusic />} />
         <Route path="/lessons" element={<Lessons />} /> {/* NEW */}
         <Route path="/backstage" element={<Backstage />} />
-        <Route path="/backstage/circle" element={<CirclePage />} />
-        <Route path="/backstage/fretboard" element={<BackstageFingerboardPage />} />
+        <Route path="/backstage/circle" element={<Navigate replace to="/circle" />} />
+        <Route path="/circle" element={<CirclePage />} />
+        <Route path="/backstage/fretboard" element={<Navigate replace to={"/theory/instruments" + window.location.search} />} />
         {["violin","viola","cello"].map(id => (
           <Route key={id} path={`/backstage/${id}`} element={<Navigate to={fingerboardPath(INSTRUMENTS[id])} replace />} />
         ))}
