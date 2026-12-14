@@ -161,6 +161,15 @@ test("a signature overrides the fallback spelling, including parallel minor", ()
   expect(spellMidiChord([60, 64, 67, 68, 70], 0)!.map(nameOf)).toEqual(["C", "E", "G", "A♭", "B♭"]);
 });
 
+test("the slash bass keeps its spelling at the bottom of the keyboard", () => {
+  const notes = spellMidiChord([36, 37, 40], 0)!;
+  expect(describeNotes(notes)).toBe("C♯−maj7(omit5)/B♯");
+  expect(notes.map(label)).toEqual(["B♯1", "C♯2", "E2"]);
+  const score = { notes, fifths: 0 };
+  expect(readScore(new URLSearchParams(scoreUrl(score).split("?")[1]))).toEqual(score);
+  expect(spellMidiChord([35, 37, 40], 0)).toBeNull();
+});
+
 test("an altered chord can carry both ninths at the same staff position", () => {
   const notes = spellMidiChord([48, 52, 58, 61, 63, 66], 0)!;
   expect(notes.map(label)).toEqual(["C3", "E3", "B♭3", "D♭4", "D♯4", "G♭4"]);

@@ -38,8 +38,10 @@ export function label(n: Pitch) {
 export function playable(n: Pitch) {
   return (
     Number.isInteger(n.step) &&
-    n.step >= low &&
-    n.step <= high &&
+    // At the range edges a valid key may sit one staff step outside
+    // the natural notes, e.g. C2 as the B♯1 bass of a C♯ chord.
+    ((n.step >= low && n.step <= high) ||
+      (n.midi >= naturalMidi(low) && n.midi <= naturalMidi(high))) &&
     Number.isInteger(n.alter) &&
     Math.abs(n.alter) <= 2
   );
