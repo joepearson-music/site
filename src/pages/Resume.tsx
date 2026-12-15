@@ -2,28 +2,25 @@ import React from "react";
 import "./resume.css";
 
 const Resume: React.FC = () => (
-  <div className="resume-container">
+  <article className="resume-container" aria-labelledby="resume-title">
     <header className="resume-header">
-      <h1>Current Resume</h1>
+      <h1 id="resume-title">Current Resume</h1>
 
       <div className="contact-info">
         <a href="mailto:joepearson@pitt.edu">joepearson@pitt.edu</a>
 
-        <span className="separator">|</span>
-
-        <span>(267) - 333 - 3816</span>
-
-        <span className="separator">|</span>
-
-        <span>LinkedIn: </span>
-
-        <a
-          href="https://www.linkedin.com/in/joe-pearson-845350266/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          joepearson
-        </a>
+        <span aria-hidden="true" className="separator">|</span>
+        <a href="tel:+12673333816">(267) - 333 - 3816</a>
+        <span aria-hidden="true" className="separator">|</span>
+        <span>
+          LinkedIn: <a
+            href="https://www.linkedin.com/in/joe-pearson-845350266/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            joepearson
+          </a>
+        </span>
       </div>
     </header>
 
@@ -236,7 +233,7 @@ const Resume: React.FC = () => (
         </p>
       </div>
     </section>
-  </div>
+  </article>
 );
 
 export default Resume;

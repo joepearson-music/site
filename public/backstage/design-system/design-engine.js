@@ -1,4 +1,4 @@
-/* JP graphic grammar v1.3.0 — shared by the laboratory and Backstage previews. */
+/* JP graphic grammar v1.3.0 — shared by the laboratory and the public portfolio. */
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.JPDesign=api;})(typeof globalThis!=="undefined"?globalThis:this,function(){
 "use strict";
 const version="1.3.0", clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), tau=2*Math.PI;

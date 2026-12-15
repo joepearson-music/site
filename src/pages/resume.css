@@ -1,255 +1,201 @@
-/* General styles */
+/* One uninterrupted sheet above the same margins as the music pages. */
 .resume-container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 20px;
-  font-family: 'Times New Roman', serif;
-  line-height: 1.2;
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, var(--content-width));
+  min-width: 0;
+  padding: clamp(28px, 5vw, 56px) clamp(20px, 5vw, 60px) clamp(36px, 6vw, 72px);
+  background: #fff;
+  color: #000;
+  box-shadow: 0 2px 4px rgb(80 19 69 / 12%), 0 14px 40px rgb(80 19 69 / 16%);
+  font-size: 1.125rem;
+  line-height: 1.35;
 }
 
 .resume-header {
   text-align: center;
-  margin-bottom: 20px;
 }
 
-.resume-header h1 {
-  font-size: clamp(18px, 5vw, 24px);
-  margin-bottom: 5px;
+.portfolio .resume-header h1 {
+  font-size: clamp(2rem, 5vw, 2.875rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 
-.contact-info {
+.resume-header .contact-info {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   justify-content: center;
-  align-items: center;
-  font-size: clamp(10px, 3vw, 14px);
-}
-
-.contact-info > * {
-  margin: 0 5px;
-}
-
-.separator {
-  display: inline-block;
+  gap: 4px 12px;
+  margin-top: 10px;
+  font-size: 1.0625rem;
 }
 
 .resume-header a {
-  color: blue;
-  text-decoration: none;
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
 }
 
-@media (max-width: 600px) {
-  .separator {
+.resume-header a:hover {
+  text-decoration-color: var(--carmine);
+}
+
+.resume-section {
+  margin-top: 1.5em;
+}
+
+.portfolio .resume-section h2 {
+  margin: 0 0 0.6em;
+  padding-bottom: 0.28em;
+  font-size: 0.95em;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  border-bottom: 1px solid;
+  break-after: avoid;
+}
+
+.resume-section p,
+.resume-section h3 {
+  margin: 0;
+}
+
+.resume-container .education-content,
+.resume-container .experience-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1em;
+  break-inside: avoid;
+}
+
+.resume-section .university,
+.resume-section h3 {
+  font-size: 1.1em;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.resume-section .education-details,
+.resume-section .experience-location {
+  text-align: right;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.resume-section .degree,
+.resume-section .experience-position {
+  font-style: italic;
+}
+
+.resume-section .relevant-coursework {
+  margin-top: 0.5em;
+}
+
+.resume-section .experience-item + .experience-item {
+  margin-top: 0.95em;
+}
+
+.resume-section .experience-position,
+.resume-section ul {
+  grid-column: 1 / -1;
+}
+
+.resume-section ul {
+  margin: 0.3em 0 0;
+  padding-left: 1.15em;
+}
+
+.resume-section li + li,
+.resume-section .skills-content p + p {
+  margin-top: 0.22em;
+}
+
+@media screen and (max-width: 44rem) {
+  .resume-container {
+    font-size: 1.0625rem;
+  }
+
+  .resume-header .contact-info {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .resume-header .separator {
     display: none;
   }
-  
-  .contact-info > * {
-    margin: 2px 5px;
+
+  .resume-container .education-content,
+  .resume-container .experience-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resume-section .education-details,
+  .resume-section .experience-location {
+    text-align: left;
+  }
+
+  .resume-section .education-details {
+    margin-top: 0.3em;
   }
 }
-/* Section styles */
-.resume-section {
-  margin-bottom: 20px;
-  font-family: 'Times New Roman', serif;
-  line-height: 1.5;
-  max-width: 800px;
-  margin: 0 auto;
+
+@page resume {
+  margin: 0.45in 0.55in;
 }
 
-.resume-section h2 {
-  font-size: 18px;
-  font-weight: bold;
-  text-transform: uppercase;
-  margin-bottom: 10px;
-  border-bottom: 1px solid black;
-}
-
-.education-item {
-  margin-bottom: 15px;
-}
-/* Education styles */
-.education-section {
-  margin-bottom: 20px;
-}
-
-.education-content {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.education-main {
-  flex: 1 1 60%;
-  min-width: 200px;
-}
-
-.education-details {
-  flex: 1 1 40%;
-  min-width: 150px;
-  text-align: right;
-}
-
-.university, .college, .degree, .date, .gpa {
-  margin: 0 0 5px 0;
-}
-
-.university {
-  font-weight: bold;
-}
-
-.degree {
-  font-style: italic;
-}
-
-.relevant-coursework {
-  margin-top: 10px;
-  font-size: 14px;
-}
-
-@media (max-width: 600px) {
-  .education-content {
-    flex-direction: column;
+@media print {
+  .portfolio.portfolio--resume {
+    page: resume;
+    min-height: auto;
+    overflow: visible;
+    background: #fff;
   }
-  
-  .education-main, .education-details {
+
+  .portfolio--resume .portfolio-header,
+  .portfolio--resume .portfolio-art,
+  .portfolio--resume .portfolio-skip {
+    display: none;
+  }
+
+  .portfolio--resume .portfolio-main,
+  .resume-container {
+    display: block;
     width: 100%;
-    text-align: left;
+    padding: 0;
+    box-shadow: none;
   }
-  
-  .education-details {
-    margin-top: 10px;
+
+  .resume-container {
+    font-size: 10.5pt;
+    line-height: 1.17;
   }
-}
-/* Experience styles */
-.experience-item {
-  margin-bottom: 15px;
-}
 
-.experience-item h3 {
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 0;
-}
-
-.experience-location {
-  margin: 0;
-}
-
-.experience-position {
-  font-style: italic;
-  margin: 0 0 5px 0;
-}
-
-/* List styles */
-ul {
-  margin: 5px 0 0 20px;
-  padding: 0;
-}
-
-li {
-  margin-bottom: 3px;
-}
-
-.leadership-section {
-  margin-bottom: 20px;
-}
-
-.leadership-item {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.leadership-main {
-  flex: 1;
-}
-
-.leadership-location {
-  text-align: right;
-  min-width: 200px;
-}
-
-.organization, .position, .leadership-location p {
-  margin: 0;
-  line-height: 1.4;
-}
-
-.organization {
-  font-weight: bold;
-}
-
-.project {
-  font-style: italic;
-  font-weight: normal;
-}
-
-.position {
-  font-style: italic;
-}
-
-.leadership-details {
-  margin-top: 5px;
-  padding-left: 20px;
-}
-
-.leadership-details li {
-  margin-bottom: 5px;
-  font-size: 14px;
-}
-
-@media (max-width: 600px) {
-  .leadership-item {
-    flex-direction: column;
+  .portfolio .resume-header h1 {
+    font-size: 21pt;
   }
-  
-  .leadership-location {
-    text-align: left;
-    margin-top: 5px;
+
+  .resume-header .contact-info {
+    font-size: 10pt;
+    margin-top: 3pt;
   }
-}
 
-/* Certifications and Skills styles */
-.certifications-content, .skills-content {
-  margin-bottom: 15px;
-}
+  .resume-section {
+    margin-top: 0.7em;
+  }
 
-.certifications-content p, .skills-content p {
-  font-size: 14px;
-  margin: 5px 0;
-}
+  .portfolio .resume-section h2 {
+    margin-bottom: 0.3em;
+    padding-bottom: 0.1em;
+  }
 
-.skills-content p strong {
-  font-weight: bold;
-}
+  .resume-section .experience-item + .experience-item {
+    margin-top: 0.52em;
+  }
 
-/* New styles for education layout */
-.education-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-}
-
-.education-row span {
-  flex: 1 1 auto;
-  margin-right: 10px;
-}
-
-.education-date {
-  min-width: 200px;
-}
-
-.education-school,
-.education-degree {
-  min-width: 300px;
-}
-
-.education-gpa {
-  min-width: 100px;
-}
-
-.relevant-coursework {
-  width: 100%;
-  margin-top: 10px;
+  .resume-section ul,
+  .resume-section li + li,
+  .resume-section .skills-content p + p {
+    margin-top: 0.1em;
+  }
 }

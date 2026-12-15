@@ -30,7 +30,7 @@ export default function YouTubePreview({
 
   return (
     <div>
-      <div className="redesign-video">
+      <div className="portfolio-video">
         {playing ? (
           <iframe
             ref={player}
@@ -42,14 +42,14 @@ export default function YouTubePreview({
         ) : (
           <button
             type="button"
-            className="redesign-video-play"
+            className="portfolio-video-play"
             aria-label={`Play ${title}`}
             onClick={() => setPlaying(true)}
           >
             {thumbnail && (
               <img
                 key={thumbnail}
-                className={thumbnail === "hqdefault" ? "redesign-video-poster-standard" : undefined}
+                className={thumbnail === "hqdefault" ? "portfolio-video-poster-standard" : undefined}
                 src={`${imagePath}/${thumbnail}.jpg`}
                 loading={featured ? "eager" : "lazy"}
                 decoding="async"
@@ -65,7 +65,7 @@ export default function YouTubePreview({
         )}
       </div>
       <a
-        className="redesign-video-source"
+        className="portfolio-video-source"
         href={`https://www.youtube.com/watch?v=${videoId}`}
         aria-label={`Watch ${title} on YouTube`}
         target="_blank"

@@ -1,7 +1,7 @@
 type DesignInput = {
   title: string;
   path: string;
-  topic: "music" | "performance";
+  topic: "music" | "performance" | "education";
 };
 
 type Recipe = {
@@ -35,7 +35,7 @@ declare global {
   }
 }
 
-export const designSystemPath = "/backstage/design-system";
+const designSystemPath = "/backstage/design-system";
 
 let engineRequest: Promise<DesignEngine> | undefined;
 

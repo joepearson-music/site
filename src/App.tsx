@@ -4,9 +4,7 @@ import { BrowserRouter as Router, Routes, Route, Link, Navigate, Outlet } from "
 import "./fonts.css";
 
 // Pages
-import About from "./pages/About";
-import Home from "./pages/Home";
-import Resume from "./pages/Resume";
+import Portfolio, { portfolioPages } from "./layout/Portfolio";
 import NewMusic from "./pages/newmusic";
 import SelfTitled from "./pages/selftitled";
 import Pre876876 from "./pages/pre876876";
@@ -20,19 +18,11 @@ import Research from "./research/Research";
 import ResearchPaper from "./research/ResearchPaper";
 
 const TheoryPage = React.lazy(() => import("./theory/TheoryPage"));
-const Redesign = React.lazy(() => import("./backstage/redesign/Redesign"));
 
 const SiteLayout: React.FC = () => {
   useEffect(() => {
     document.title = "joepearson.music";
   }, []);
-
-  // Pages visible in the header (hotbar)
-  const menuItems = [
-    { path: "/", label: "Home" },
-    { path: "/about", label: "About" },
-    { path: "/resume", label: "Resume" },
-  ];
 
   const styles: Record<string, React.CSSProperties> = {
     header: {
@@ -74,7 +64,7 @@ const SiteLayout: React.FC = () => {
     <div style={styles.mainContainer}>
       <header style={styles.header}>
         <nav style={styles.nav}>
-          {menuItems.map((item) => (
+          {portfolioPages.map((item) => (
             <Link key={item.path} to={item.path} style={styles.link}>
               {item.label}
             </Link>
@@ -94,20 +84,13 @@ const App: React.FC = () => (
     <Routes>
       <Route path="/backstage/chordbabel" element={<Navigate replace to="/backstage/babel" />} />
       <Route path="/backstage/babel" element={<ChordBabel />} />
-      <Route
-        path="/backstage/redesign"
-        element={<React.Suspense fallback={null}><Redesign page="home" /></React.Suspense>}
-      />
-      <Route
-        path="/backstage/redesign/about"
-        element={<React.Suspense fallback={null}><Redesign page="about" /></React.Suspense>}
-      />
+      {portfolioPages.map(page => (
+        <Route key={page.path} path={page.path} element={<Portfolio page={page} />} />
+      ))}
+      {/* Keep old bookmarks working on hosts without Netlify redirects. */}
+      <Route path="/backstage/redesign" element={<Navigate replace to="/" />} />
+      <Route path="/backstage/redesign/about" element={<Navigate replace to="/about" />} />
       <Route element={<SiteLayout />}>
-        {/* Public routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/resume" element={<Resume />} />
-
         <Route path="/theory/*" element={<React.Suspense fallback={<p>Loading notation…</p>}><TheoryPage /></React.Suspense>} />
 
         {/* Unlisted research routes (accessible by direct URL only) */}

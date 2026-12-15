@@ -81,13 +81,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px double var(--vio
 <p class="meta">Joe Pearson / Backstage / Standard 01 / Version 1.3.0</p>
 <h1>Graphic grammar.<br>Sound into form.</h1>
 <p class="notes">Five forms join, break into islands and meet again along the page. Each carries a rhythm from <i>Self Titled</i> in the weight and spacing of its characters.</p>
-<nav><a href="/backstage/redesign">Home preview</a> / <a href="/backstage/redesign/about">About preview</a> / <a href="/backstage">Backstage</a> / <a href="/backstage/design-system/design-engine.js">Executable rules</a></nav>
+<nav><a href="/">Home</a> / <a href="/about">About</a> / <a href="/resume">Resume</a> / <a href="/backstage">Backstage</a> / <a href="/backstage/design-system/design-engine.js">Executable rules</a></nav>
 </header>
 <section>
 <h2>01 / Live design laboratory</h2>
-<p>Select a form to see its individual contours. Home and About settings bring all five together in one continuous margin.</p>
+<p>Select a form to see its individual contours. The three page presets bring all five together in one continuous margin.</p>
 <div id="gallery" role="group" aria-label="Select a shape"></div>
-<div class="presets"><button type="button" id="homePreset">Home settings</button><button type="button" id="aboutPreset">About settings</button></div>
+<div class="presets"><button type="button" id="homePreset">Home settings</button><button type="button" id="aboutPreset">About settings</button><button type="button" id="resumePreset">Resume settings</button></div>
 <div class="grid">
 <div class="left">
 <label>Page title<input id="title" value="Lust for Life"></label>
@@ -129,7 +129,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px double var(--vio
 <h3>Wada — Color</h3>
 <p>Use the four digital swatches from <a href="https://www.wada-sanzo-colors.com/combination/classic/307">Classic #307</a> without mixing them. Use Grayish Lavender 1 (#B5B1D8) as the paper. Print the contours in Carmine, Aconite Violet and Cotinga Purple. Set the text in black. Preserve the original colors of photographs, artwork and recordings.</p>
 <h3>Pearson — Musical form</h3>
-<p>The twofold and threefold patterns give a 2:3 relationship. Measurements from the original <a href="/pre876876"><i>Self Titled</i> visualizations</a> shape the ink within each repeat. Home uses <i>Protium</i> and About uses <i>Fractal</i>. Both designs stay still.</p>
+<p>The twofold and threefold patterns give a 2:3 relationship. Measurements from the original <a href="/pre876876"><i>Self Titled</i> visualizations</a> shape the ink within each repeat. Home uses <i>Protium</i> and About uses <i>Fractal</i>. The resume uses the education profile and a white sheet over the lavender field. All three pages stay still.</p>
 <h3>ASCII — Medium</h3>
 <p>Use only the 17 printable characters from decimal 33 through 49. Set each one in a fixed cell of the same EB Garamond typeface as the page. Vary how many cells print and how much ink their symbols carry.</p>
 </div></section>
@@ -197,7 +197,7 @@ join(A,B) = min(A,B) − max(0, 0.32 − |A − B|)² / 1.28</pre>
 <section><h2>05 / HTML element rules</h2><p>Every supported element has a declared density, edge width in 8px units, desktop span and padding. A zero span means inline or inherited placement. Decorative treatment is optional where semantics require an undisturbed surface. The engine is the numeric authority.</p><div class="scroll"><table><thead><tr><th scope="col">Element</th><th scope="col">Base density</th><th scope="col">Edge units</th><th scope="col">Span</th><th scope="col">Spacing units</th></tr></thead><tbody id="roles"></tbody></table></div></section>
 <section><h2>06 / Production contract</h2><div class="notes">
 <p>Use the <a href="/backstage/design-system/design-engine.js">versioned engine</a> for new graphics. Supply the page title, route, topic and shape. Preserve semantic HTML and original media. Keep current public pages, navigation, scores, pitch colors, audio and artwork intact unless a change is requested.</p>
-<p>Save the engine version, seed, inputs, palette, field or role, glyph size, canvas dimensions, font environment and source frame with each design. Both previews carry the recipe in <code>data-graphic-grammar</code>. Confirm that the field reproduces, densities stay in bounds and the only printed symbols are ASCII 33–49. Check geometry, contrast, keyboard controls and the still layout. Document the source and method before making any claim about measured sound.</p>
+<p>Save the engine version, seed, inputs, palette, field or role, glyph size, canvas dimensions, font environment and source frame with each design. All three public pages carry the recipe in <code>data-graphic-grammar</code>. Confirm that the field reproduces, densities stay in bounds and the only printed symbols are ASCII 33–49. Check geometry, contrast, keyboard controls and the still layout. Document the source and method before making any claim about measured sound.</p>
 <pre>JPDesign.derive({title,path,topic,shape,seedOffset})
 JPDesign.role(tag,design)
 JPDesign.sample(x,y,design)
@@ -331,6 +331,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   }
   $("homePreset").onclick = () => preset("Lust for Life", "/", "music");
   $("aboutPreset").onclick = () => preset("About Me", "/about", "performance");
+  $("resumePreset").onclick = () => preset("Current Resume", "/resume", "education");
   $("clear").onclick = clearFrame;
   $("topic").addEventListener("input", () => { selectedShape = undefined; });
   $("role").addEventListener("input", () => { $("size").value = $("role").value === "scroll" ? 11 : 14; });

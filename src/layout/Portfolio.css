@@ -1,4 +1,4 @@
-.redesign {
+.portfolio {
   --paper: #b5b1d8;
   --ink: #000;
   --carmine: #cc1236;
@@ -16,40 +16,40 @@
   font: 1.1875rem/1.5 "EB Garamond", serif;
 }
 
-.redesign--about {
+.portfolio--about {
   --content-width: 40rem;
 }
 
-.redesign *,
-.redesign *::before,
-.redesign *::after {
+.portfolio *,
+.portfolio *::before,
+.portfolio *::after {
   box-sizing: border-box;
 }
 
-.redesign button {
+.portfolio button {
   font-family: inherit;
   color: inherit;
 }
 
-.redesign .home-socials svg {
+.portfolio .home-socials svg {
   transition: none !important;
 }
 
-.redesign a {
+.portfolio a {
   color: inherit;
   text-underline-offset: 0.25em;
 }
 
-.redesign :focus-visible {
+.portfolio :focus-visible {
   outline: 2px solid var(--purple);
   outline-offset: 4px;
 }
 
-.redesign .redesign-main:focus {
+.portfolio .portfolio-main:focus {
   outline: none;
 }
 
-.redesign-skip {
+.portfolio-skip {
   position: absolute;
   z-index: 1;
   inset: 8px auto auto var(--gutter);
@@ -58,11 +58,11 @@
   transform: translateY(-200%);
 }
 
-.redesign-skip:focus {
+.portfolio-skip:focus {
   transform: none;
 }
 
-.redesign-grid {
+.portfolio-grid {
   width: min(70rem, calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
   display: grid;
@@ -70,47 +70,24 @@
   column-gap: var(--column-gap);
 }
 
-.redesign-header,
-.redesign-footer {
-  position: relative;
-}
-
-.redesign-masthead {
-  grid-column: 1 / -1;
-  display: flex;
+.portfolio-header {
   align-items: center;
-  justify-content: space-between;
-  gap: 0 24px;
   min-height: 80px;
 }
 
-.redesign .redesign-wordmark {
-  padding: 8px 12px;
-  margin-inline-start: -12px;
-  background: var(--paper);
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  text-decoration: none;
-}
-
-.redesign-masthead nav,
-.redesign-footer nav {
+.portfolio-header nav {
+  grid-column: 1 / -1;
+  justify-self: end;
   display: flex;
   align-items: center;
-  gap: 0 24px;
+  gap: 24px;
   padding-inline: 16px 8px;
   margin-inline-end: -8px;
   background: var(--paper);
-}
-
-.redesign .redesign-wordmark,
-.redesign-masthead nav,
-.redesign-footer nav {
   box-shadow: 0 0 0 8px var(--paper);
 }
 
-.redesign-masthead nav a {
+.portfolio-header nav a {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -118,23 +95,23 @@
   text-decoration: none;
 }
 
-.redesign-masthead nav a[aria-current="page"] {
+.portfolio-header nav a[aria-current="page"] {
   color: var(--ink);
   font-weight: 700;
   text-decoration: underline double var(--purple);
   text-underline-offset: 0.35em;
 }
 
-.redesign-masthead nav a:hover {
+.portfolio-header nav a:hover {
   text-decoration: underline;
 }
 
-.redesign-main {
+.portfolio-main {
   padding-block: clamp(24px, 3vw, 48px) 56px;
 }
 
-.redesign .home-content,
-.redesign .about-content {
+.portfolio .home-content,
+.portfolio .about-content {
   grid-column: 2 / -2;
   justify-self: center;
   width: 100%;
@@ -142,15 +119,15 @@
   min-width: 0;
 }
 
-.redesign .home-film-heading,
-.redesign .about-title {
+.portfolio .home-film-heading,
+.portfolio .about-title {
   width: fit-content;
   margin: 0 0 32px;
   background: var(--paper);
   box-shadow: 0 0 0 12px var(--paper);
 }
 
-.redesign h1 {
+.portfolio h1 {
   margin: 0;
   font-size: clamp(3rem, 6vw, 4.5rem);
   font-weight: 400;
@@ -158,20 +135,20 @@
   letter-spacing: -0.045em;
 }
 
-.redesign .home-film-heading p {
+.portfolio .home-film-heading p {
   max-width: 58ch;
   margin: 12px 0 0;
   font-size: 1.1875rem;
   line-height: 1.4;
 }
 
-.redesign h2 {
+.portfolio h2 {
   font-size: clamp(1.5rem, 3.5vw, 1.953rem);
   line-height: 1.18;
   letter-spacing: -0.025em;
 }
 
-.redesign-art {
+.portfolio-art {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -180,41 +157,41 @@
   pointer-events: none;
 }
 
-.redesign-art > div {
+.portfolio-art > div {
   width: min(50%, max(11rem, 26vw, (100% - var(--content-width)) / 2 + 10rem));
   overflow: hidden;
 }
 
-.redesign-art canvas {
+.portfolio-art canvas {
   display: block;
   width: 100%;
 }
 
 /* Leave the column between performances unprinted. */
-.redesign .home-film > :last-child,
-.redesign .about-film {
+.portfolio .home-film > :last-child,
+.portfolio .about-film {
   background: var(--paper);
   padding-bottom: clamp(16px, 2.5vw, 36px);
   box-shadow: 9px 0 0 var(--paper), -9px 0 0 var(--paper);
 }
 
-.redesign .home-tracklist {
+.portfolio .home-tracklist {
   background: var(--paper);
 }
 
-.redesign .about-bio,
-.redesign .home-album,
-.redesign .home-audio,
-.redesign .home-rap-note,
-.redesign .home-site-note {
+.portfolio .about-bio,
+.portfolio .home-album,
+.portfolio .home-audio,
+.portfolio .home-rap-note,
+.portfolio .home-site-note {
   box-shadow: 0 0 0 8px var(--paper);
 }
 
-.redesign .home-track {
+.portfolio .home-track {
   margin-block-end: 48px;
 }
 
-.redesign-video {
+.portfolio-video {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -222,8 +199,8 @@
   box-shadow: 0 0 0 5px var(--paper);
 }
 
-.redesign-video iframe,
-.redesign-video-play {
+.portfolio-video iframe,
+.portfolio-video-play {
   display: block;
   width: 100%;
   height: 100%;
@@ -231,7 +208,7 @@
   border: 0;
 }
 
-.redesign-video-play {
+.portfolio-video-play {
   position: relative;
   display: grid;
   place-items: center;
@@ -239,7 +216,7 @@
   cursor: pointer;
 }
 
-.redesign-video-play img {
+.portfolio-video-play img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -247,11 +224,11 @@
   object-fit: contain;
 }
 
-.redesign-video-play .redesign-video-poster-standard {
+.portfolio-video-play .portfolio-video-poster-standard {
   object-fit: cover;
 }
 
-.redesign-video-play span {
+.portfolio-video-play span {
   z-index: 0;
   display: grid;
   place-items: center;
@@ -262,18 +239,18 @@
   background: var(--carmine);
 }
 
-.redesign-video-play span::after {
+.portfolio-video-play span::after {
   margin-inline-start: 3px;
   border-block: 8px solid transparent;
   border-inline-start: 12px solid white;
   content: "";
 }
 
-.redesign-video-play:hover span {
+.portfolio-video-play:hover span {
   background: var(--purple);
 }
 
-.redesign .redesign-video-source {
+.portfolio .portfolio-video-source {
   display: flex;
   padding-inline-end: 4px;
   align-items: center;
@@ -285,7 +262,7 @@
   font-size: 1rem;
 }
 
-.redesign .home-audio {
+.portfolio .home-audio {
   max-width: 40rem;
   margin: 0 auto 24px;
   padding: 16px 24px 24px;
@@ -293,34 +270,34 @@
   border-top: 2px solid var(--carmine);
 }
 
-.redesign .home-content > :nth-child(odd) .home-audio {
+.portfolio .home-content > .home-audio:nth-child(odd) {
   border-color: var(--violet);
 }
 
-.redesign .home-rap-note,
-.redesign .home-site-note,
-.redesign .about-bio {
+.portfolio .home-rap-note,
+.portfolio .home-site-note,
+.portfolio .about-bio {
   padding: 16px 24px;
   border-inline-start: 5px double var(--carmine);
   background: var(--paper);
   line-height: 1.55;
 }
 
-.redesign .home-rap-note {
+.portfolio .home-rap-note {
   max-width: 40rem;
   margin: 0 auto 56px;
   font-style: italic;
 }
 
-.redesign .home-rap-note p {
+.portfolio .home-rap-note p {
   margin: 0;
 }
 
-.redesign .home-album {
+.portfolio .home-album {
   margin-block: 0 48px;
 }
 
-.redesign .home-album button {
+.portfolio .home-album button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -339,174 +316,150 @@
   cursor: pointer;
 }
 
-.redesign .home-album button:hover {
+.portfolio .home-album button:hover {
   border-color: var(--purple);
   text-decoration: underline;
 }
 
-.redesign .home-album-intro {
+.portfolio .home-album-intro {
   margin: 0 auto 40px;
   padding: 16px;
   background: var(--paper);
   text-align: center;
 }
 
-.redesign .home-album-intro h2 {
+.portfolio .home-album-intro h2 {
   margin: 0;
   font-size: 1.625rem;
   font-style: italic;
 }
 
-.redesign .home-track > p,
-.redesign .home-socials {
+.portfolio .home-track > p,
+.portfolio .home-socials {
   width: fit-content;
   margin: 0 auto;
   padding: 8px 16px;
   background: var(--paper);
 }
 
-.redesign .home-side,
-.redesign .home-credits,
-.redesign .home-site-development {
+.portfolio .home-side,
+.portfolio .home-credits,
+.portfolio .home-site-development {
   background: var(--paper);
   padding: 16px;
 }
 
-.redesign .home-side-divider {
+.portfolio .home-side-divider {
   border-top: 4px double var(--violet);
 }
 
-.redesign .home-site-development h2 {
+.portfolio .home-site-development h2 {
   margin: 0;
   font-size: 1.25rem;
 }
 
-.redesign .home-site-note {
+.portfolio .home-site-note {
   margin-block: 0 16px;
 }
 
-.redesign .about-bio {
+.portfolio .about-bio {
   margin: 0 0 40px;
 }
 
-.redesign .about-performances {
+.portfolio .about-performances {
   margin: 0 0 20px;
   background: var(--paper);
   width: fit-content;
   box-shadow: 0 0 0 8px var(--paper);
 }
 
-.redesign .about-list {
+.portfolio .about-list {
   margin: 0;
   padding: 16px 24px;
   background: var(--paper);
   list-style: none;
 }
 
-.redesign .about-list li {
+.portfolio .about-poster {
+  display: block;
+  margin: 1rem auto 0;
+  width: min(100%, 400px);
+  height: auto;
+  border-radius: 8px;
+}
+
+.portfolio .about-list li {
+  margin-bottom: 12px;
+  font-size: 1rem;
   padding-block: 12px 0;
   border-block-start: 1px solid var(--violet);
 }
 
-.redesign-footer nav {
-  grid-column: 1 / -1;
-  justify-self: end;
-  margin-bottom: 24px;
-  font-size: 1rem;
-}
-
-.redesign-footer a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
-
 @media (max-width: 56.25rem) {
-  .redesign-grid {
+  .portfolio-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .redesign .home-content,
-  .redesign .about-content {
+  .portfolio .home-content,
+  .portfolio .about-content {
     grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 32.5rem) {
-  .redesign {
+  .portfolio {
     --gutter: clamp(23px, 7.5vw, 36px);
     font-size: 1.125rem;
   }
 
-  .redesign-grid {
+  .portfolio-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .redesign-masthead {
+  .portfolio-header {
     min-height: 64px;
-    flex-wrap: wrap;
-    column-gap: 4px;
   }
 
-  .redesign .redesign-wordmark {
-    font-size: 1.1875rem;
-    margin-inline-start: -8px;
-    padding: 8px;
+  .portfolio-header nav {
+    column-gap: 16px;
+    padding-inline: 8px;
   }
 
-  .redesign-masthead nav {
-    margin-left: auto;
-    column-gap: 14px;
-    padding-inline: 8px 0;
-  }
-
-  .redesign-masthead nav a {
+  .portfolio-header nav a {
     font-size: 1rem;
   }
 
-  .redesign h1 {
+  .portfolio h1 {
     font-size: clamp(2.25rem, 11.25vw, 3rem);
   }
 
-  .redesign .home-film-heading {
+  .portfolio .home-film-heading {
     background: none;
     box-shadow: none;
   }
 
-  .redesign .home-film-heading :is(h1, p) {
+  .portfolio .home-film-heading :is(h1, p) {
     width: fit-content;
     background: var(--paper);
     box-shadow: 0 0 0 10px var(--paper);
   }
 
-  .redesign .home-film-heading p {
+  .portfolio .home-film-heading p {
     font-size: 1.0625rem;
   }
 
-  .redesign .about-bio,
-  .redesign .about-list {
+  .portfolio .about-bio,
+  .portfolio .about-list {
     padding: 12px 8px 12px 16px;
-  }
-
-}
-
-@media (max-width: 22rem) {
-  .redesign .redesign-wordmark {
-    font-size: 1.0625rem;
-  }
-
-  .redesign-masthead nav {
-    column-gap: 10px;
-    padding: 0;
   }
 }
 
 @media (forced-colors: active) {
-  .redesign-art {
+  .portfolio-art {
     display: none;
   }
 
-  .redesign-video-play span::after {
+  .portfolio-video-play span::after {
     border-inline-start-color: ButtonText;
   }
 }

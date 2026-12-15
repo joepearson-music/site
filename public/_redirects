@@ -1,3 +1,7 @@
+# Former previews now live at the public addresses.
+/backstage/redesign/about /about 301
+/backstage/redesign / 301
+
 # Serve the standalone, readable graphic grammar before the SPA fallback.
 /backstage/design-system /backstage/design-system/index.html 200
 /backstage/design-system/ /backstage/design-system/index.html 200
