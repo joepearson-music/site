@@ -174,6 +174,7 @@ const Home: React.FC<{ redesign?: boolean }> = ({ redesign = false }) => {
     >
       <Reveal>
         <div
+          className={redesign ? "home-track" : undefined}
           style={{
             width: "100%",
             textAlign: "center",
@@ -225,7 +226,7 @@ const Home: React.FC<{ redesign?: boolean }> = ({ redesign = false }) => {
             </p>
           )}
 
-          <div style={{ height: 48 }} />
+          {!redesign && <div style={{ height: 48 }} />}
         </div>
       </Reveal>
     </LazyMount>
@@ -234,6 +235,7 @@ const Home: React.FC<{ redesign?: boolean }> = ({ redesign = false }) => {
   const renderSideDivider = () => (
     <Reveal>
       <div
+        className={redesign ? "home-side" : undefined}
         style={{
           ...sectionStyle,
           marginTop: 30,
@@ -410,6 +412,7 @@ const Home: React.FC<{ redesign?: boolean }> = ({ redesign = false }) => {
 
         {albumOpen && (
           <div
+            className={redesign ? "home-tracklist" : undefined}
             style={{
               ...sectionStyle,
             }}
@@ -551,6 +554,7 @@ const Home: React.FC<{ redesign?: boolean }> = ({ redesign = false }) => {
 
             <Reveal>
               <div
+                className={redesign ? "home-credits" : undefined}
                 style={{
                   ...sectionStyle,
                   marginTop: 48,
@@ -719,6 +723,7 @@ const Home: React.FC<{ redesign?: boolean }> = ({ redesign = false }) => {
 
         <Reveal>
           <div
+            className={redesign ? "home-socials" : undefined}
             style={{
               ...sectionStyle,
               textAlign: "center",

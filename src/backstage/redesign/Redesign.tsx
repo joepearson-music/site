@@ -17,6 +17,7 @@ type Graphics = Awaited<ReturnType<typeof drawTextures>>;
 
 export default function Redesign({ page }: { page: Page }) {
   const [graphics, setGraphics] = useState<Partial<Record<Page, Graphics>>>({});
+  const [paused, setPaused] = useState(false);
   const current = graphics[page];
 
   useEffect(() => {
@@ -50,16 +51,27 @@ export default function Redesign({ page }: { page: Page }) {
       className={`redesign redesign--${page}`}
       style={current?.style as React.CSSProperties | undefined}
       data-graphic-grammar={current?.record}
+      data-paused={paused}
     >
       <a className="redesign-skip" href="#redesign-content">Skip to content</a>
+      <div className="redesign-waves" aria-hidden="true" />
       <header className="redesign-header">
         <div className="redesign-grid">
           <div className="redesign-masthead">
-            <Link to={previewPath} className="redesign-wordmark">joepearson.music</Link>
+            <Link to={previewPath} className="redesign-wordmark">joepearson<span>.music</span></Link>
             <nav aria-label="Main navigation">
               <Link to={previewPath} aria-current={page === "home" ? "page" : undefined}>Home</Link>
               <Link to={`${previewPath}/about`} aria-current={page === "about" ? "page" : undefined}>About</Link>
               <Link to="/resume">Resume</Link>
+              {current && (
+                <button
+                  type="button"
+                  className="redesign-motion"
+                  aria-label={paused ? "Resume waves" : "Pause waves"}
+                  title={paused ? "Resume waves" : "Pause waves"}
+                  onClick={() => setPaused(!paused)}
+                />
+              )}
             </nav>
           </div>
         </div>
