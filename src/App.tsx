@@ -20,6 +20,7 @@ import Research from "./research/Research";
 import ResearchPaper from "./research/ResearchPaper";
 
 const TheoryPage = React.lazy(() => import("./theory/TheoryPage"));
+const Redesign = React.lazy(() => import("./backstage/redesign/Redesign"));
 
 const SiteLayout: React.FC = () => {
   useEffect(() => {
@@ -93,6 +94,14 @@ const App: React.FC = () => (
     <Routes>
       <Route path="/backstage/chordbabel" element={<Navigate replace to="/backstage/babel" />} />
       <Route path="/backstage/babel" element={<ChordBabel />} />
+      <Route
+        path="/backstage/redesign"
+        element={<React.Suspense fallback={null}><Redesign page="home" /></React.Suspense>}
+      />
+      <Route
+        path="/backstage/redesign/about"
+        element={<React.Suspense fallback={null}><Redesign page="about" /></React.Suspense>}
+      />
       <Route element={<SiteLayout />}>
         {/* Public routes */}
         <Route path="/" element={<Home />} />

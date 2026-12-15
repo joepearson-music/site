@@ -6,6 +6,7 @@ import CustomSocialBar from "./components/socialbar";
 
 import Reveal from "./components/Reveal";
 import LazyMount from "./components/LazyMount";
+import YouTubePreview from "./components/YouTubePreview";
 
 /* === PREVIOUS ALBUM VIDEOS === */
 import ifsilenceMp4 from "../media/ifsilence.mp4";
@@ -23,9 +24,10 @@ import bachcelloMp4 from "../media/bachcello.mp4";
 import likemonkMp4 from "../media/likemonk.mp4";
 import ttrolleyMp4 from "../media/TTrolley.mp4";
 
-const Home: React.FC = () => {
+const Home: React.FC<{ redesign?: boolean }> = ({ redesign = false }) => {
   const [videoError, setVideoError] = useState<{ [key: string]: boolean }>({});
   const [albumOpen, setAlbumOpen] = useState(false);
+  const FilmTitle = redesign ? "h1" : "p";
 
   const sectionStyle: React.CSSProperties = {
     width: "100%",
@@ -52,7 +54,8 @@ const Home: React.FC = () => {
   const renderAudio = (src: string, title: string) => (
     <Reveal>
       <div
-        style={{
+        className="home-audio"
+        style={redesign ? undefined : {
           ...sectionStyle,
           marginTop: 32,
           marginBottom: 32,
@@ -85,14 +88,15 @@ const Home: React.FC = () => {
   );
 
   const renderYouTubeVideo = (
-    embedUrl: string,
+    videoId: string,
     iframeTitle: string,
     displayTitle?: string,
     subtitle?: string
   ) => (
     <Reveal>
       <div
-        style={{
+        className="home-film"
+        style={redesign ? undefined : {
           ...sectionStyle,
           marginBottom: 60,
           textAlign: "center",
@@ -100,25 +104,26 @@ const Home: React.FC = () => {
       >
         {(displayTitle || subtitle) && (
           <div
-            style={{
+            className="home-film-heading"
+            style={redesign ? undefined : {
               marginBottom: 16,
             }}
           >
             {displayTitle && (
-              <p
-                style={{
+              <FilmTitle
+                style={redesign ? undefined : {
                   fontSize: 20,
                   marginTop: 0,
                   marginBottom: subtitle ? 6 : 0,
                 }}
               >
                 {displayTitle}
-              </p>
+              </FilmTitle>
             )}
 
             {subtitle && (
               <p
-                style={{
+                style={redesign ? undefined : {
                   margin: 0,
                   fontSize: 14,
                   fontStyle: "italic",
@@ -132,27 +137,31 @@ const Home: React.FC = () => {
           </div>
         )}
 
-        <div
-          style={{
-            width: "100%",
-            aspectRatio: "16 / 9",
-          }}
-        >
-          <iframe
-            src={embedUrl}
-            title={iframeTitle}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            loading="lazy"
+        {redesign ? (
+          <YouTubePreview videoId={videoId} title={iframeTitle} featured={Boolean(displayTitle)} />
+        ) : (
+          <div
             style={{
               width: "100%",
-              height: "100%",
-              display: "block",
-              border: 0,
-              borderRadius: 8,
+              aspectRatio: "16 / 9",
             }}
-          />
-        </div>
+          >
+            <iframe
+              src={`https://www.youtube.com/embed/${videoId}`}
+              title={iframeTitle}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              loading="lazy"
+              style={{
+                width: "100%",
+                height: "100%",
+                display: "block",
+                border: 0,
+                borderRadius: 8,
+              }}
+            />
+          </div>
+        )}
       </div>
     </Reveal>
   );
@@ -184,6 +193,7 @@ const Home: React.FC = () => {
             controls
             preload="metadata"
             playsInline
+            aria-label={redesign ? title : undefined}
             onError={() =>
               setVideoError((prev) => ({
                 ...prev,
@@ -194,8 +204,8 @@ const Home: React.FC = () => {
               width: "100%",
               maxWidth: 650,
               aspectRatio: "1 / 1",
-              borderRadius: 8,
-              outline: "none",
+              borderRadius: redesign ? 0 : 8,
+              outline: redesign ? undefined : "none",
               backgroundColor: "#000",
               objectFit: "contain",
               display: "block",
@@ -244,7 +254,8 @@ const Home: React.FC = () => {
         </p>
 
         <div
-          style={{
+          className="home-side-divider"
+          style={redesign ? undefined : {
             height: 2,
             backgroundColor: "#000",
             width: "100%",
@@ -268,10 +279,11 @@ const Home: React.FC = () => {
     </Reveal>
   );
 
-  return (
-    <Layout>
-      <main
-        style={{
+  const Content = redesign ? "div" : "main";
+  const content = (
+      <Content
+        className="home-content"
+        style={redesign ? undefined : {
           width: "calc(100vw - 32px)",
           minWidth: "calc(100vw - 32px)",
           maxWidth: 900,
@@ -287,7 +299,7 @@ const Home: React.FC = () => {
         {/* ========================= */}
 
         {renderYouTubeVideo(
-          "https://www.youtube.com/embed/Y-aliyiA35g",
+          "Y-aliyiA35g",
           "Lust for Life",
           "Lust for Life",
           "Open Studio — Tahj Jones & Joe Pearson · Awarded Best Original Music at the first-ever University of Pittsburgh 24hr Film Challenge"
@@ -298,12 +310,12 @@ const Home: React.FC = () => {
         {/* ========================= */}
 
         {renderYouTubeVideo(
-          "https://www.youtube.com/embed/DEywH2kTPhk",
+          "DEywH2kTPhk",
           "Beethoven conducting performance"
         )}
 
         {renderYouTubeVideo(
-          "https://www.youtube.com/embed/nAkN1-S5lvY",
+          "nAkN1-S5lvY",
           "Holst conducting performance"
         )}
 
@@ -323,7 +335,8 @@ const Home: React.FC = () => {
 
         <Reveal>
           <div
-            style={{
+            className="home-rap-note"
+            style={redesign ? undefined : {
               ...sectionStyle,
               marginTop: 40,
               marginBottom: 80,
@@ -331,7 +344,7 @@ const Home: React.FC = () => {
             }}
           >
             <p
-              style={{
+              style={redesign ? undefined : {
                 margin: 0,
                 fontStyle: "italic",
                 opacity: 0.65,
@@ -349,16 +362,18 @@ const Home: React.FC = () => {
 
         <Reveal>
           <div
-            style={{
+            className="home-album"
+            style={redesign ? undefined : {
               ...sectionStyle,
               marginTop: 20,
               marginBottom: 50,
             }}
           >
             <button
+              type="button"
               onClick={() => setAlbumOpen((prev) => !prev)}
               aria-expanded={albumOpen}
-              style={{
+              style={redesign ? undefined : {
                 width: "100%",
                 border: "none",
                 borderTop: "1px solid #000",
@@ -415,7 +430,7 @@ const Home: React.FC = () => {
                     width: "100%",
                     maxWidth: 600,
                     height: "auto",
-                    borderRadius: 8,
+                    borderRadius: redesign ? 0 : 8,
                     display: "block",
                     margin: "0 auto",
                   }}
@@ -425,7 +440,8 @@ const Home: React.FC = () => {
 
             <Reveal>
               <div
-                style={{
+                className="home-album-intro"
+                style={redesign ? undefined : {
                   width: "100%",
                   minHeight: "60vh",
                   display: "flex",
@@ -435,7 +451,7 @@ const Home: React.FC = () => {
                 }}
               >
                 <h2
-                  style={{
+                  style={redesign ? undefined : {
                     ...styles.subHeader,
                     textAlign: "center",
                     fontStyle: "italic",
@@ -664,13 +680,14 @@ const Home: React.FC = () => {
 
         <Reveal delayMs={20}>
           <div
+            className="home-site-development"
             style={{
               ...sectionStyle,
               textAlign: "center",
             }}
           >
             <h2
-              style={{
+              style={redesign ? undefined : {
                 ...styles.subHeader,
                 textAlign: "center",
               }}
@@ -687,7 +704,7 @@ const Home: React.FC = () => {
               textAlign: "center",
             }}
           >
-            <div style={styles.note}>
+            <div className="home-site-note" style={redesign ? undefined : styles.note}>
               <p
                 style={{
                   margin: 0,
@@ -710,9 +727,10 @@ const Home: React.FC = () => {
             <CustomSocialBar />
           </div>
         </Reveal>
-      </main>
-    </Layout>
+      </Content>
   );
+
+  return redesign ? content : <Layout>{content}</Layout>;
 };
 
 export default Home;

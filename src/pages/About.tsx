@@ -4,13 +4,19 @@ import { Layout, styles } from "../layout/layout";
 // ✅ because files are in src/pages/components/
 import Reveal from "./components/Reveal";
 import LazyMount from "./components/LazyMount";
+import YouTubePreview from "./components/YouTubePreview";
 
-const About: React.FC = () => {
+const About: React.FC<{ redesign?: boolean }> = ({ redesign = false }) => {
   const renderYouTube = (
     videoId: string,
     title: string,
-    delayMs: number = 0
-  ) => (
+    delayMs: number = 0,
+    playerOptions?: Pick<React.ComponentProps<typeof YouTubePreview>, "featured" | "thumbnailQuality">
+  ) => redesign ? (
+    <div className="about-film">
+      <YouTubePreview videoId={videoId} title={title} {...playerOptions} />
+    </div>
+  ) : (
     <Reveal delayMs={delayMs}>
       <LazyMount
         placeholder={
@@ -58,12 +64,14 @@ const About: React.FC = () => {
     </Reveal>
   );
 
-  return (
-    <Layout title="About Me">
-      <div style={{ maxWidth: "600px", margin: "0 auto", padding: "0 16px" }}>
+  const title = "About Me";
+  const content = (
+      <div className="about-content" style={redesign ? undefined : { maxWidth: "600px", margin: "0 auto", padding: "0 16px" }}>
+        {redesign && <h1 className="about-title">{title}</h1>}
         <Reveal>
           <p
-            style={{
+            className="about-bio"
+            style={redesign ? undefined : {
               ...styles.paragraph,
               lineHeight: "1.6",
               textAlign: "justify",
@@ -80,11 +88,14 @@ const About: React.FC = () => {
         </Reveal>
 
         <Reveal delayMs={30}>
-          <h2 style={styles.subHeader}>Past Performances</h2>
+          <h2 className="about-performances" style={redesign ? undefined : styles.subHeader}>Past Performances</h2>
         </Reveal>
 
         {/* New performance videos */}
-        {renderYouTube("3H0TG2uoYTg", "Past Performance", 20)}
+        {renderYouTube("3H0TG2uoYTg", "Past Performance", 20, {
+          featured: true,
+          thumbnailQuality: "hqdefault",
+        })}
 
         {renderYouTube("wq8McOJZ4_Y", "Past Performance", 30)}
 
@@ -108,7 +119,7 @@ const About: React.FC = () => {
         )}
 
         {/* Text-only performances */}
-        <ul style={styles.list}>
+        <ul className="about-list" style={redesign ? undefined : styles.list}>
           <Reveal as="li" style={styles.listItem}>
             Borelli Edwards Galleries — Solo Guitar
           </Reveal>
@@ -184,8 +195,9 @@ const About: React.FC = () => {
           </Reveal>
         </ul>
       </div>
-    </Layout>
   );
+
+  return redesign ? content : <Layout title={title}>{content}</Layout>;
 };
 
 export default About;

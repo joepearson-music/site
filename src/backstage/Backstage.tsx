@@ -30,6 +30,7 @@ const Backstage: React.FC = () => {
           will remain at the top as the archive grows.
         </p>
         <p><a href="/backstage/design-system">Graphic Grammar 01 — design system and ASCII laboratory</a></p>
+        <p><a href="/backstage/redesign">Home and About redesign</a></p>
       </header>
       {orderedEntries.length > 0 ? (
         <section aria-label="Backstage entries" className="backstage-entries">
