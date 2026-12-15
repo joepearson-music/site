@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 
+export const RevealMotion = React.createContext(true);
+
 type RevealProps = {
   children: React.ReactNode;
   as?: keyof JSX.IntrinsicElements;
@@ -19,12 +21,13 @@ export default function Reveal({
   y = 10,
   once = true,
 }: RevealProps) {
+  const motion = React.useContext(RevealMotion);
   const ref = useRef<HTMLElement | null>(null);
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!motion || !el) return;
 
     const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")
       .matches;
@@ -50,9 +53,11 @@ export default function Reveal({
 
     obs.observe(el);
     return () => obs.disconnect();
-  }, [once]);
+  }, [once, motion]);
 
   const Comp = as as any;
+
+  if (!motion) return <Comp className={className} style={style}>{children}</Comp>;
 
   return (
     <Comp

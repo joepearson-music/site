@@ -1,29 +1,24 @@
 .redesign {
-  --paper: #faf8f0;
-  --ink: #18181c;
-  --muted: #474448;
-  --accent: #a43d39;
-  --secondary: #3185a4;
-  --line: #cec9bc;
-  --gutter: clamp(16px, 4vw, 48px);
+  --paper: #fff;
+  --ink: #000;
+  --carmine: #cc1236;
+  --lavender: #b5b1d8;
+  --violet: #a36aa5;
+  --purple: #501345;
+  --gutter: clamp(24px, 6vw, 72px);
   --column-gap: 16px;
   --content-width: 50rem;
-  --diameter: clamp(24rem, 68vw, 90rem);
-  --wing: max(var(--gutter) + 24px, (100vw - var(--content-width)) / 2 + 16px);
-  --bridge: clamp(5rem, 9vw, 8rem);
-  --motion: running;
+  --crop: 32%;
   position: relative;
   isolation: isolate;
   overflow: clip;
   min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
-  font: 1rem/1.55 Arial, Helvetica, sans-serif;
+  font: 1.1875rem/1.5 "EB Garamond", serif;
 }
 
 .redesign--about {
-  --accent: #66518a;
-  --secondary: #a82740;
   --content-width: 40rem;
 }
 
@@ -33,13 +28,22 @@
   box-sizing: border-box;
 }
 
+.redesign button {
+  font-family: inherit;
+  color: inherit;
+}
+
+.redesign .home-socials svg {
+  transition: none !important;
+}
+
 .redesign a {
   color: inherit;
   text-underline-offset: 0.25em;
 }
 
 .redesign :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--carmine);
   outline-offset: 4px;
 }
 
@@ -68,52 +72,6 @@
   column-gap: var(--column-gap);
 }
 
-.redesign-waves {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background-image: var(--crest, none), var(--crest, none);
-  background-position: calc(50% + 17rem) -14rem, calc(50% - 14rem) calc(100% + 14rem);
-  background-size: 29rem 29rem;
-  background-repeat: no-repeat;
-  opacity: 0.86;
-}
-
-/* The left and right halves share a print grid with staggered centers. */
-.redesign-waves::before,
-.redesign-waves::after {
-  position: absolute;
-  inset-block: -16px;
-  width: var(--wing);
-  background-image: var(--orbit, none);
-  background-size: var(--diameter) var(--diameter);
-  background-repeat: repeat-y;
-  mask-image: linear-gradient(to right, #000 48%, transparent 100%);
-  content: "";
-  animation: jp-orbit 18s ease-in-out infinite alternate;
-  animation-play-state: var(--motion);
-}
-
-.redesign-waves::before {
-  left: 0;
-  background-position: left calc(-0.58 * var(--diameter)) top calc(-0.06 * var(--diameter));
-}
-
-.redesign-waves::after {
-  right: 0;
-  background-position: left calc(-0.52 * var(--diameter)) top calc(0.14 * var(--diameter));
-  scale: -1 1;
-  animation-direction: alternate-reverse;
-  animation-duration: 12s;
-}
-
-@keyframes jp-orbit {
-  from { transform: translateY(-16px); }
-  to { transform: translateY(16px); }
-}
-
 .redesign-header,
 .redesign-footer {
   position: relative;
@@ -132,14 +90,10 @@
   padding: 8px 12px;
   margin-inline-start: -12px;
   background: var(--paper);
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 700;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
   text-decoration: none;
-}
-
-.redesign-wordmark span {
-  color: var(--accent);
 }
 
 .redesign-masthead nav,
@@ -156,54 +110,19 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  font-size: 1rem;
+  font-size: 1.1875rem;
   text-decoration: none;
 }
 
 .redesign-masthead nav a[aria-current="page"] {
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 700;
-  text-decoration: underline double;
+  text-decoration: underline double var(--carmine);
   text-underline-offset: 0.35em;
 }
 
 .redesign-masthead nav a:hover {
   text-decoration: underline;
-}
-
-.redesign-motion {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 44px;
-  margin-left: -12px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.redesign-motion::before {
-  content: "";
-  width: 10px;
-  height: 13px;
-  border-inline: 3px solid currentColor;
-}
-
-.redesign-motion:hover {
-  color: var(--accent);
-}
-
-.redesign[data-paused="true"] {
-  --motion: paused;
-}
-
-.redesign[data-paused="true"] .redesign-motion::before {
-  width: 0;
-  height: 0;
-  border: 7px solid transparent;
-  border-right: none;
-  border-left: 11px solid currentColor;
 }
 
 .redesign-main {
@@ -229,68 +148,110 @@
 
 .redesign h1 {
   margin: 0;
-  font-size: clamp(2.45rem, 6vw, 3.815rem);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.06em;
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
 
 .redesign .home-film-heading p {
-  max-width: 57ch;
+  max-width: 58ch;
   margin: 12px 0 0;
-  color: var(--muted);
-  font: 1.0625rem/1.5 Georgia, serif;
+  font-size: 1.1875rem;
+  line-height: 1.4;
 }
 
 .redesign h2 {
   font-size: clamp(1.5rem, 3.5vw, 1.953rem);
   line-height: 1.18;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
 }
 
-/* The ribbon continues beneath the opaque player. Only its lower arc is exposed. */
-.redesign :is(.home-film, .about-film, .home-track) {
+/* Place each square relative to the player or heading it frames. The
+   center of the content column is also the center of the viewport. */
+.redesign-main,
+.redesign-video,
+.redesign .home-album,
+.redesign .home-track {
   position: relative;
-  isolation: isolate;
-  padding-block-end: var(--bridge);
 }
 
-.redesign :is(.home-film, .about-film, .home-track)::after {
+.redesign-main::before,
+.redesign-video::before,
+.redesign .home-album::before,
+.redesign .home-track::before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: calc(100% - 0.5 * var(--bridge));
-  left: 50%;
-  width: clamp(36rem, 118%, 60rem);
-  aspect-ratio: 1440 / 320;
-  transform: translateY(-50%);
-  mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
-  background: var(--ribbon, none) center / 100% auto no-repeat;
   pointer-events: none;
-  animation: jp-ribbon 18s ease-in-out infinite alternate;
-  animation-play-state: var(--motion);
+  width: min(calc(100vw - 100% + 10rem), 72%, 42rem);
+  aspect-ratio: 1;
+  top: 50%;
+  left: calc(50% - 50vw);
+  transform: translate(calc(-1 * var(--crop)), -50%);
+  background: var(--print, none) center / contain no-repeat;
 }
 
-.redesign .home-content > :nth-child(even) .home-film::after,
-.redesign .about-film:nth-child(even)::after,
-.redesign .home-tracklist > :nth-child(even) .home-track::after {
-  scale: -1 1;
-  animation-direction: alternate-reverse;
-  animation-duration: 12s;
+.redesign-main::before,
+.redesign .home-content > :nth-child(even) .redesign-video::before,
+.redesign .about-film:nth-child(even of .about-film) .redesign-video::before,
+.redesign .home-album::before,
+.redesign .home-tracklist > :nth-child(even) .home-track::before {
+  left: auto;
+  right: calc(50% - 50vw);
+  transform: translate(var(--crop), -50%);
 }
 
-@keyframes jp-ribbon {
-  from { translate: -54% 0; }
-  to { translate: -46% 0; }
+.redesign-main::before {
+  --print: var(--print-triangle);
+  --crop: 36%;
+  width: clamp(12rem, 35vw, 35rem);
+  top: clamp(4rem, 14vw, 15rem);
+}
+
+.redesign .home-content > :first-child .redesign-video {
+  --print: var(--print-ellipse);
+}
+
+.redesign .home-content > :nth-child(2) .redesign-video {
+  --print: var(--print-trefoil);
+}
+
+.redesign .home-content > :nth-child(3) .redesign-video {
+  --print: var(--print-waist);
+}
+
+.redesign .home-album::before {
+  --print: var(--print-rectangle);
+  width: min(calc(100vw - 100% + 7rem), 60%, 36rem);
+}
+
+.redesign--about .redesign-main::before { --print: var(--print-trefoil); }
+.redesign .about-film:nth-child(1 of .about-film) { --print: var(--print-triangle); }
+.redesign .about-film:nth-child(2 of .about-film) { --print: var(--print-waist); }
+.redesign .about-film:nth-child(3 of .about-film) { --print: var(--print-rectangle); }
+.redesign .about-film:nth-child(4 of .about-film) { --print: var(--print-ellipse); }
+.redesign .about-film:nth-child(5 of .about-film) { --print: var(--print-trefoil); }
+
+.redesign .home-tracklist > :nth-child(5n + 1) { --print: var(--print-triangle); }
+.redesign .home-tracklist > :nth-child(5n + 2) { --print: var(--print-ellipse); }
+.redesign .home-tracklist > :nth-child(5n + 3) { --print: var(--print-rectangle); }
+.redesign .home-tracklist > :nth-child(5n + 4) { --print: var(--print-trefoil); }
+.redesign .home-tracklist > :nth-child(5n) { --print: var(--print-waist); }
+
+.redesign .home-track {
+  margin-block-end: 48px;
+}
+
+.redesign :is(.home-film, .about-film) {
+  margin-block-end: clamp(16px, 2.5vw, 36px);
 }
 
 .redesign-video {
-  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   background: var(--ink);
-  outline: 1px solid rgb(23 23 23 / 16%);
-  box-shadow: 0 0 0 8px var(--paper);
+  box-shadow: 0 0 0 5px var(--paper);
 }
 
 .redesign-video iframe,
@@ -330,7 +291,7 @@
   aspect-ratio: 1;
   border: 1px solid #fff;
   border-radius: 50%;
-  background: rgb(23 23 23 / 87%);
+  background: var(--carmine);
 }
 
 .redesign-video-play span::after {
@@ -341,7 +302,7 @@
 }
 
 .redesign-video-play:hover span {
-  background: #171717;
+  background: var(--purple);
 }
 
 .redesign .redesign-video-source {
@@ -349,13 +310,10 @@
   align-items: center;
   width: fit-content;
   min-height: 32px;
-  padding-inline: 12px;
   margin-inline-start: auto;
-  margin-bottom: -32px;
   position: relative;
   background: var(--paper);
-  color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 .redesign .home-audio {
@@ -363,20 +321,20 @@
   margin: 0 auto 24px;
   padding: 16px 24px 24px;
   background: var(--paper);
-  border-top: 2px solid var(--accent);
+  border-top: 2px solid var(--carmine);
 }
 
 .redesign .home-content > :nth-child(odd) .home-audio {
-  border-color: var(--secondary);
+  border-color: var(--violet);
 }
 
 .redesign .home-rap-note,
 .redesign .home-site-note,
 .redesign .about-bio {
   padding: 16px 24px;
-  border-inline-start: 5px double var(--accent);
+  border-inline-start: 5px double var(--carmine);
   background: var(--paper);
-  font: 1.0625rem/1.6 Georgia, serif;
+  line-height: 1.55;
 }
 
 .redesign .home-rap-note {
@@ -402,17 +360,19 @@
   min-height: 56px;
   padding: 16px;
   border: 0;
-  border-block: 4px double var(--accent);
+  border-block: 4px double var(--carmine);
   background: var(--paper);
-  color: var(--accent);
-  font: 700 1.25rem/1.25 Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.375rem;
   text-align: left;
   cursor: pointer;
 }
 
 .redesign .home-album button:hover {
-  background: var(--accent);
-  color: #fff;
+  border-color: var(--purple);
+  text-decoration: underline;
 }
 
 .redesign .home-album-intro {
@@ -424,7 +384,8 @@
 
 .redesign .home-album-intro h2 {
   margin: 0;
-  font: italic 1.5rem/1.3 Georgia, serif;
+  font-size: 1.625rem;
+  font-style: italic;
 }
 
 .redesign .home-track > p,
@@ -443,7 +404,7 @@
 }
 
 .redesign .home-side-divider {
-  border-top: 4px double var(--secondary);
+  border-top: 4px double var(--violet);
 }
 
 .redesign .home-site-development h2 {
@@ -471,20 +432,18 @@
   padding: 16px 24px;
   background: var(--paper);
   list-style: none;
-  font-family: Georgia, serif;
 }
 
 .redesign .about-list li {
   padding-block: 12px 0;
-  border-block-start: 1px solid var(--line);
+  border-block-start: 1px solid var(--lavender);
 }
 
 .redesign-footer nav {
   grid-column: 1 / -1;
   justify-self: end;
   margin-bottom: 24px;
-  color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 .redesign-footer a {
@@ -494,6 +453,10 @@
 }
 
 @media (max-width: 56.25rem) {
+  .redesign {
+    --crop: 50%;
+  }
+
   .redesign-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -502,19 +465,15 @@
   .redesign .about-content {
     grid-column: 1 / -1;
   }
-
-  .redesign-waves {
-    background-position: right -6rem top -6rem, left -6rem bottom -8rem;
-    background-size: 20rem 20rem;
-  }
-
-  .redesign-waves::before,
-  .redesign-waves::after {
-    background-image: var(--crest, none);
-  }
 }
 
 @media (max-width: 32.5rem) {
+  .redesign {
+    --gutter: clamp(20px, 6.5vw, 32px);
+    --crop: 61%;
+    font-size: 1.125rem;
+  }
+
   .redesign-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -526,32 +485,23 @@
   }
 
   .redesign .redesign-wordmark {
-    font-size: 1.0625rem;
+    font-size: 1.1875rem;
     margin-inline-start: -8px;
     padding: 8px;
   }
 
   .redesign-masthead nav {
-    column-gap: 12px;
+    margin-left: auto;
+    column-gap: 14px;
     padding-inline: 8px 0;
   }
 
   .redesign-masthead nav a {
-    font-size: 0.875rem;
-  }
-
-  .redesign-motion {
-    width: 32px;
-    margin-inline-start: -6px;
+    font-size: 1rem;
   }
 
   .redesign h1 {
-    font-size: clamp(2rem, 10vw, 2.5rem);
-  }
-
-  .redesign .home-film-heading p,
-  .redesign .about-bio {
-    font-size: 1rem;
+    font-size: clamp(2.25rem, 11.25vw, 3rem);
   }
 
   .redesign .home-film-heading {
@@ -560,41 +510,42 @@
   }
 
   .redesign .home-film-heading :is(h1, p) {
+    width: fit-content;
     background: var(--paper);
     box-shadow: 0 0 0 8px var(--paper);
-    width: fit-content;
   }
 
-  .redesign .about-bio {
-    padding: 12px 16px;
+  .redesign .home-film-heading p {
+    font-size: 1.0625rem;
+  }
+
+  .redesign .about-bio,
+  .redesign .about-list {
+    padding: 12px 8px 12px 16px;
+  }
+
+  .redesign-main::before {
+    width: 10rem;
+    top: 2.5rem;
   }
 }
 
-@media (max-width: 23.75rem) {
+@media (max-width: 22rem) {
+  .redesign .redesign-wordmark {
+    font-size: 1.0625rem;
+  }
+
   .redesign-masthead nav {
-    margin-left: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .redesign-motion {
-    display: none;
-  }
-
-  .redesign-waves::before,
-  .redesign-waves::after {
-    animation: none;
-  }
-
-  .redesign :is(.home-film, .about-film, .home-track)::after {
-    animation: none;
-    translate: -50% 0;
+    column-gap: 10px;
+    padding: 0;
   }
 }
 
 @media (forced-colors: active) {
-  .redesign-waves,
-  .redesign :is(.home-film, .about-film, .home-track)::after {
+  .redesign-main::before,
+  .redesign-video::before,
+  .redesign .home-album::before,
+  .redesign .home-track::before {
     display: none;
   }
 

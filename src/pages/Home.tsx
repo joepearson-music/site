@@ -218,7 +218,7 @@ const Home: React.FC<{ redesign?: boolean }> = ({ redesign = false }) => {
             <p
               style={{
                 marginTop: 10,
-                color: "#b00020",
+                color: redesign ? "inherit" : "#b00020",
                 textAlign: "center",
               }}
             >
@@ -696,7 +696,7 @@ const Home: React.FC<{ redesign?: boolean }> = ({ redesign = false }) => {
                 textAlign: "center",
               }}
             >
-              Site Development 🛠️
+              Site Development{!redesign && " 🛠️"}
             </h2>
           </div>
         </Reveal>

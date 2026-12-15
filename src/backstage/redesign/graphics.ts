@@ -2,22 +2,23 @@ type DesignInput = {
   title: string;
   path: string;
   topic: "music" | "performance";
-  paletteId?: number;
 };
 
 type Recipe = {
   version: string;
+  shape: string;
   seed: number;
   palette: { id: number; colors: string[] };
 };
 
 type DesignEngine = {
-  derive: (input: DesignInput) => Recipe;
-  waveRecipe: (recipe: Recipe) => { paper: string; frame: { track: string }; inks: string[] };
+  glyphs: string;
+  shapes: Record<string, { name: string }>;
+  derive: (input: DesignInput & { shape?: string }) => Recipe;
   render: (
     canvas: HTMLCanvasElement,
     recipe: Recipe,
-    options: { mode: string; fontSize: number; transparent: boolean }
+    options: { fontSize: number; transparent: boolean }
   ) => string;
 };
 
@@ -28,11 +29,6 @@ declare global {
 }
 
 export const designSystemPath = "/backstage/design-system";
-const textures = [
-  { name: "orbit", mode: "orbit", width: 1320, height: 1320, fontSize: 9 },
-  { name: "crest", mode: "orbit", width: 600, height: 600, fontSize: 8 },
-  { name: "ribbon", mode: "ribbon", width: 1440, height: 320, fontSize: 8 },
-] as const;
 
 let engineRequest: Promise<DesignEngine> | undefined;
 
@@ -41,7 +37,7 @@ function loadEngine() {
   if (!engineRequest) {
     engineRequest = new Promise<DesignEngine>((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = `${designSystemPath}/design-engine.js?v=1.1.0`;
+      script.src = `${designSystemPath}/design-engine.js?v=1.2.0`;
       script.onload = () => {
         if (window.JPDesign) resolve(window.JPDesign);
         else reject(new Error("Graphic Grammar engine did not initialize"));
@@ -61,24 +57,23 @@ function loadEngine() {
 
 export async function drawTextures(input: DesignInput) {
   const engine = await loadEngine();
-  const recipe = engine.derive(input);
-  const wave = engine.waveRecipe(recipe);
   const canvas = document.createElement("canvas");
+  const size = 768;
+  const fontSize = 14;
+  canvas.width = canvas.height = size;
+  // Measure the same typeface as the page. A blocked web font falls back to serif.
+  await document.fonts?.load(`700 ${fontSize}px "EB Garamond"`, engine.glyphs).catch(() => {});
 
-  const style = Object.fromEntries(textures.map(({ name, mode, width, height, fontSize }) => {
-    canvas.width = width;
-    canvas.height = height;
-    engine.render(canvas, recipe, { mode, fontSize, transparent: true });
-    return [`--${name}`, `url("${canvas.toDataURL()}")`];
+  const designs = Object.keys(engine.shapes).map(shape => engine.derive({ ...input, shape }));
+  const style = Object.fromEntries(designs.map(design => {
+    engine.render(canvas, design, { fontSize, transparent: true });
+    return [`--print-${design.shape}`, `url("${canvas.toDataURL()}")`];
   }));
 
   const record = {
-    ...recipe,
-    wave,
-    font: "bold monospace",
-    transparent: true,
-    textures,
+    ...engine.derive(input),
+    textures: engine.shapes,
+    width: size, height: size, fontSize, transparent: true,
   };
-
-  return { style: { ...style, "--paper": wave.paper }, record: JSON.stringify(record) };
+  return { style, record: JSON.stringify(record) };
 }

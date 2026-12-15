@@ -1,22 +1,29 @@
-/* JP graphic grammar v1.1.0 — shared by the laboratory and Backstage previews. */
+/* JP graphic grammar v1.2.0 — shared by the laboratory and Backstage previews. */
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.JPDesign=api;})(typeof globalThis!=="undefined"?globalThis:this,function(){
 "use strict";
-const version="1.1.0", clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), tau=2*Math.PI;
+const version="1.2.0", clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), tau=2*Math.PI;
 const bayer=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-const palettes=[
-{id:1,names:["English Red","Cerulean Blue"],colors:["#a43d39","#3185a4"]},
-{id:100,names:["Buffy Citrine","Dull Blue Violet"],colors:["#c3b36b","#665d88"]},
-{id:200,names:["Carmine Red","Olive Buff","Chromium Green"],colors:["#a82740","#c9c49b","#50764c"]}
-]; // provisional digital approximations, not authoritative Wada HEX values
-const profiles={
-music:{symmetry:5,rings:9,warp:.16,density:.62,palette:1},
-composition:{symmetry:3,rings:11,warp:.15,density:.53,palette:100},
-theory:{symmetry:12,rings:6,warp:.045,density:.40,palette:100},
-research:{symmetry:2,rings:14,warp:.09,density:.37,palette:100},
-earth:{symmetry:5,rings:12,warp:.22,density:.58,palette:200},
-education:{symmetry:4,rings:7,warp:.10,density:.43,palette:1},
-performance:{symmetry:7,rings:8,warp:.19,density:.58,palette:1},
-archive:{symmetry:1,rings:10,warp:.06,density:.34,palette:100}
+const palette = {
+  id: 307,
+  names: ["Carmine", "Grayish Lavender 1", "Aconite Violet", "Cotinga Purple"],
+  colors: ["#cc1236", "#b5b1d8", "#a36aa5", "#501345"],
+  source: "https://www.wada-sanzo-colors.com/combination/classic/307"
+};
+const geometry = 0.30;
+const occupancy = [0.40, 0.80];
+const typeface = '"EB Garamond", serif';
+
+// The angle is built into the field. Cropping a print never tilts its type.
+const shapes = {
+  ellipse:   {name: "Ellipse",          symmetry: 2, contours: 4, degrees: -36, inks: [0, 3, 2, 1]},
+  triangle:  {name: "Rounded triangle", symmetry: 3, contours: 3, degrees:  17, inks: [3, 1, 0]},
+  waist:     {name: "Hourglass",        symmetry: 2, contours: 3, degrees:  61, inks: [2, 0, 3]},
+  trefoil:   {name: "Trefoil",          symmetry: 3, contours: 2, degrees: -20, inks: [0, 2]},
+  rectangle: {name: "Rounded rectangle",symmetry: 2, contours: 4, degrees:  12, inks: [3, 2, 1, 0]}
+};
+const profiles = {
+  music: "ellipse", composition: "trefoil", theory: "triangle", research: "rectangle",
+  earth: "waist", education: "ellipse", performance: "triangle", archive: "rectangle"
 };
 const roles={
 body:{density:.08,edge:0,span:12,space:3},header:{density:.13,edge:1,span:12,space:2},nav:{density:0,edge:1,span:12,space:2},
@@ -54,14 +61,87 @@ const frames = {
 };
 function hash(s){let h=2166136261;for(const c of String(s).normalize("NFC")){h=Math.imul(h^c.codePointAt(0),16777619);}return h>>>0;}
 function topicFor(s){const t=String(s).toLowerCase();const patterns=[["earth",/earth|environment|ecolog|nature|mud|pond|climate/],["theory",/theory|fretboard|harmony|temperament|tuning|chord|circle/],["research",/research|paper|philosophy|math|science|prime/],["education",/lesson|education|teach|course/],["performance",/concert|conduct|performance|tour/],["composition",/composition|score|symphony|composer/],["music",/music|album|record|track|selftitled/]];return (patterns.find(x=>x[1].test(t))||["archive"])[0];}
-function derive({topic="",title="",path="/",paletteId,seedOffset=0}={}){
- const id=Object.prototype.hasOwnProperty.call(profiles,topic)?topic:topicFor(topic+" "+title+" "+path), p=profiles[id];
- const seed=hash(version+"|"+path+"|"+id+"|"+title+"|"+seedOffset), phase=tau*seed/4294967296;
- const palette=palettes.find(v=>v.id===Number(paletteId))||palettes.find(v=>v.id===p.palette);
- return {version,topic:id,title,path,seed,seedOffset,phase,symmetry:p.symmetry,rings:p.rings,warp:p.warp,density:p.density,palette,baseUnit:8,columns:{desktop:12,tablet:6,mobile:4},typeRatio:1.25,bodyPx:16,glyphs};
+function derive({topic = "", title = "", path = "/", shape, seedOffset = 0} = {}) {
+  const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  const id = has(profiles, topic) ? topic : topicFor(topic + " " + title + " " + path);
+  const key = has(shapes, shape) ? shape : profiles[id];
+  const spec = shapes[key];
+  const seed = hash([version, path, id, title, seedOffset].join("|"));
+  return {
+    version, topic: id, title, path, seed, seedOffset, phase: tau * seed / 4294967296,
+    shape: key, ...spec, geometry, occupancy, palette, paper: "#ffffff", glyphs,
+    font: typeface, frame: frames[id] || null, baseUnit: 8, columns: {desktop: 12, tablet: 6, mobile: 4},
+    typeRatio: 1.25, bodyPx: 18
+  };
 }
-function role(tag,design){const r=roles[tag]||roles.div;return {...r,density:clamp(r.density*design.density/.5),padding:r.space*design.baseUnit};}
-function field(x,y,d){const r=Math.hypot(x,y), t=Math.atan2(y,x);const w=d.warp*(Math.cos(d.symmetry*t+d.phase)+.35*Math.sin((d.symmetry+2)*t-d.phase));const q=r/(1+w);const envelope=clamp((1.04-r)*5)*clamp(r*8);return clamp((.5+.5*Math.cos(tau*d.rings*q))*envelope);}
+
+function role(tag, design) {
+  const rule = roles[tag] || roles.div;
+  return {...rule, padding: rule.space * design.baseUnit};
+}
+
+// Unit level sets. A half turn leaves the first three unchanged. The other
+// two use only multiples of three in the polar angle, giving a third turn.
+function level(x, y, angle, shape) {
+  switch (shape) {
+    case "ellipse":
+      return Math.hypot(x / 0.96, y / 0.69);
+    case "rectangle":
+      return ((x / 0.89) ** 6 + (y / 0.65) ** 6) ** (1 / 6);
+    case "waist":
+      return Math.hypot(x, y) / (0.73 + 0.25 * Math.cos(2 * angle) - 0.075 * Math.cos(4 * angle));
+    case "triangle": {
+      // Fold onto the nearest face of an equilateral triangle and round the vertices.
+      const a = angle - Math.round(angle * 3 / tau) * tau / 3;
+      const r = Math.hypot(x, y);
+      const dx = r * Math.cos(a) - 0.32;
+      const dy = r * Math.abs(Math.sin(a)) - 0.32 * Math.sqrt(3);
+      return ((dy > 0 ? Math.hypot(dx, dy) : dx) + 0.32) / 0.60;
+    }
+    case "trefoil":
+      return Math.hypot(x, y) / (0.74 + 0.20 * Math.cos(3 * angle) - 0.045 * Math.cos(6 * angle));
+  }
+}
+
+function nearestContour(x, y, design) {
+  const turn = design.degrees * tau / 360;
+  const angle = Math.atan2(y, x) - turn;
+  const value = level(
+    x * Math.cos(turn) + y * Math.sin(turn),
+    y * Math.cos(turn) - x * Math.sin(turn),
+    angle, design.shape
+  );
+  let distance = Infinity;
+  let band = 0;
+  let radius = 0.93;
+  for (let k = 0; k < design.contours; k++) {
+    const gap = Math.abs(value - radius);
+    if (gap < distance) {
+      band = k;
+      distance = gap;
+    }
+    radius *= 1 - design.geometry;
+  }
+  return {angle, band, distance};
+}
+
+// Set the width by area, independently of the font, screen size or page crop.
+// The ordered distances come from a regular sampling of the whole square.
+const widths = new Map();
+function contourWidth(design) {
+  if (!widths.has(design.shape)) {
+    const n = 160;
+    const distances = new Float64Array(n * n);
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        distances[j * n + i] = nearestContour((2*i+1)/n - 1, (2*j+1)/n - 1, design).distance;
+      }
+    }
+    distances.sort();
+    widths.set(design.shape, distances[Math.floor(design.geometry * distances.length)]);
+  }
+  return widths.get(design.shape);
+}
 function edge(distance, width) {
   const t = clamp(distance / Math.max(width, Number.EPSILON));
   return 1 - t * t * (3 - 2 * t);
@@ -69,30 +149,7 @@ function edge(distance, width) {
 function linear(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);}
 function lum(hex){const a=hex.replace("#","").match(/../g).map(v=>linear(parseInt(v,16)));return .2126*a[0]+.7152*a[1]+.0722*a[2];}
 function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
-function inkFor(bg){return contrast("#111111",bg)>=contrast("#ffffff",bg)?"#111111":"#ffffff";}
-
-// Chromatic variants of the studies for small, widely spaced ink marks on paper.
-function printInk(hex) {
-  const rgb = hex.slice(1).match(/../g).map(channel => parseInt(channel, 16));
-  const gray = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
-  return "#" + rgb.map(channel => {
-    const ink = clamp(gray + 1.65 * (channel - gray), 0, 255);
-    return Math.round(ink).toString(16).padStart(2, "0");
-  }).join("");
-}
-
-function waveRecipe(design) {
-  const lead = design.palette;
-  const leadIndex = palettes.findIndex(palette => palette.id === lead.id);
-  const echo = palettes[(leadIndex + 1) % palettes.length];
-  return {
-    frame: frames[design.topic] || null,
-    studies: [lead.id, echo.id],
-    inks: [...lead.colors, ...echo.colors].map(printInk),
-    frequencies: [2, 3],
-    paper: "#faf8f0"
-  };
-}
+function inkFor(bg){return contrast("#000000",bg)>=contrast("#ffffff",bg)?"#000000":"#ffffff";}
 
 function frameValue(frame, turns) {
   if (!frame) return 0.5;
@@ -103,47 +160,35 @@ function frameValue(frame, turns) {
   return ((1 - amount) * values[index] + amount * values[(index + 1) % values.length]) / 255;
 }
 
-// Each integer level is the spine of a parallel band. The same coordinate
-// selects the ink and controls coverage, so a contour never changes ink midway.
-function contour(level, envelope, inks) {
-  const band = Math.round(level);
-  const distance = Math.abs(level - band);
-  const density = envelope * edge(Math.max(0, distance - 0.12), 0.25);
-  return {density, ink: inks[((band % inks.length) + inks.length) % inks.length]};
+
+// The same 48 samples repeat on every turn of the chosen symmetry. They
+// change the weight of the ink without introducing any extra lobes.
+function sample(x, y, design) {
+  const {angle, band, distance} = nearestContour(x, y, design);
+  const width = contourWidth(design);
+  if (distance > width) return null;
+  const a = design.symmetry * angle + design.phase + band * tau / 3;
+  const [low, high] = design.occupancy;
+  const probability = low + (high - low) * (1 + Math.cos(a)) / 2;
+  const weight = 0.25 + 0.48 * edge(distance, width) + 0.27 * frameValue(design.frame, a / tau);
+  return {band, probability, weight, ink: design.palette.colors[design.inks[band]]};
 }
 
-function orbit(x, y, design, wave) {
-  const radius = Math.hypot(x, y);
-  const angle = Math.atan2(y, x);
-  const value = frameValue(wave.frame, angle / tau + 0.25);
-  const warp = design.warp * (0.86 * Math.cos(design.symmetry * angle + design.phase)
-    + 0.30 * Math.sin((design.symmetry + 2) * angle - design.phase) + 0.32 * (value - 0.5));
-  const level = radius * design.rings / (1 + warp);
-  const fade = edge(Math.max(0, radius - 0.72), 0.28) * (1 - edge(radius, 0.14));
-  return contour(level, fade * (0.8 + 0.2 * value), wave.inks);
+function field(x, y, design) {
+  const point = sample(x, y, design);
+  return point ? point.probability * point.weight : 0;
 }
 
-function ribbon(u, v, design, wave) {
-  const [low, high] = wave.frequencies;
-  const value = frameValue(wave.frame, u);
-  const phase = design.phase;
-  const center = 0.5 + 0.14 * Math.sin(low * tau * u + phase)
-    + 0.08 * Math.sin(high * tau * u - phase);
-  const spacing = 0.07 + 0.025 * Math.cos(tau * u + phase) + 0.01 * (value - 0.5);
-  const level = (v - center) / spacing;
-  return contour(level, edge(Math.max(0, Math.abs(level) - 2.4), 1.2), wave.inks);
-}
-
-function cellMetrics(fontSize, compact) {
+function cellMetrics(fontSize) {
   return {
-    width: Math.ceil(fontSize * (compact ? 0.64 : 0.75)),
-    height: Math.ceil(fontSize * (compact ? 1.04 : 1.3)),
-    font: (compact ? "bold " : "") + fontSize + "px monospace"
+    width: Math.ceil(fontSize * 0.62),
+    height: Math.ceil(fontSize * 0.88),
+    font: "700 " + fontSize + "px " + typeface
   };
 }
 
-function calibrate(fontSize = 12, compact = false) {
-  const cell = cellMetrics(fontSize, compact);
+function calibrate(fontSize = 12) {
+  const cell = cellMetrics(fontSize);
   const canvas = document.createElement("canvas");
   canvas.width = cell.width;
   canvas.height = cell.height;
@@ -153,7 +198,7 @@ function calibrate(fontSize = 12, compact = false) {
   ctx.textBaseline = "middle";
   const samples = [...glyphs].map(g => {
     ctx.clearRect(0, 0, cell.width, cell.height);
-    ctx.fillText(g, cell.width / 2, cell.height / 2);
+    ctx.fillText(g, cell.width / 2, cell.height / 2, cell.width);
     const pixels = ctx.getImageData(0, 0, cell.width, cell.height).data;
     let sum = 0;
     for (let k = 3; k < pixels.length; k += 4) sum += pixels[k] / 255;
@@ -190,64 +235,57 @@ function sampleFrame(image, width, height, cols, rows) {
   return ctx.getImageData(0, 0, cols, rows).data;
 }
 
-function render(canvas, design, {mode = "figure", fontSize = 12, image = null, transparent = false} = {}) {
+function render(canvas, design, {mode = "figure", fontSize = 14, image = null, transparent = false} = {}) {
   const ctx = canvas.getContext("2d");
   const {width, height} = canvas;
-  const wave = mode === "orbit" || mode === "ribbon" ? waveRecipe(design) : null;
-  const cell = cellMetrics(fontSize, Boolean(wave));
-  const ramp = calibrate(fontSize, Boolean(wave));
+  const cell = cellMetrics(fontSize);
+  const ramp = calibrate(fontSize);
   const cols = Math.floor(width / cell.width);
   const rows = Math.floor(height / cell.height);
-  const bg = wave ? wave.paper : design.palette.colors[0];
-  const inks = wave ? wave.inks : design.palette.colors.slice(1);
-  const rule = role(mode, design);
-  const fullField = ["figure", "canvas", "svg"].includes(mode);
-  const scale = Math.min(width, height) / 2;
   ctx.clearRect(0, 0, width, height);
   if (!transparent) {
-    ctx.fillStyle = bg;
+    ctx.fillStyle = design.paper;
     ctx.fillRect(0, 0, width, height);
   }
+  if (!cols || !rows) return "";
   ctx.font = cell.font;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  if (!cols || !rows) return "";
   const pixels = image && sampleFrame(image, width, height, cols, rows);
+  const full = ["figure", "canvas", "svg"].includes(mode);
+  const rule = role(mode, design);
+  const scale = Math.min(width, height) / 2;
   const lines = [];
   for (let j = 0; j < rows; j++) {
     let line = "";
     for (let i = 0; i < cols; i++) {
-      const px = (i + 0.5) * cell.width;
-      const py = (j + 0.5) * cell.height;
-      const x = (px - width / 2) / scale;
-      const y = (py - height / 2) / scale;
-      let ink, density;
-      if (wave && !pixels) {
-        const sample = mode === "orbit"
-          ? orbit(x, y, design, wave)
-          : ribbon(px / width, py / height, design, wave);
-        ink = sample.ink;
-        density = sample.density;
+      const dx = (i + 0.5 - cols / 2) * cell.width;
+      const dy = (j + 0.5 - rows / 2) * cell.height;
+      const x = dx / scale, y = dy / scale;
+      const threshold = (bayer[j % 4][i % 4] + 0.5) / 16;
+      let weight = 0;
+      let ink = palette.colors[0];
+      if (pixels) {
+        const k = (j * cols + i) * 4;
+        weight = 1 - (0.2126 * linear(pixels[k]) + 0.7152 * linear(pixels[k+1]) + 0.0722 * linear(pixels[k+2]));
+        ink = palette.colors[Math.min(3, Math.floor(weight * 4))];
       } else {
-        const sector = (Math.atan2(y, x) + Math.PI) / tau;
-        ink = inks[Math.floor(sector * inks.length) % inks.length];
-        if (pixels) {
-          const k = (j * cols + i) * 4;
-          density = 1 - (0.2126 * linear(pixels[k]) + 0.7152 * linear(pixels[k+1]) + 0.0722 * linear(pixels[k+2]));
-        } else {
-          density = field(x, y, design) * (fullField ? 1 : rule.density);
-          if (rule.edge && !fullField) {
-            const distance = Math.min(px, width - px, py, height - py);
-            density = Math.max(density, 0.72 * edge(distance, rule.edge * design.baseUnit));
-          }
+        const point = sample(x, y, design);
+        if (point && threshold < point.probability) {
+          ink = point.ink;
+          weight = point.weight * (full ? 1 : rule.density);
+        }
+        if (!full && rule.edge) {
+          const distance = Math.min(width / 2 - Math.abs(dx), height / 2 - Math.abs(dy));
+          weight = Math.max(weight, 0.72 * edge(distance, rule.edge * design.baseUnit));
         }
       }
-      const glyph = quantize(density, i, j, ramp);
-      // A period holds an empty column in plain text. Leave the canvas unprinted.
+      // Offset the second Bayer lookup to separate cell placement from glyph weight.
+      const glyph = quantize(weight, i + 1, j + 2, ramp);
       line += glyph || ".";
       if (glyph) {
         ctx.fillStyle = ink;
-        ctx.fillText(glyph, px, py);
+        ctx.fillText(glyph, dx + width / 2, dy + height / 2, cell.width);
       }
     }
     lines.push(line);
@@ -255,5 +293,8 @@ function render(canvas, design, {mode = "figure", fontSize = 12, image = null, t
   return lines.join("\n");
 }
 
-return {version, glyphs, bayer, palettes, profiles, roles, hash, topicFor, derive, role, field, edge, contrast, inkFor, waveRecipe, calibrate, quantize, render};
+return {
+  version, glyphs, bayer, palettes: [palette], profiles, roles, shapes, hash, topicFor, derive, role,
+  field, sample, edge, contrast, inkFor, calibrate, quantize, render
+};
 });
