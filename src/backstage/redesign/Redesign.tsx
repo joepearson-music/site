@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import About from "../../pages/About";
 import { RevealMotion } from "../../pages/components/Reveal";
 import Home from "../../pages/Home";
-import { designSystemPath, drawTextures } from "./graphics";
+import { designSystemPath, prepareMargins } from "./graphics";
 import "./Redesign.css";
 
 const previewPath = "/backstage/redesign";
@@ -14,11 +14,9 @@ const pages = {
 } as const;
 
 type Page = keyof typeof pages;
-type Graphics = Awaited<ReturnType<typeof drawTextures>>;
 
 export default function Redesign({ page }: { page: Page }) {
-  const [graphics, setGraphics] = useState<Partial<Record<Page, Graphics>>>({});
-  const current = graphics[page];
+  const artwork = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const robots = document.createElement("meta");
@@ -34,24 +32,27 @@ export default function Redesign({ page }: { page: Page }) {
   }, [page]);
 
   useEffect(() => {
-    if (current) return;
     let active = true;
-    drawTextures(pages[page])
-      .then((result) => {
-        if (active) setGraphics((previous) => ({ ...previous, [page]: result }));
+    let cleanup: (() => void) | undefined;
+    prepareMargins(pages[page])
+      .then(mount => {
+        if (active && artwork.current) cleanup = mount(artwork.current);
       })
       .catch(() => {
         // The paper, typography and media remain usable when canvas is unavailable.
       });
-    return () => { active = false; };
-  }, [current, page]);
+    return () => {
+      active = false;
+      cleanup?.();
+    };
+  }, [page]);
 
   return (
-    <div
-      className={`redesign redesign--${page}`}
-      style={current?.style as React.CSSProperties | undefined}
-      data-graphic-grammar={current?.record}
-    >
+    <div className={`redesign redesign--${page}`}>
+      <div className="redesign-art" ref={artwork} aria-hidden="true">
+        <div data-side="left" />
+        <div data-side="right" />
+      </div>
       <a className="redesign-skip" href="#redesign-content">Skip to content</a>
       <header className="redesign-header">
         <div className="redesign-grid">

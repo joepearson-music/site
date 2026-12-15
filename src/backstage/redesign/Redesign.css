@@ -1,14 +1,12 @@
 .redesign {
-  --paper: #fff;
+  --paper: #b5b1d8;
   --ink: #000;
   --carmine: #cc1236;
-  --lavender: #b5b1d8;
   --violet: #a36aa5;
   --purple: #501345;
   --gutter: clamp(24px, 6vw, 72px);
   --column-gap: 16px;
   --content-width: 50rem;
-  --crop: 32%;
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -43,7 +41,7 @@
 }
 
 .redesign :focus-visible {
-  outline: 2px solid var(--carmine);
+  outline: 2px solid var(--purple);
   outline-offset: 4px;
 }
 
@@ -106,6 +104,12 @@
   background: var(--paper);
 }
 
+.redesign .redesign-wordmark,
+.redesign-masthead nav,
+.redesign-footer nav {
+  box-shadow: 0 0 0 8px var(--paper);
+}
+
 .redesign-masthead nav a {
   display: flex;
   align-items: center;
@@ -117,7 +121,7 @@
 .redesign-masthead nav a[aria-current="page"] {
   color: var(--ink);
   font-weight: 700;
-  text-decoration: underline double var(--carmine);
+  text-decoration: underline double var(--purple);
   text-underline-offset: 0.35em;
 }
 
@@ -167,87 +171,51 @@
   letter-spacing: -0.025em;
 }
 
-/* Place each square relative to the player or heading it frames. The
-   center of the content column is also the center of the viewport. */
-.redesign-main,
-.redesign-video,
-.redesign .home-album,
-.redesign .home-track {
-  position: relative;
-}
-
-.redesign-main::before,
-.redesign-video::before,
-.redesign .home-album::before,
-.redesign .home-track::before {
-  content: "";
+.redesign-art {
   position: absolute;
   z-index: -1;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
   pointer-events: none;
-  width: min(calc(100vw - 100% + 10rem), 72%, 42rem);
-  aspect-ratio: 1;
-  top: 50%;
-  left: calc(50% - 50vw);
-  transform: translate(calc(-1 * var(--crop)), -50%);
-  background: var(--print, none) center / contain no-repeat;
 }
 
-.redesign-main::before,
-.redesign .home-content > :nth-child(even) .redesign-video::before,
-.redesign .about-film:nth-child(even of .about-film) .redesign-video::before,
-.redesign .home-album::before,
-.redesign .home-tracklist > :nth-child(even) .home-track::before {
-  left: auto;
-  right: calc(50% - 50vw);
-  transform: translate(var(--crop), -50%);
+.redesign-art > div {
+  width: min(50%, max(11rem, 26vw, (100% - var(--content-width)) / 2 + 10rem));
+  overflow: hidden;
 }
 
-.redesign-main::before {
-  --print: var(--print-triangle);
-  --crop: 36%;
-  width: clamp(12rem, 35vw, 35rem);
-  top: clamp(4rem, 14vw, 15rem);
+.redesign-art canvas {
+  display: block;
+  width: 100%;
 }
 
-.redesign .home-content > :first-child .redesign-video {
-  --print: var(--print-ellipse);
+/* Leave the column between performances unprinted. */
+.redesign .home-film > :last-child,
+.redesign .about-film {
+  background: var(--paper);
+  padding-bottom: clamp(16px, 2.5vw, 36px);
+  box-shadow: 9px 0 0 var(--paper), -9px 0 0 var(--paper);
 }
 
-.redesign .home-content > :nth-child(2) .redesign-video {
-  --print: var(--print-trefoil);
+.redesign .home-tracklist {
+  background: var(--paper);
 }
 
-.redesign .home-content > :nth-child(3) .redesign-video {
-  --print: var(--print-waist);
+.redesign .about-bio,
+.redesign .home-album,
+.redesign .home-audio,
+.redesign .home-rap-note,
+.redesign .home-site-note {
+  box-shadow: 0 0 0 8px var(--paper);
 }
-
-.redesign .home-album::before {
-  --print: var(--print-rectangle);
-  width: min(calc(100vw - 100% + 7rem), 60%, 36rem);
-}
-
-.redesign--about .redesign-main::before { --print: var(--print-trefoil); }
-.redesign .about-film:nth-child(1 of .about-film) { --print: var(--print-triangle); }
-.redesign .about-film:nth-child(2 of .about-film) { --print: var(--print-waist); }
-.redesign .about-film:nth-child(3 of .about-film) { --print: var(--print-rectangle); }
-.redesign .about-film:nth-child(4 of .about-film) { --print: var(--print-ellipse); }
-.redesign .about-film:nth-child(5 of .about-film) { --print: var(--print-trefoil); }
-
-.redesign .home-tracklist > :nth-child(5n + 1) { --print: var(--print-triangle); }
-.redesign .home-tracklist > :nth-child(5n + 2) { --print: var(--print-ellipse); }
-.redesign .home-tracklist > :nth-child(5n + 3) { --print: var(--print-rectangle); }
-.redesign .home-tracklist > :nth-child(5n + 4) { --print: var(--print-trefoil); }
-.redesign .home-tracklist > :nth-child(5n) { --print: var(--print-waist); }
 
 .redesign .home-track {
   margin-block-end: 48px;
 }
 
-.redesign :is(.home-film, .about-film) {
-  margin-block-end: clamp(16px, 2.5vw, 36px);
-}
-
 .redesign-video {
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   background: var(--ink);
@@ -307,6 +275,7 @@
 
 .redesign .redesign-video-source {
   display: flex;
+  padding-inline-end: 4px;
   align-items: center;
   width: fit-content;
   min-height: 32px;
@@ -436,7 +405,7 @@
 
 .redesign .about-list li {
   padding-block: 12px 0;
-  border-block-start: 1px solid var(--lavender);
+  border-block-start: 1px solid var(--violet);
 }
 
 .redesign-footer nav {
@@ -453,10 +422,6 @@
 }
 
 @media (max-width: 56.25rem) {
-  .redesign {
-    --crop: 50%;
-  }
-
   .redesign-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -469,8 +434,7 @@
 
 @media (max-width: 32.5rem) {
   .redesign {
-    --gutter: clamp(20px, 6.5vw, 32px);
-    --crop: 61%;
+    --gutter: clamp(23px, 7.5vw, 36px);
     font-size: 1.125rem;
   }
 
@@ -512,7 +476,7 @@
   .redesign .home-film-heading :is(h1, p) {
     width: fit-content;
     background: var(--paper);
-    box-shadow: 0 0 0 8px var(--paper);
+    box-shadow: 0 0 0 10px var(--paper);
   }
 
   .redesign .home-film-heading p {
@@ -524,10 +488,6 @@
     padding: 12px 8px 12px 16px;
   }
 
-  .redesign-main::before {
-    width: 10rem;
-    top: 2.5rem;
-  }
 }
 
 @media (max-width: 22rem) {
@@ -542,10 +502,7 @@
 }
 
 @media (forced-colors: active) {
-  .redesign-main::before,
-  .redesign-video::before,
-  .redesign .home-album::before,
-  .redesign .home-track::before {
+  .redesign-art {
     display: none;
   }
 

@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Graphic grammar 01 — Joe Pearson / Backstage</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&amp;display=swap">
-<script src="/backstage/design-system/design-engine.js?v=1.2.0" defer></script>
+<script src="/backstage/design-system/design-engine.js?v=1.3.0" defer></script>
 <style>
 :root{--carmine:#cc1236;--lavender:#b5b1d8;--violet:#a36aa5;--purple:#501345}
 *{box-sizing:border-box}
-body{margin:0;background:white;color:black;font:1.1875rem/1.45 "EB Garamond",serif}
+body{margin:0;background:var(--lavender);color:black;font:1.1875rem/1.45 "EB Garamond",serif}
 main{max-width:1200px;margin:auto;padding:clamp(16px,4vw,48px)}
-header,section,footer{border-top:1px solid var(--lavender);padding:32px 0}
+header,section,footer{border-top:1px solid var(--violet);padding:32px 0}
 h1,h2,h3,p{margin:0 0 16px}
 h1{font-size:clamp(2.65rem,6vw,4.5rem);font-weight:400;line-height:1;letter-spacing:-.045em}
 h2{font-size:clamp(1.65rem,3vw,2.125rem);line-height:1.15;letter-spacing:-.025em}
@@ -24,15 +24,19 @@ a:hover{text-decoration-color:var(--purple)}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
 .left{grid-column:span 4}.right{grid-column:span 8}.left,.right{min-width:0}
 label{display:block;margin:0 0 12px;font-size:1rem;font-weight:bold}
-input,select,button{font:inherit;color:inherit;background:white;border:1px solid var(--purple);border-radius:0;padding:8px;max-width:100%;accent-color:var(--carmine)}
+input,select,button{font:inherit;color:inherit;background:var(--lavender);border:1px solid var(--purple);border-radius:0;padding:8px;max-width:100%;accent-color:var(--carmine)}
 input,select{display:block;width:100%;font-weight:400}
-button,input::file-selector-button{cursor:pointer;font:inherit;color:inherit;background:white}
+button,input::file-selector-button{cursor:pointer;font:inherit;color:inherit;background:var(--lavender)}
 button{min-height:44px;margin:4px 8px 4px 0;padding-inline:14px}
 button:hover{text-decoration:underline;text-decoration-color:var(--carmine);text-underline-offset:4px}
 canvas{display:block;width:100%;height:auto}
 figure{margin:0}
 figcaption{font-size:1rem;margin:8px 0 16px}
+.sheet{max-height:68vh;overflow:auto}
 #art{max-height:68vh;object-fit:contain}
+#art[data-connected=true]{max-height:none;width:auto;max-width:100%;margin:auto}
+#swatches .paper{position:relative}
+#swatches .paper::before{content:"";position:absolute;inset:-24px 0 auto;height:22px;border:1px solid var(--violet)}
 #gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-block:16px 32px}
 #gallery button{margin:0;border:0;border-bottom:2px solid var(--lavender);padding:0 0 8px}
 #gallery [aria-pressed=true]{border-color:var(--carmine);font-weight:bold}
@@ -49,7 +53,7 @@ figcaption{font-size:1rem;margin:8px 0 16px}
 .sample p{max-width:64ch}
 .scroll{overflow:auto}
 table{border-collapse:collapse;width:100%;text-align:left;font-size:1.0625rem}
-td,th{border-bottom:1px solid var(--lavender);padding:8px;white-space:nowrap}
+td,th{border-bottom:1px solid var(--violet);padding:8px;white-space:nowrap}
 pre,code,output{font-family:inherit}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px double var(--violet);padding:0 16px;font-size:1.0625rem;font-variant-numeric:tabular-nums}
 #recipe{max-height:18rem;overflow:auto}
@@ -74,13 +78,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px double var(--vio
 </head>
 <body><main>
 <header>
-<p class="meta">Joe Pearson / Backstage / Standard 01 / Version 1.2.0</p>
+<p class="meta">Joe Pearson / Backstage / Standard 01 / Version 1.3.0</p>
 <h1>Graphic grammar.<br>Sound into form.</h1>
-<p class="notes">Five forms for the edges of a page. Each carries a rhythm from <i>Self Titled</i> in the weight and spacing of its characters.</p>
+<p class="notes">Five forms join, break into islands and meet again along the page. Each carries a rhythm from <i>Self Titled</i> in the weight and spacing of its characters.</p>
 <nav><a href="/backstage/redesign">Home preview</a> / <a href="/backstage/redesign/about">About preview</a> / <a href="/backstage">Backstage</a> / <a href="/backstage/design-system/design-engine.js">Executable rules</a></nav>
 </header>
 <section>
 <h2>01 / Live design laboratory</h2>
+<p>Select a form to see its individual contours. Home and About settings bring all five together in one continuous margin.</p>
 <div id="gallery" role="group" aria-label="Select a shape"></div>
 <div class="presets"><button type="button" id="homePreset">Home settings</button><button type="button" id="aboutPreset">About settings</button></div>
 <div class="grid">
@@ -88,8 +93,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px double var(--vio
 <label>Page title<input id="title" value="Lust for Life"></label>
 <label>Page path<input id="path" value="/"></label>
 <label>Topic<select id="topic"><option value="">Auto / title and route</option><option value="music" selected>Recorded music</option><option value="composition">Composition</option><option value="theory">Music theory</option><option value="research">Research</option><option value="earth">Earth / ecology</option><option value="education">Education</option><option value="performance">Performance</option><option value="archive">Archive</option></select></label>
-<label>Field or HTML role<select id="role"><option value="figure">figure / artwork</option><option value="body">body / background</option><option value="h1">h1 / heading</option><option value="section">section / border</option><option value="article">article / text box</option><option value="blockquote">blockquote</option><option value="hr">hr / divider</option><option value="footer">footer</option></select></label>
-<label>Glyph size in pixels <output id="sizeValue" for="size"></output><input id="size" type="range" min="8" max="22" value="14" step="1"></label>
+<label>Field or HTML role<select id="role"><option value="scroll">Connected margin</option><option value="figure">figure / artwork</option><option value="body">body / background</option><option value="h1">h1 / heading</option><option value="section">section / border</option><option value="article">article / text box</option><option value="blockquote">blockquote</option><option value="hr">hr / divider</option><option value="footer">footer</option></select></label>
+<div id="scrollControls">
+<label>Page edge<select id="side"><option value="left">Left</option><option value="right">Right</option></select></label>
+<label>Geometric distortion <output id="distortionValue" for="distortion"></output><input id="distortion" type="range" min="0" max="60" value="30"></label>
+<label>Small islands per repeat <output id="islandsValue" for="islands"></output><input id="islands" type="range" min="0" max="32" value="21"></label>
+</div>
+<label>Glyph size in pixels <output id="sizeValue" for="size"></output><input id="size" type="range" min="8" max="22" value="11" step="1"></label>
 <label>Variant<input id="seed" type="number" value="0" step="1"></label>
 <label>Optional local image<input id="frame" type="file" accept="image/*"></label>
 <button id="clear" type="button">Clear source frame</button>
@@ -98,7 +108,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px double var(--vio
 <div id="swatches"></div>
 </div>
 <div class="right">
-<figure><canvas id="art" width="768" height="768" role="img" aria-label="ASCII artwork preview"></canvas><figcaption id="caption"></figcaption></figure>
+<figure><div class="sheet" tabindex="0" role="region" aria-label="Artwork, scroll to inspect"><canvas id="art" width="768" height="768" role="img" aria-label="ASCII artwork preview"></canvas></div><figcaption id="caption"></figcaption></figure>
 <button id="png" type="button">Export PNG</button><button id="ascii" type="button">Export ASCII</button><button id="json" type="button">Export recipe JSON</button>
 <details id="details"><summary>Current recipe</summary><pre id="recipe" tabindex="0" aria-label="Current design recipe"></pre></details>
 </div></div>
@@ -113,11 +123,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px double var(--vio
 </section>
 <section><h2>02 / Five design principles</h2><div class="notes">
 <h3>Wyman — Geometry</h3>
-<p>Choose one of five silhouettes. Repeat it in two, three or four contours. An ellipse, hourglass or rounded rectangle returns to its starting position in half a turn. A rounded triangle or trefoil takes a third of a turn.</p>
+<p>Repeat each of five silhouettes in two, three or four contours. The smaller copies carry the same geometry into the gaps where larger contours meet. An ellipse, hourglass or rounded rectangle returns to its starting position in half a turn. A rounded triangle or trefoil takes a third of a turn.</p>
 <h3>NASA — Structure</h3>
-<p>Align the headings and player edges on the grid. Crop the print at the left or right edge of the page. It can extend behind a player. Leave the space between one performance and the next white.</p>
+<p>Align the headings and player edges on the grid. Carry the print down the sides and behind the players. Keep the center clear between performances. Measure positions from the top of the page so the field continues when the album opens.</p>
 <h3>Wada — Color</h3>
-<p>Use the four digital swatches from <a href="https://www.wada-sanzo-colors.com/combination/classic/307">Classic #307</a> without mixing them. Give each contour one color. Keep text black and paper white. Preserve the original colors of photographs, artwork and recordings.</p>
+<p>Use the four digital swatches from <a href="https://www.wada-sanzo-colors.com/combination/classic/307">Classic #307</a> without mixing them. Use Grayish Lavender 1 (#B5B1D8) as the paper. Print the contours in Carmine, Aconite Violet and Cotinga Purple. Set the text in black. Preserve the original colors of photographs, artwork and recordings.</p>
 <h3>Pearson — Musical form</h3>
 <p>The twofold and threefold patterns give a 2:3 relationship. Measurements from the original <a href="/pre876876"><i>Self Titled</i> visualizations</a> shape the ink within each repeat. Home uses <i>Protium</i> and About uses <i>Fractal</i>. Both designs stay still.</p>
 <h3>ASCII — Medium</h3>
@@ -138,14 +148,14 @@ Hourglass   L = r / (0.73 + 0.25 cos(2θ) − 0.075 cos(4θ))
 Trefoil   L = r / (0.74 + 0.20 cos(3θ) − 0.045 cos(6θ))
 Rounded rectangle   L = [(x / 0.89)⁶ + (y / 0.65)⁶]^(1/6)</pre>
 <h3>3.2 Geometric distribution</h3>
-<p>Allocate 30% of each square to the contour bands before the page crops them. Each successive contour sits 30% closer to the center in level coordinates. Sample the square on a 160 × 160 grid. The 30th percentile of the nearest distances determines the width of the bands for each shape.</p>
+<p>For an individual shape, allocate 30% of its square to the contour bands before the page crops them. Each successive contour sits 30% closer to the center in level coordinates. Sample the square on a 160 × 160 grid. The 30th percentile of the nearest distances determines the width of the bands for each shape.</p>
 <pre>p = 0.30
 Lₖ = 0.93 × (1 − p)ᵏ for k = 0 … N − 1
 d = minimum |L − Lₖ|
 w = percentile(d, 30)
 Eligible cells have d ≤ w.</pre>
 <h3>3.3 Character distribution</h3>
-<p>For each eligible cell, k is its closest contour and m is the order of rotational symmetry. Vary the share of occupied cells from 40% to 80% around the contour. An ordered 4 × 4 Bayer pattern turns that fraction into a fixed arrangement of characters.</p>
+<p>In each individual shape, k is the closest contour to a cell and m is the order of rotational symmetry. Vary the share of occupied cells from 40% to 80% around the contour. An ordered 4 × 4 Bayer pattern turns that fraction into a fixed arrangement of characters.</p>
 <pre>α = mθ + φ + kτ / 3
 P = 0.60 + 0.20 cos(α)
 B = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]
@@ -158,19 +168,28 @@ g = <span id="glyphs"></span></pre>
 V(t) = 0.5 for topics without a sampled frame
 z = clamp(d / w, 0, 1)
 weight = 0.25 + 0.48(1 − 3z² + 2z³) + 0.27 V(α / τ)</pre>
-<p>Measure each glyph’s alpha coverage as a fraction of the cell area and normalize by the darkest glyph. Find the two values that bracket the requested weight. Select the darker glyph when the fraction between them exceeds T(i + 1, j + 2). In the text export, a period preserves each unprinted cell and a line feed separates rows. Empty cells stay white or transparent in a print.</p>
+<p>Measure each glyph’s alpha coverage as a fraction of the cell area and normalize by the darkest glyph. Find the two values that bracket the requested weight. Select the darker glyph when the fraction between them exceeds T(i + 1, j + 2). In the text export, a period preserves each unprinted cell and a line feed separates rows. In a print, empty cells let the lavender paper show through.</p>
 <h3>3.5 Type and layout</h3>
 <pre>Base unit = 8 CSS pixels
 Grid = 12 columns on desktop, 6 on tablet, 4 on phones
 Gutter between columns = 16 pixels
-Type = EB Garamond in black on white
-Print = 768 × 768 pixels before cropping
-Glyph = 14 pixels bold
+Type = EB Garamond in black on Grayish Lavender 1
+Individual form = 768 × 768 pixels with 14 pixel glyphs
+Connected margin = 96 rows per strip with 9 or 11 pixel glyphs
 Cell width = ceil(0.62 × glyph size)
 Cell height = ceil(0.88 × glyph size)</pre>
-<p>Keep the artwork square, the videos at their original proportions and all type upright. Anchor the shapes to a heading or player at the side of the page. Avoid automatic motion, scroll reveals and animation controls. Keep playback under the listener’s control.</p>
+<p>Keep the videos at their original proportions and all type upright. Let the margins follow the full height of the page. Avoid automatic motion, scroll reveals and animation controls. Keep playback under the listener’s control.</p>
 <h3>3.6 Element studies and image imports</h3>
-<p>The element studies scale ink weight by the role’s density. Where an edge width is set, the border fades over that many base units. A local image replaces the geometric field with its own darkness, measured as one minus linear-light luminance. Its colors map to the four inks. The image stays in this browser.</p>
+<p>The element studies scale ink weight by the role’s density. Where an edge width is set, the border fades over that many base units. A local image replaces the geometric field with its own darkness, measured as one minus linear-light luminance. Its colors map to the three inks. The image stays in this browser.</p>
+<h3>3.7 Connected margins</h3>
+<p>Use the margin width W as the unit on both axes. The first two waves of the center line share a 2:3 frequency ratio. The right side begins half a turn later. A third, shorter wave breaks up the repeating bends.</p>
+<pre>u = distance from the outer edge / W
+v = (firstRow + j + 0.5) × cell height / W
+a(v) = 0.32 + 0.255 sin(1.2v + φ)
+       + 0.155 cos(1.8v − φ) + 0.07 sin(5v + φ)
+join(A,B) = min(A,B) − max(0, 0.32 − |A − B|)² / 1.28</pre>
+<p>Place one large shape per unit along this line. Cycle through the five forms, adding 21 smaller copies at varying distances on either side of each bend. Some join the larger shapes and others remain separate. Bend the coordinates with three scales of seeded noise at 30% distortion. Combine nearby levels A and B with the join above before drawing the contours.</p>
+<p>The original frame, local noise and distance from the nearest contour vary the line width and ink weight. The printing probability stays between 40% and 80%. Use the absolute row for both Bayer lookups. Each strip picks up the previous strip’s pattern without animation or a change in seed.</p>
 </div></section>
 <section><h2>04 / Topic profiles</h2>
 <p>These starting points keep the same ink and spacing rules across topics.</p>
@@ -183,10 +202,11 @@ Cell height = ceil(0.88 × glyph size)</pre>
 JPDesign.role(tag,design)
 JPDesign.sample(x,y,design)
 JPDesign.field(x,y,design)
-JPDesign.render(canvas,design,{mode,fontSize,image,transparent})</pre>
-<p>Choose <code>figure</code> to reproduce a print, or an HTML role to study an individual element. Rendering returns the plain text grid and paints the canvas. The engine works as a browser global or CommonJS module. Rendering requires a browser.</p>
+JPDesign.scrollField(design,side,settings)
+JPDesign.render(canvas,design,{mode,fontSize,image,transparent,side,firstRow,settings,pixelRatio})</pre>
+<p>Choose <code>scroll</code> for a continuous left or right margin. Pass <code>settings = {distortion: 0.30, islands: 21}</code> and the first row of the strip. Choose <code>figure</code> for a single form or an HTML role for an element study. Rendering returns the plain text grid and paints the canvas. The engine works as a browser global or CommonJS module. Rendering requires a browser.</p>
 </div></section>
-<footer><h2>07 / Source register</h2><ul class="links"><li><a href="https://www.walkerart.org/reader/lance-wyman-mexico-68-olympics-tlatelolco-massacre/">Walker Art Center — Lance Wyman, Radiant Discord</a></li><li><a href="https://standardsmanual.com/products/nasa-graphics-standards-manual">Danne &amp; Blackburn — NASA Graphics Standards Manual (1975)</a></li><li><a href="https://www.wada-sanzo-colors.com/combination/classic/307">Sanzo Wada — Classic combination #307</a></li><li><a href="/pre876876">Joe Pearson — Self Titled original visualization archive</a></li></ul><p class="meta">Standard 01 / v1.2.0 / 2026-12-15 / experimental / unlisted</p></footer>
+<footer><h2>07 / Source register</h2><ul class="links"><li><a href="https://www.walkerart.org/reader/lance-wyman-mexico-68-olympics-tlatelolco-massacre/">Walker Art Center — Lance Wyman, Radiant Discord</a></li><li><a href="https://standardsmanual.com/products/nasa-graphics-standards-manual">Danne &amp; Blackburn — NASA Graphics Standards Manual (1975)</a></li><li><a href="https://www.wada-sanzo-colors.com/combination/classic/307">Sanzo Wada — Classic combination #307</a></li><li><a href="/pre876876">Joe Pearson — Self Titled original visualization archive</a></li></ul><p class="meta">Standard 01 / v1.3.0 / 2026-12-15 / experimental / unlisted</p></footer>
 </main>
 <script>
 window.addEventListener("DOMContentLoaded", async () => {
@@ -210,7 +230,8 @@ window.addEventListener("DOMContentLoaded", async () => {
   palette.colors.forEach((color, index) => {
     const swatch = document.createElement("span");
     swatch.style.borderColor = color;
-    swatch.textContent = palette.names[index];
+    if (index === 1) swatch.className = "paper";
+    swatch.textContent = palette.names[index] + (swatch.className ? " · paper" : " · ink");
     const code = document.createElement("small");
     code.textContent = color.toUpperCase();
     swatch.append(code);
@@ -230,6 +251,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     button.onclick = () => {
       selectedShape = key;
       $("role").value = "figure";
+      $("size").value = 14;
       clearFrame();
     };
     $("gallery").append(button);
@@ -241,28 +263,45 @@ window.addEventListener("DOMContentLoaded", async () => {
       title: $("title").value, path: $("path").value, topic: $("topic").value,
       seedOffset: Math.trunc(Number($("seed").value)) || 0
     };
-    const d = E.derive({...input, shape: selectedShape});
+    const mode = $("role").value;
+    const connected = mode === "scroll" && !image;
+    const d = E.derive({...input, shape: connected ? undefined : selectedShape});
     for (const {key, button, canvas} of gallery) {
-      button.setAttribute("aria-pressed", String(!image && key === d.shape));
+      button.setAttribute("aria-pressed", String(!image && !connected && key === d.shape));
       if (gallerySeed !== d.seed) E.render(canvas, E.derive({...input, shape: key}));
     }
     gallerySeed = d.seed;
-    const mode = $("role").value;
     const fontSize = Number($("size").value);
     $("sizeValue").value = fontSize;
     const art = $("art");
-    ascii = E.render(art, d, {mode, fontSize, image});
+    const side = $("side").value;
+    const settings = {distortion: Number($("distortion").value) / 100, islands: Number($("islands").value)};
+    $("scrollControls").hidden = !connected;
+    $("distortionValue").value = $("distortion").value + "%";
+    $("islandsValue").value = settings.islands;
+    art.dataset.connected = String(connected);
+    const width = connected ? (d.topic === "performance" ? 560 : 480) : 768;
+    const height = connected ? E.cellMetrics(fontSize).height * 192 : 768;
+    if (width !== art.width || height !== art.height) {
+      art.width = width;
+      art.height = height;
+      art.parentElement.scrollTop = 0;
+    }
+    ascii = E.render(art, d, {mode, fontSize, image, side, settings});
     const description = image ? "Local frame / " + source.name
       : d.frame ? d.frame.track + " / " + d.frame.seconds + " seconds" : "Procedural field";
     recipe = {
       ...d, mode, fontSize, width: art.width, height: art.height,
       transparent: false, source: source || description, frame: image ? null : d.frame,
-      ...(mode === "figure" ? {} : {roleParameters: E.role(mode,d)})
+      ...(connected ? {side, settings, shapes: E.shapes, firstRow: 0}
+        : mode === "figure" || image ? {} : {roleParameters: E.role(mode,d)})
     };
     $("recipe").textContent = JSON.stringify(recipe, null, 2);
     $("status").textContent = description;
-    $("caption").textContent = (image ? "Image darkness" : d.name + " · " + d.symmetry + "-fold · "
-      + d.contours + " contours · 30% geometry · 40–80% ASCII") + " · 768 × 768 px";
+    $("caption").textContent = (image ? "Image darkness"
+      : connected ? "Continuous " + side + " margin · five forms · 40–80% ASCII · scroll to inspect"
+      : d.name + " · " + d.symmetry + "-fold · " + d.contours + " contours · 30% geometry · 40–80% ASCII")
+      + " · " + width + " × " + height + " px";
     art.setAttribute("aria-label", $("caption").textContent);
     $("sampleTitle").textContent = d.title || "Untitled page";
     E.render($("headingArt"), d, {mode:"h1", fontSize:10});
@@ -281,8 +320,12 @@ window.addEventListener("DOMContentLoaded", async () => {
     $("path").value = path;
     $("topic").value = topic;
     $("seed").value = 0;
-    $("role").value = "figure";
-    $("size").value = 14;
+    $("role").value = "scroll";
+    $("size").value = 11;
+    $("side").value = "left";
+    $("distortion").value = E.scrollDefaults.distortion * 100;
+    $("islands").value = E.scrollDefaults.islands;
+    $("art").parentElement.scrollTop = 0;
     selectedShape = undefined;
     clearFrame();
   }
@@ -290,7 +333,8 @@ window.addEventListener("DOMContentLoaded", async () => {
   $("aboutPreset").onclick = () => preset("About Me", "/about", "performance");
   $("clear").onclick = clearFrame;
   $("topic").addEventListener("input", () => { selectedShape = undefined; });
-  for (const id of ["title","path","topic","role","size","seed"]) $(id).addEventListener("input",update);
+  $("role").addEventListener("input", () => { $("size").value = $("role").value === "scroll" ? 11 : 14; });
+  for (const id of ["title","path","topic","role","size","seed","side","distortion","islands"]) $(id).addEventListener("input",update);
 
   $("frame").addEventListener("change", () => {
     const file = $("frame").files[0];
@@ -315,7 +359,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     const url = URL.createObjectURL(data);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "jp-design-" + recipe.seed + "-" + recipe.shape + extension;
+    a.download = "jp-design-" + recipe.seed + "-" + (recipe.side || recipe.shape) + extension;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
