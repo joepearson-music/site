@@ -1,3 +1,9 @@
+# Serve the standalone, readable graphic grammar before the SPA fallback.
+/backrooms /backrooms/index.html 200
+/backrooms/ /backrooms/index.html 200
+/backrooms/design-system /backrooms/index.html 200
+/backrooms/design-system/ /backrooms/index.html 200
+
 # Serve the prerendered backstage document, not the empty SPA shell.
 /backstage /backstage/index.html 200
 /backstage/ /backstage/index.html 200
