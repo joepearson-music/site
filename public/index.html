@@ -47,6 +47,21 @@
       <input type="hidden" name="source" value="selftitled-page" />
     </form>
 
+    <!-- Static counterpart of the React DJ inquiry form for Netlify. -->
+    <form name="dj-booking" method="POST" data-netlify="true"
+          data-netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="dj-booking" />
+      <input name="bot-field" />
+      <input name="name" />
+      <input type="email" name="email" />
+      <input name="package" />
+      <input name="event-type" />
+      <input type="date" name="event-date" />
+      <input name="venue" />
+      <input type="number" name="guest-count" />
+      <textarea name="message"></textarea>
+    </form>
+
     <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.

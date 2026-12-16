@@ -1,0 +1,344 @@
+.portfolio.dj {
+  --content-width: 65rem;
+  --pad: clamp(1.125rem, 4vw, 3.5rem);
+  --rule: 1px solid #d4c6d3;
+  overflow-wrap: anywhere;
+}
+.dj .portfolio-header nav {
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 3vw, 24px);
+}
+.dj main {
+  width: min(var(--content-width), calc(100% - 2 * var(--gutter)));
+  margin: 0 auto 3rem;
+  padding: var(--pad);
+  background: white;
+  border-top: 4px double var(--purple);
+}
+.dj main > section {
+  border-top: var(--rule);
+  padding-block: var(--pad);
+}
+.dj [id] {
+  scroll-margin-top: 1rem;
+}
+.dj .dj-grid,
+.dj article,
+.dj fieldset {
+  display: grid;
+  gap: 1rem;
+}
+.dj .dj-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--pad);
+  align-items: center;
+}
+.dj .dj-grid > *,
+.dj article > *,
+.dj label {
+  min-width: 0;
+}
+.dj h1 {
+  font-size: clamp(2.6rem, 4.55vw, 4rem);
+  text-wrap: balance;
+}
+.dj h1 em {
+  color: var(--purple);
+}
+.dj h2 {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 400;
+  margin: 0 0 1rem;
+}
+.dj h3 {
+  font-size: 1.55rem;
+  line-height: 1.1;
+  margin: 0 0 0.5rem;
+}
+.dj p {
+  margin: 0 0 1rem;
+}
+.dj p:last-child {
+  margin-bottom: 0;
+}
+.dj .dj-lead {
+  font-size: 1.4rem;
+  line-height: 1.3;
+  margin: 1.5rem 0 1rem;
+}
+.dj .dj-label {
+  color: var(--purple);
+  font:
+    bold 0.87rem/1.4 "EB Garamond",
+    serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dj .dj-nav,
+.dj footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+.dj .dj-nav {
+  margin-top: var(--pad);
+  border-top: 4px double var(--carmine);
+  padding-block: 0.5rem;
+}
+.dj .dj-nav a,
+.dj footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.dj a {
+  text-decoration-color: var(--carmine);
+}
+.dj a:hover {
+  text-decoration-color: var(--purple);
+}
+.dj .dj-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  font:
+    bold 1.125rem/1.25 "EB Garamond",
+    Georgia,
+    serif;
+  color: white;
+  background: var(--purple);
+  border: 1px solid var(--purple);
+  padding: 0.75rem 1.25rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.dj .dj-button:hover {
+  background: var(--carmine);
+  border-color: var(--carmine);
+}
+.dj .dj-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Sleeve placeholders use no external assets. */
+.dj .dj-photo {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--paper);
+  isolation: isolate;
+}
+.dj .dj-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dj .dj-photo figcaption {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  right: 1rem;
+  background: white;
+  color: var(--purple);
+  text-align: center;
+  font-size: 1rem;
+  padding: 0.5rem;
+}
+.dj .dj-record {
+  position: absolute;
+  width: 116%;
+  aspect-ratio: 1;
+  top: -4%;
+  left: 7%;
+  border-radius: 50%;
+  background: radial-gradient(circle, white 1%, var(--carmine) 1.3% 19%, transparent 19.4%),
+    repeating-radial-gradient(circle, var(--purple) 0 4px, var(--violet) 4px 5px);
+}
+.dj .dj-portrait {
+  background: var(--purple);
+}
+.dj .dj-portrait .dj-record {
+  width: 138%;
+  top: 16%;
+  left: -19%;
+  aspect-ratio: 3;
+  transform: rotate(-27deg);
+  border-radius: 0;
+  background:
+    linear-gradient(
+        90deg,
+        transparent 10%,
+        var(--purple) 10% 18%,
+        transparent 18% 24%,
+        var(--purple) 24% 32%,
+        transparent 32% 53%,
+        var(--purple) 53% 61%,
+        transparent 61% 67%,
+        var(--purple) 67% 75%,
+        transparent 75% 81%,
+        var(--purple) 81% 89%,
+        transparent 89%
+      )
+      0 0 / 33.333% 60% repeat-x,
+    repeating-linear-gradient(90deg, var(--violet) 0 1px, var(--paper) 1px calc(100% / 21));
+}
+.dj .dj-event {
+  background: var(--carmine);
+}
+.dj .dj-event .dj-record {
+  top: -22%;
+  left: -14%;
+}
+.dj #events {
+  margin-top: 2rem;
+}
+.dj article {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  padding: 1.5rem 0;
+  border-top: var(--rule);
+}
+.dj #listen {
+  background: var(--paper);
+  padding: var(--pad);
+  border-block: 4px double var(--purple);
+}
+.dj blockquote {
+  border-left: 4px double var(--carmine);
+  margin: 1rem 0;
+  padding-left: 1rem;
+}
+.dj details {
+  border-top: var(--rule);
+}
+.dj summary {
+  padding-block: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.dj summary::marker {
+  color: var(--purple);
+}
+.dj details p {
+  max-width: 66ch;
+  padding-bottom: 1rem;
+}
+.dj #booking {
+  align-items: start;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  border-top: 4px double var(--purple);
+}
+.dj address {
+  font-style: normal;
+  margin-bottom: 1rem;
+}
+.dj .dj-note {
+  font-size: 1rem;
+}
+.dj fieldset {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.dj .dj-wide {
+  grid-column: 1 / -1;
+}
+.dj label {
+  display: block;
+  font-weight: bold;
+  font-size: 1.05rem;
+}
+.dj input,
+.dj select,
+.dj textarea {
+  display: block;
+  background: white;
+  color: black;
+  font:
+    1rem/1.4 Georgia,
+    serif;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin-top: 0.3rem;
+  border: 1px solid #786579;
+  border-radius: 0;
+  padding: 0.55rem;
+}
+.dj textarea {
+  resize: vertical;
+}
+.dj [role="status"]:not(:empty) {
+  margin-top: 1rem;
+  border-left: 3px solid var(--purple);
+  padding-left: 1rem;
+}
+.dj footer {
+  justify-content: space-between;
+  border-top: var(--rule);
+  padding-top: 1rem;
+}
+
+@media (max-width: 56.25rem) {
+  .dj .dj-grid,
+  .dj #booking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dj .dj-photo {
+    aspect-ratio: 16 / 10;
+  }
+  .dj .dj-portrait {
+    order: 1;
+  }
+  .dj .dj-record {
+    width: 82%;
+    top: -28%;
+    left: 10%;
+  }
+}
+@media (max-width: 40rem) {
+  .portfolio.dj {
+    --gutter: 1rem;
+  }
+  .dj .portfolio-header nav {
+    padding-inline: 0;
+    margin: auto;
+    justify-content: center;
+  }
+  .dj article {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+  }
+  .dj article .dj-button {
+    grid-column: 1 / -1;
+  }
+  .dj fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dj h1 {
+    font-size: clamp(2rem, 10vw, 3.6rem);
+  }
+  .dj .dj-photo {
+    aspect-ratio: 4 / 3;
+  }
+  .dj .dj-photo figcaption {
+    inset: auto 0.5rem 0.5rem;
+  }
+  .dj .dj-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    font-size: 1rem;
+    gap: 0 0.25rem;
+  }
+  .dj .dj-nav a {
+    justify-content: center;
+  }
+}

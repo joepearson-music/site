@@ -10,6 +10,7 @@ import SelfTitled from "./pages/selftitled";
 import Pre876876 from "./pages/pre876876";
 import Lessons from "./pages/lessons"; // NEW
 import Backstage from "./backstage/Backstage";
+import DJ from "./backstage/DJ";
 
 import { INSTRUMENTS, fingerboardPath } from "./backstage/components/fingerboardModel";
 import CirclePage from "./backstage/components/CirclePage";
@@ -82,6 +83,7 @@ const SiteLayout: React.FC = () => {
 const App: React.FC = () => (
   <Router>
     <Routes>
+      <Route path="/backstage/DJ" element={<DJ />} />
       <Route path="/backstage/chordbabel" element={<Navigate replace to="/backstage/babel" />} />
       <Route path="/backstage/babel" element={<ChordBabel />} />
       {portfolioPages.map(page => (
