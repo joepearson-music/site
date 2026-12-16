@@ -83,3 +83,9 @@ Files in `public/backstage-media` are public even though they are not indexed vi
 For a PDF score use the `score` block with `src`, `title` and optional `description`. This adds a responsive inline PDF frame, plus links to open or download the original. Mobile PDF rendering varies by browser; the open/download links are the accessible fallback.
 
 For long contextual notes or detailed descriptions that should not be expanded by default, use the `details` block: `{ type: "details", label: "About the piece", blocks: [/* any nested BackstageBlock items */] }`. Browser-native `<details>`/`<summary>` retains keyboard and mobile interaction without JavaScript state. Keep brief, essential attribution/context outside the collapsed section; deeper analysis can go inside. These descriptions are readable text, not image alt attributes. Do not pretend a PDF score is an image: describe its notation, instrumentation and structure accurately in prose.
+
+## Graphify workflow map
+
+Run `graphify query "Add to Backstage" --graph docs/backstage/graph.json --depth 2 --budget 1400` from the repo root. The map combines a focused source graph with the publishing steps above. Follow the relationship labels for direction. Check current sources when routes or deployment settings change.
+
+For a standalone tool, register the route in `src/App.tsx` and add a dated `link` block in `src/backstage/entries.ts`. The archive prerender runs outside a router, so keep browser APIs in the tool itself. Verify the new link and its destination after deployment. The live workflow only checks an older violin entry.

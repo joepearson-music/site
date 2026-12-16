@@ -1,0 +1,338 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "schema_version": 1,
+    "graphify_version": "0.9.130"
+  },
+  "nodes": [
+    {
+      "id": "src_app_app",
+      "label": "App()",
+      "community": 1,
+      "file_type": "code",
+      "source_file": "src/App.tsx",
+      "source_location": "L83"
+    },
+    {
+      "id": "src_backstage_backstage_backstage",
+      "label": "Backstage()",
+      "community": 1,
+      "file_type": "code",
+      "source_file": "src/backstage/Backstage.tsx",
+      "source_location": "L6"
+    },
+    {
+      "id": "src_backstage_backstageentryview_backstageentryview",
+      "label": "BackstageEntryView()",
+      "community": 3,
+      "file_type": "code",
+      "source_file": "src/backstage/BackstageEntryView.tsx",
+      "source_location": "L125"
+    },
+    {
+      "id": "package",
+      "label": "package.json",
+      "community": 0,
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "github_workflows_verify_backstage",
+      "label": "verify-backstage.yml",
+      "community": 2,
+      "file_type": "code",
+      "source_file": ".github/workflows/verify-backstage.yml",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_backstage_customcomponents",
+      "label": "customComponents.tsx",
+      "community": 3,
+      "file_type": "code",
+      "source_file": "src/backstage/customComponents.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_backstage_entries",
+      "label": "entries.ts",
+      "community": 3,
+      "file_type": "code",
+      "source_file": "src/backstage/entries.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_backstage_types",
+      "label": "types.ts",
+      "community": 3,
+      "file_type": "code",
+      "source_file": "src/backstage/types.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "scripts_prerender_backstage",
+      "label": "prerender-backstage.cjs",
+      "community": 4,
+      "file_type": "code",
+      "source_file": "scripts/prerender-backstage.cjs",
+      "source_location": "L1"
+    },
+    {
+      "id": "github_workflows_verify_live_backstage",
+      "label": "verify-live-backstage.yml",
+      "community": 5,
+      "file_type": "code",
+      "source_file": ".github/workflows/verify-live-backstage.yml",
+      "source_location": "L1"
+    },
+    {
+      "id": "publish",
+      "label": "Add to Backstage",
+      "file_type": "document",
+      "source_file": "BACKSTAGE_WORKFLOW.md",
+      "source_location": "L27",
+      "community": 1
+    },
+    {
+      "id": "media",
+      "label": "Optional public media by entry ID",
+      "file_type": "document",
+      "source_file": "public/backstage-media/",
+      "source_location": "L1",
+      "community": 1
+    },
+    {
+      "id": "page",
+      "label": "Standalone page + link block",
+      "file_type": "document",
+      "source_file": "src/backstage/entries.ts",
+      "source_location": "L8",
+      "community": 1
+    },
+    {
+      "id": "main",
+      "label": "Publish to main",
+      "file_type": "document",
+      "source_file": "BACKSTAGE_WORKFLOW.md",
+      "source_location": "L35",
+      "community": 1
+    },
+    {
+      "id": "netlify",
+      "label": "Netlify build and noindex headers",
+      "file_type": "document",
+      "source_file": "netlify.toml",
+      "source_location": "L1",
+      "community": 1
+    },
+    {
+      "id": "routing",
+      "label": "Archive HTML and React fallback",
+      "file_type": "document",
+      "source_file": "public/_redirects",
+      "source_location": "L9",
+      "community": 1
+    },
+    {
+      "id": "verify",
+      "label": "Check live link, refresh, mobile and noindex",
+      "file_type": "document",
+      "source_file": "BACKSTAGE_WORKFLOW.md",
+      "source_location": "L36",
+      "community": 1
+    }
+  ],
+  "links": [
+    {
+      "source": "src_app_app",
+      "target": "src_backstage_backstage_backstage",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/App.tsx",
+      "source_location": "L107",
+      "weight": 1.0
+    },
+    {
+      "source": "src_backstage_backstage_backstage",
+      "target": "src_backstage_backstageentryview_backstageentryview",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/backstage/Backstage.tsx",
+      "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "src_backstage_entries",
+      "target": "src_backstage_types",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/backstage/entries.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "publish",
+      "target": "src_backstage_entries",
+      "relation": "append_dated_entry_with_unique_id",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "BACKSTAGE_WORKFLOW.md",
+      "source_location": "L34"
+    },
+    {
+      "source": "src_backstage_entries",
+      "target": "src_backstage_types",
+      "relation": "uses_block_schema",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "src/backstage/entries.ts",
+      "source_location": "L1"
+    },
+    {
+      "source": "publish",
+      "target": "media",
+      "relation": "store_media_if_needed",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "BACKSTAGE_WORKFLOW.md",
+      "source_location": "L33"
+    },
+    {
+      "source": "publish",
+      "target": "src_backstage_customcomponents",
+      "relation": "register_inline_custom_block_if_needed",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "BACKSTAGE_WORKFLOW.md",
+      "source_location": "L34"
+    },
+    {
+      "source": "publish",
+      "target": "page",
+      "relation": "link_standalone_tool_if_needed",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "src/backstage/BackstageEntryView.tsx",
+      "source_location": "L100"
+    },
+    {
+      "source": "page",
+      "target": "src_app_app",
+      "relation": "register_route",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "src/App.tsx",
+      "source_location": "L86"
+    },
+    {
+      "source": "src_backstage_backstage_backstage",
+      "target": "src_backstage_entries",
+      "relation": "sorts_by_date",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "src/backstage/Backstage.tsx",
+      "source_location": "L13"
+    },
+    {
+      "source": "src_backstage_backstageentryview_backstageentryview",
+      "target": "src_backstage_customcomponents",
+      "relation": "looks_up_custom_block",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "src/backstage/BackstageEntryView.tsx",
+      "source_location": "L108"
+    },
+    {
+      "source": "publish",
+      "target": "main",
+      "relation": "commit_scoped_changes",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "BACKSTAGE_WORKFLOW.md",
+      "source_location": "L35"
+    },
+    {
+      "source": "main",
+      "target": "github_workflows_verify_backstage",
+      "relation": "triggers_build_check",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": ".github/workflows/verify-backstage.yml",
+      "source_location": "L5"
+    },
+    {
+      "source": "main",
+      "target": "github_workflows_verify_live_backstage",
+      "relation": "checks_existing_violin_entry_only",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": ".github/workflows/verify-live-backstage.yml",
+      "source_location": "L21"
+    },
+    {
+      "source": "main",
+      "target": "netlify",
+      "relation": "deploys",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "netlify.toml",
+      "source_location": "L1"
+    },
+    {
+      "source": "netlify",
+      "target": "package",
+      "relation": "runs_build",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "netlify.toml",
+      "source_location": "L2"
+    },
+    {
+      "source": "package",
+      "target": "scripts_prerender_backstage",
+      "relation": "runs_postbuild",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "package.json",
+      "source_location": "L32"
+    },
+    {
+      "source": "scripts_prerender_backstage",
+      "target": "src_backstage_backstage_backstage",
+      "relation": "renders_static_archive",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "scripts/prerender-backstage.cjs",
+      "source_location": "L89"
+    },
+    {
+      "source": "netlify",
+      "target": "routing",
+      "relation": "serves_routes",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "public/_redirects",
+      "source_location": "L9"
+    },
+    {
+      "source": "routing",
+      "target": "verify",
+      "relation": "verify_new_content_separately",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "source_file": "BACKSTAGE_WORKFLOW.md",
+      "source_location": "L36"
+    }
+  ],
+  "hyperedges": []
+}
