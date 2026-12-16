@@ -7,6 +7,15 @@ import { BackstageEntry } from "./types";
  */
 export const backstageEntries: BackstageEntry[] = [
   {
+    id: "2026-12-16-password",
+    title: "Password",
+    date: "2026-12-16",
+    summary: [{ text: "A superprime experiment. Two random primes pick positions in the prime sequence. Multiply the primes at those positions and square the result." }],
+    blocks: [
+      { type: "link", href: "/backstage/password", label: "Open the password generator" }
+    ]
+  },
+  {
     id: "2026-12-12-chordbabel",
     title: "Babel",
     date: "2026-12-12",
