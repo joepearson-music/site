@@ -1,56 +1,73 @@
 import React from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import NewHome from "./NewHome";
-import { offset, wrap } from "./cylinder";
+import { fireEvent, render } from "@testing-library/react";
+import Home from "../../pages/Home";
+import { measure, offset, pose, wrap } from "./cylinder";
 import { sections } from "./content";
+import SelfTitled from "./SelfTitled";
 
-test.each([3, 4, 7, 14])("the %i-item ring wraps in both directions", count => {
-  expect(wrap(-1, count)).toBe(count - 1);
-  expect(wrap(count, count)).toBe(0);
-  expect(offset(count - 1, count)).toBe(-1);
-  expect(offset(1 - count, count)).toBe(1);
-  expect(offset(0.25 - count, count)).toBeCloseTo(0.25);
+test("the preview has three ordered programs and a separate album", () => {
+  expect(sections.map(section => [section.title, ...section.items.map(item => item.title)])).toEqual([
+    ["Conducting", "Mozart 38", "Egmont Overture", "St. Paul's Suite", "Veni Creator Spiritus", "Canzone X", "Fractal"],
+    ["Piano", "Lust for Life", "Sassafrass", "Persistence of Time", "Upcoming Piano Album (Teaser)"],
+    ["Booking", "Studio Recording", "Live Piano", "DJ Set", "Piano & DJ"],
+  ]);
 });
 
-test("the debut uses the fourteen original files in sleeve order", () => {
-  const album = sections.find(section => section.id === "album")!;
-  expect(album.items.map(item => item.link)).toEqual([
-    "ifsilence", "protium", "water", "asingle", "sassafrass", "fractal", "freewillfinal",
-    "movingforward", "ydkmn", "iammmw", "day_tripper", "bachcello", "likemonk", "TTrolley",
-  ].map(id => id + ".mp4"));
+test("wrapping uses the shortest distance even across zero", () => {
+  expect(wrap(-1, 6)).toBe(5);
+  expect(offset(5, 6)).toBe(-1);
+  expect(offset(-5.5, 6)).toBe(0.5);
 });
 
-test("reduced motion shows every item, defers players and preserves package choice", () => {
-  const match = window.matchMedia;
-  const show = HTMLDialogElement.prototype.showModal;
-  const close = HTMLDialogElement.prototype.close;
-  window.matchMedia = jest.fn().mockReturnValue({
-    matches: true, addEventListener: jest.fn(), removeEventListener: jest.fn(),
-  });
-  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
-  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
-  try {
-    const { container, unmount } = render(<NewHome />);
-    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
-    expect(screen.getAllByRole("link", { name: /^(Conducting|Piano|Album)$/ })).toHaveLength(3);
-    expect(container.querySelector(".jp-cylinder, video, iframe")).toBeNull();
-    for (const section of sections) {
-      const deck = screen.getByRole("region", { name: section.title });
-      expect(within(deck).getAllByRole("button")).toHaveLength(section.items.length);
+test.each([320, 375, 390, 430, 599, 600, 768, 1023, 1024, 1440, 1600])(
+  "convex arc and separation at %ipx", width => {
+    for (const n of [4, 6]) {
+      const g = measure(width, n);
+      const center = pose(g, 0);
+      const side = pose(g, 1);
+      expect(g.sides).toBe(width >= 1024 && n >= 5 ? 2 : 1);
+      expect(center.width / center.height).toBeCloseTo(16 / 9);
+      expect(center.rounding).toBe(0);
+      expect(side.rounding).toBe(50);
+      expect(side.width).toBeCloseTo(side.height);
+      expect(side.z).toBeLessThan(center.z);
+      expect(pose(g, 2).z).toBeLessThan(side.z);
+      if (width >= 375 && width < 600) {
+        expect(center.width / width).toBeCloseTo(0.72);
+        expect(width / 2 - side.x + side.width / 2).toBeGreaterThanOrEqual(44);
+      }
+      let gap = Infinity;
+      for (let step = 0; step <= 100; step++) {
+        const distances = Array.from({ length: n }, (_, i) => offset(i - step / 100, n));
+        const visible = distances.filter(d => Math.abs(d) < g.sides + 1)
+          .sort((a, b) => a - b).map(d => pose(g, d));
+        visible.slice(1).forEach((p, i) => {
+          const prev = visible[i];
+          gap = Math.min(gap, p.x - prev.x - (p.width + prev.width) / 2);
+        });
+      }
+      expect(gap).toBeGreaterThan(0);
     }
-    fireEvent.click(screen.getByRole("button", { name: /Play Egmont Overture/ }));
-    expect(screen.getByTitle("Egmont Overture")).toHaveAttribute("src", expect.stringContaining("DEywH2kTPhk"));
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(container.querySelector("iframe")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Check my date for DJ set/ }));
-    const form = screen.getByRole("form", { name: "Booking inquiry" });
-    expect(form).toHaveAttribute("name", "dj-booking");
-    expect(within(form).getByLabelText("Package")).toHaveValue("DJ");
-    unmount();
-    expect(document.querySelector('meta[name="robots"]')).toBeNull();
+  }
+);
+
+test("expanded album matches the public artwork, players, side break and credits", () => {
+  const observer = window.IntersectionObserver;
+  window.IntersectionObserver = jest.fn().mockImplementation(callback => ({
+    observe: () => callback([{ isIntersecting: true }]), disconnect: () => {},
+  }));
+  try {
+    const album = (page: React.ReactElement) => {
+      const { container, unmount } = render(page);
+      fireEvent.click(container.querySelector(".home-album button")!);
+      const list = container.querySelector(".home-tracklist")!;
+      expect(list.querySelectorAll("video")).toHaveLength(14);
+      const html = list.innerHTML;
+      unmount();
+      return html;
+    };
+    expect(album(<SelfTitled />)).toEqual(album(<Home />));
   } finally {
-    window.matchMedia = match;
-    HTMLDialogElement.prototype.showModal = show;
-    HTMLDialogElement.prototype.close = close;
+    window.IntersectionObserver = observer;
   }
 });

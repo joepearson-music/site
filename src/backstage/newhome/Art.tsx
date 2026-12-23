@@ -1,52 +1,53 @@
-import React from "react";
-
-// A trace built from phase-shifted loops, like an XY display on a scope.
-export function Wave() {
-  return (
-    <svg aria-hidden="true" className="jp-wave" viewBox="0 0 224 148" fill="none" stroke="currentColor">
-      {Array.from({ length: 30 }, (_, i) => {
-        const t = i / 29;
-        return <ellipse key={i} cx={39 + t * 146} cy={74} rx={26 + t * 9}
-          ry={64 - 46 * Math.sin(t * Math.PI)} transform={`rotate(${28 - t * 56} ${39 + t * 146} 74)`} />;
-      })}
-    </svg>
-  );
-}
-
-export function Monogram() {
-  return (
-    <svg width="56" height="42" viewBox="0 0 58 44" aria-hidden="true" fill="currentColor">
-      <path d="M3 2H26V30C26 38 21 42 13 42S0 38 0 30V24H10V30A3 3 0 0 0 16 30V11H3Z" />
-      <path fillRule="evenodd" d="M29 2H43A14.5 14.5 0 0 1 43 31H39V42H29ZM39 11V22H43A5.5 5.5 0 0 0 43 11Z" />
-    </svg>
-  );
-}
+import React, { useState } from "react";
+import { Item } from "./content";
 
 export function Arrow({ angle = 0 }: { angle?: number }) {
-  return <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth="1.75" style={{ transform: "rotate(" + angle + "deg)" }}>
-    <path d="M3 12h17m-7-7 7 7-7 7" />
+  return <svg aria-hidden="true" width="25" height="22" viewBox="0 0 28 22" fill="none"
+    stroke="currentColor" strokeWidth="1.5" style={{ transform: "rotate(" + angle + "deg)" }}>
+    <path d="M1 11h25m-9-8 9 8-9 8" />
   </svg>;
 }
 
-// Line art for the packages. No stock photography or implied event imagery.
-export function Sleeve({ id }: { id: string }) {
-  return (
-    <svg className="jp-sleeve" aria-hidden="true" viewBox="0 0 600 400" fill="currentColor">
-      {id === "machaut" ? <g transform="translate(95 62) scale(1.8)"><Wave /></g> : <>
-        {id !== "keys" && <g transform={id === "both" ? "translate(402 185)" : "translate(320 205)"}>
-          <circle r="203" />
-          {Array.from({ length: 32 }, (_, i) =>
-            <circle key={i} fill="none" stroke="var(--lp)" strokeWidth={i % 8 === 4 ? 3 : 0.8} r={68 + i * 4.1} />)}
-          <circle r="62" fill="var(--lp)" /><circle r="8" />
-        </g>}
-        {id !== "decks" && <g transform={id === "both" ? "translate(16 20) rotate(23 90 240)" : "translate(56 48) rotate(-14 250 160)"}>
-          {Array.from({ length: id === "both" ? 9 : 14 }, (_, i) =>
-            <rect fill="var(--lp)" stroke="currentColor" strokeWidth="3" key={i} x={i * 34} width="34" height="280" />)}
-          {Array.from({ length: id === "both" ? 8 : 13 }, (_, i) =>
-            ![2, 6].includes(i % 7) && <rect key={i} x={i * 34 + 23} width="22" height="168" />)}
-        </g>}
-      </>}
-    </svg>
-  );
+function Keys() {
+  return <g transform="translate(160 94) rotate(-11 160 86)">
+    <rect width="320" height="172" fill="var(--paper)" stroke="currentColor" strokeWidth="5" />
+    {Array.from({ length: 9 }, (_, i) => <g key={i} transform={"translate(" + (i + 1) * 32 + " 0)"}>
+      <path d="M0 0v172" stroke="currentColor" strokeWidth="3" />
+      {![2, 6].includes(i) && <rect x="-10" width="20" height="104" />}
+    </g>)}
+  </g>;
+}
+
+function BlockPrint({ id }: { id: string }) {
+  const keys = ["keys", "teaser", "both"].includes(id);
+  return <svg aria-hidden="true" className={"nh-print nh-" + id} viewBox="0 0 640 360" fill="currentColor">
+    <circle cx="320" cy="180" r="142" fill="var(--carmine)" />
+    {id === "studio" ? <g stroke="var(--paper)" strokeWidth="12" fill="none">
+      <rect x="272" y="62" width="96" height="162" rx="48" fill="var(--purple)" />
+      {[105, 130, 155, 180].map(y => <path key={y} d={`M274 ${y}h28m36 0h28`} strokeWidth="7" />)}
+      <path d="M244 154v21a76 76 0 0 0 152 0v-21m-76 97v43m-50 0h100" />
+    </g> : keys ? <Keys /> : id !== "decks" && <g fill="var(--paper)">
+      {[0,1,2,3,4].map(i => <rect key={i} x="140" y={130 + i * 25} width="360" height="3" />)}
+      <g transform={id === "veni" ? "translate(268 206)" : "translate(295 231)"}>
+        <ellipse rx="34" ry="23" transform="rotate(-18)" />
+        <path d="M25 -6v-130h10V-6Z" />
+        {id === "veni" && <path d="M25 -136l96 -23v129h-10v-99l-85 20Z M121 -30a34 23 -18 1 1 -64 15a34 23 -18 1 1 64 -15" />}
+      </g>
+    </g>}
+    {["both", "decks"].includes(id) && <g transform={id === "both" ? "translate(383 193) scale(.73)" : "translate(320 180)"}>
+      <circle r="130" />
+      {Array.from({length: 20}, (_, i) => <circle key={i} fill="none" stroke="var(--paper)" strokeWidth="1" r={48 + i * 4} />)}
+      <circle r="42" fill="var(--carmine)" /><circle r="7" fill="var(--paper)" />
+    </g>}
+  </svg>;
+}
+
+export function Artwork({ item, priority }: { item: Item; priority: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return <span className="nh-art" aria-hidden="true">
+    {item.poster && !failed
+      ? <img className={"nh-" + item.id} draggable={false} alt="" src={item.poster}
+        onError={() => setFailed(true)} decoding="async" loading={priority ? "eager" : "lazy"} />
+      : <BlockPrint id={item.id} />}
+  </span>;
 }

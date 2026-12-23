@@ -15,9 +15,8 @@ export function Terms() {
 }
 
 export function Details() {
-  return <div className="jp-details jp-margin">
+  return <details className="jp-details"><summary>Booking details</summary>
     <div>
-      <h3>Booking details</h3>
       <Terms />
       <p>I play the East Coast, mainly Pennsylvania and New York. Travel costs extra.</p>
     </div>
@@ -37,7 +36,7 @@ export function Details() {
         ) : <p>Review placeholder · Awaiting client permission.</p>}
       </details>
     </div>
-  </div>;
+  </details>;
 }
 
 export function Booking({ initial }: { initial: Item }) {
@@ -75,16 +74,16 @@ export function Booking({ initial }: { initial: Item }) {
                 <option key={p.id} value={p.media.packageName}>{p.title}</option>)}
             </select>
           </label>
-          <label>Event date<input type="date" name="event-date" required /></label>
+          <label>{choice.id === "studio" ? "Session date" : "Event date"}<input type="date" name="event-date" required /></label>
           <p className="jp-wide">{choice.caption}</p>
           <label>Name<input name="name" required autoComplete="name" /></label>
           <label>Email<input name="email" type="email" required autoComplete="email" /></label>
           <label>Venue or town<input name="venue" required /></label>
-          <label>Event type<select name="event-type" required defaultValue="">
+          <label>Booking type<select name="event-type" required defaultValue="">
             <option disabled value="">Choose event</option>
-            <option>Wedding</option><option>Private party</option><option>Corporate event</option><option>Other</option>
+            <option>Studio session</option><option>Wedding</option><option>Private party</option><option>Corporate event</option><option>Other</option>
           </select></label>
-          <label className="jp-wide">Schedule and requests (optional)
+          <label className="jp-wide">Schedule, requests or session details (optional)
             <textarea name="message" rows={2} maxLength={5000} />
           </label>
           <button className="jp-primary jp-wide" type="submit">
