@@ -20,6 +20,7 @@ import Research from "./research/Research";
 import ResearchPaper from "./research/ResearchPaper";
 
 const TheoryPage = React.lazy(() => import("./theory/TheoryPage"));
+const NewHome = React.lazy(() => import("./backstage/newhome/NewHome"));
 
 const SiteLayout: React.FC = () => {
   useEffect(() => {
@@ -84,6 +85,7 @@ const SiteLayout: React.FC = () => {
 const App: React.FC = () => (
   <Router>
     <Routes>
+      <Route path="/backstage/newhome" element={<React.Suspense fallback={null}><NewHome /></React.Suspense>} />
       <Route path="/backstage/password" element={<Password />} />
       <Route path="/backstage/DJ" element={<DJ />} />
       <Route path="/backstage/chordbabel" element={<Navigate replace to="/backstage/babel" />} />
