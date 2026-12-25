@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Portfolio, { portfolioPages } from "../../layout/Portfolio";
-import { Arrow } from "./Art";
 import { Booking, Contact, Details } from "./Booking";
 import { CylinderCarousel } from "./CylinderCarousel";
 import { Item, packages, sections } from "./content";
@@ -8,9 +7,8 @@ import { prepareFallingMargins } from "./fallingMargins";
 import SelfTitled from "./SelfTitled";
 import "./newhome.css";
 
-function Viewer({ item, close }: { item: Item; close: () => void }) {
+function BookingDialog({ item, close }: { item: Item; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { media, title, caption, link } = item;
   useLayoutEffect(() => {
     const node = dialog.current!;
     const overflow = document.body.style.overflow;
@@ -23,24 +21,13 @@ function Viewer({ item, close }: { item: Item; close: () => void }) {
       if (active instanceof HTMLElement) active.focus({ preventScroll: true });
     };
   }, []);
-  return <dialog className={"jp-dialog jp-dialog-" + media.type} ref={dialog} aria-labelledby="jp-dialog-title"
+  return <dialog className="jp-dialog jp-dialog-booking" ref={dialog} aria-labelledby="jp-dialog-title"
     onCancel={close} onClick={e => { if (e.target === dialog.current) close(); }}>
     <div>
       <button type="button" className="jp-close" aria-label="Close" onClick={close}>
         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="m5 5 14 14M5 19 19 5" /></svg>
       </button>
-      {media.type === "booking" ? <Booking initial={item} /> : <>
-        <h2 id="jp-dialog-title">{title}</h2>
-        <p>{caption}</p>
-        {media.type === "film" ? <>
-          {media.youtube ? <iframe src={"https://www.youtube-nocookie.com/embed/" + media.youtube + "?autoplay=1"}
-            title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-            : <video controls autoPlay playsInline aria-label={title} src={link} />}
-          <a href={link} target="_blank" rel="noopener noreferrer">
-            {media.youtube ? "Watch on YouTube" : "Open video"} <Arrow angle={-45} />
-          </a>
-        </> : <a href={link}>Ask about the recording <Arrow angle={-45} /></a>}
-      </>}
+      <Booking initial={item} />
     </div>
   </dialog>;
 }
@@ -82,11 +69,11 @@ function Preview() {
         <button className="nh-link" onClick={() => setSelected(packages[3])}>Check my date</button>
       </p>
     </div>
-    {sections.map(section => <CylinderCarousel key={section.id} section={section} open={setSelected} />)}
+    {sections.map(section => <CylinderCarousel key={section.id} section={section} selected={selected} select={setSelected} />)}
     <Details />
     <SelfTitled />
     <Contact />
-    {selected && <Viewer item={selected} close={() => setSelected(null)} />}
+    {selected?.media.type === "booking" && <BookingDialog item={selected} close={() => setSelected(null)} />}
   </div>;
 }
 

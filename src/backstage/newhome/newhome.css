@@ -73,6 +73,19 @@
   touch-action: pan-y;
 }
 .nh-face[hidden] { display: none; }
+.nh-preview .nh-player {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1001;
+  width: var(--art-width);
+  height: var(--art-height);
+  border: 0;
+  border-radius: 5% / 8.88889%;
+  background: black;
+  cursor: auto;
+}
 .nh-stage:active .nh-face { cursor: grabbing; }
 .nh-face > * { pointer-events: none; }
 .nh-art { width: 100%; aspect-ratio: 16/9; }
@@ -143,16 +156,6 @@
 .nh-preview .jp-close { float: right; position: sticky; top: 0; background: var(--paper); }
 .nh-preview .jp-dialog h2 { margin: 0; padding: 5px 44px 0 0; }
 .nh-preview .jp-dialog p { margin: 8px 0 16px; }
-.nh-preview .jp-dialog :is(iframe, video) {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-  max-height: 60vh;
-  background: black;
-}
-.nh-preview .jp-dialog video { aspect-ratio: 1; }
-.nh-preview .jp-dialog > div > a { display: inline-flex; align-items: center; min-height: 44px; }
 .nh-preview .jp-inquiry fieldset {
   padding: 0;
   margin: 0 0 16px;
