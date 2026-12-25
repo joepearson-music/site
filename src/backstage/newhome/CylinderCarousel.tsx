@@ -5,7 +5,7 @@ import { measure, offset, pose, wrap } from "./cylinder";
 
 type Props = { section: Section; open: (item: Item) => void };
 
-export function ConvexCarousel({ section, open }: Props) {
+export function CylinderCarousel({ section, open }: Props) {
   const { items, id, title } = section;
   const count = items.length;
   const [current, setCurrent] = useState(0);
@@ -45,12 +45,10 @@ export function ConvexCarousel({ section, open }: Props) {
         face.hidden = false;
         const p = pose(g, d);
         const photo = face.firstElementChild as HTMLElement;
-        // The outer square changes silhouette. Counter-scale its 16:9 print
-        // around the centre so artwork is cropped, never squeezed.
         const shift = "translate(-50%, -50%) ";
         face.style.transform = reduce.matches
-          ? shift + `translateX(${p.x}px) scale(${p.width / g.active},${p.sy})`
-          : shift + `translate3d(${p.x}px,0,${p.z}px) rotateY(${p.yaw}rad) scale(${p.sx},${p.sy})`;
+          ? shift + `translate(${p.x}px,${p.y}px) scale(${p.width / g.active},${p.sy})`
+          : shift + `translate3d(${p.x}px,${p.y}px,${p.z}px) rotateY(${p.yaw}rad) scale(${p.sx},${p.sy})`;
         photo.style.transform = shift + `scale(${p.height / p.width * 16 / 9},${16 / 9})`;
         face.style.borderRadius = p.rounding + "%";
         face.style.opacity = String(p.opacity);
@@ -203,7 +201,6 @@ export function ConvexCarousel({ section, open }: Props) {
         tabIndex={i === current ? 0 : -1}
         aria-label={(i === current ? (entry.media.type === "film" ? "Play" : entry.action) : "Show") + " " + entry.title}
         onClick={() => {
-          // A second tap can land just before the damping tail ends.
           selectItem.current(i);
           if (i === current) activate();
         }}>

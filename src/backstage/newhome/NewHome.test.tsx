@@ -1,13 +1,14 @@
 import React from "react";
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import Home from "../../pages/Home";
 import { measure, offset, pose, wrap } from "./cylinder";
 import { sections } from "./content";
+import { afterPageLoad } from "./fallingMargins";
 import SelfTitled from "./SelfTitled";
 
 test("the preview has three ordered programs and a separate album", () => {
   expect(sections.map(section => [section.title, ...section.items.map(item => item.title)])).toEqual([
-    ["Conducting", "Mozart 38", "Egmont Overture", "St. Paul's Suite", "Veni Creator Spiritus", "Canzone X", "Fractal"],
+    ["Conducting", "Mozart 38", "Egmont Overture", "Veni Creator Spiritus", "Canzone X", "Fractal", "St. Paul's Suite"],
     ["Piano", "Lust for Life", "Sassafrass", "Persistence of Time", "Upcoming Piano Album (Teaser)"],
     ["Booking", "Studio Recording", "Live Piano", "DJ Set", "Piano & DJ"],
   ]);
@@ -19,8 +20,52 @@ test("wrapping uses the shortest distance even across zero", () => {
   expect(offset(-5.5, 6)).toBe(0.5);
 });
 
+test("the artwork ignores input until load and the last poster decode", async () => {
+  const state = jest.spyOn(document, "readyState", "get").mockReturnValue("interactive");
+  const page = document.createElement("div");
+  const poster = new Image();
+  page.append(poster);
+  let finish!: () => void;
+  poster.decode = jest.fn(() => new Promise<void>(resolve => { finish = resolve; }));
+  const start = jest.fn();
+  const cancel = afterPageLoad(page, start);
+  try {
+    expect(poster.decode).not.toHaveBeenCalled();
+    expect(start).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event("load"));
+    expect(poster.decode).toHaveBeenCalledTimes(1);
+    expect(start).not.toHaveBeenCalled();
+    finish();
+    await waitFor(() => expect(start).toHaveBeenCalledTimes(1));
+    window.dispatchEvent(new Event("load"));
+    expect(poster.decode).toHaveBeenCalledTimes(1);
+  } finally {
+    cancel();
+    state.mockRestore();
+  }
+});
+
+test("an already loaded page handles failed images and cancels on navigation", async () => {
+  const state = jest.spyOn(document, "readyState", "get").mockReturnValue("complete");
+  const page = document.createElement("div");
+  const image = new Image();
+  image.decode = () => Promise.reject(new Error("Poster unavailable"));
+  page.append(image);
+  const previous = jest.fn(), current = jest.fn();
+  const leave = afterPageLoad(page, previous);
+  leave();
+  const cancel = afterPageLoad(page, current);
+  try {
+    await waitFor(() => expect(current).toHaveBeenCalledTimes(1));
+    expect(previous).not.toHaveBeenCalled();
+  } finally {
+    cancel();
+    state.mockRestore();
+  }
+});
+
 test.each([320, 375, 390, 430, 599, 600, 768, 1023, 1024, 1440, 1600])(
-  "convex arc and separation at %ipx", width => {
+  "concave arc and separation at %ipx", width => {
     for (const n of [4, 6]) {
       const g = measure(width, n);
       const center = pose(g, 0);
@@ -30,8 +75,14 @@ test.each([320, 375, 390, 430, 599, 600, 768, 1023, 1024, 1440, 1600])(
       expect(center.rounding).toBe(0);
       expect(side.rounding).toBe(50);
       expect(side.width).toBeCloseTo(side.height);
-      expect(side.z).toBeLessThan(center.z);
-      expect(pose(g, 2).z).toBeLessThan(side.z);
+      expect(center.y).toBeCloseTo(0);
+      expect(side.y).toBeLessThan(center.y);
+      expect(side.z).toBeGreaterThan(center.z);
+      expect(pose(g, -1).y).toBeCloseTo(side.y);
+      if (g.sides === 2) {
+        expect(pose(g, 2).y).toBeLessThan(side.y);
+        expect(pose(g, 2).z).toBeGreaterThan(side.z);
+      }
       if (width >= 375 && width < 600) {
         expect(center.width / width).toBeCloseTo(0.72);
         expect(width / 2 - side.x + side.width / 2).toBeGreaterThanOrEqual(44);

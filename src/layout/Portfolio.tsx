@@ -14,7 +14,9 @@ export const portfolioPages = [
 
 type Page = typeof portfolioPages[number];
 
-export default function Portfolio({ page }: { page: Page }) {
+type Props = { page: Page; prepareArt?: typeof prepareMargins };
+
+export default function Portfolio({ page, prepareArt = prepareMargins }: Props) {
   const artwork = useRef<HTMLDivElement>(null);
   const { Content, label, path } = page;
 
@@ -26,7 +28,7 @@ export default function Portfolio({ page }: { page: Page }) {
   useEffect(() => {
     let active = true;
     let cleanup: (() => void) | undefined;
-    prepareMargins(page)
+    prepareArt(page)
       .then(mount => {
         if (active && artwork.current) cleanup = mount(artwork.current);
       })
@@ -37,7 +39,7 @@ export default function Portfolio({ page }: { page: Page }) {
       active = false;
       cleanup?.();
     };
-  }, [page]);
+  }, [page, prepareArt]);
 
   return (
     <div className={`portfolio portfolio--${label.toLowerCase()}`}>

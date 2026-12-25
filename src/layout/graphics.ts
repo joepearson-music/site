@@ -1,4 +1,4 @@
-type DesignInput = {
+export type DesignInput = {
   title: string;
   path: string;
   topic: "music" | "performance" | "education";
@@ -18,7 +18,12 @@ type DesignEngine = {
   shapes: Record<string, { name: string }>;
   scrollDefaults: { distortion: number; islands: number };
   derive: (input: DesignInput) => Recipe;
-  cellMetrics: (size: number) => { height: number };
+  cellMetrics: (size: number) => { width: number; height: number; font: string };
+  bayer: number[][];
+  calibrate: (size: number) => { g: string; v: number }[];
+  quantize: (value: number, col: number, row: number, ramp: { g: string; v: number }[]) => string;
+  scrollField: (recipe: Recipe, side: Side) =>
+    (x: number, y: number) => { ink: string; weight: number; probability: number } | null;
   render: (
     canvas: HTMLCanvasElement,
     recipe: Recipe,
@@ -66,11 +71,16 @@ function loadEngine() {
 // Every strip uses the same page coordinates, including its Bayer grid.
 const rowsPerStrip = 96;
 
-export async function prepareMargins(input: DesignInput) {
+export async function prepareDesign(input: DesignInput) {
   const engine = await loadEngine();
   const recipe = engine.derive(input);
   await document.fonts?.load('700 11px "EB Garamond"', engine.glyphs).catch(() => {});
 
+  return { engine, recipe };
+}
+
+export async function prepareMargins(input: DesignInput) {
+  const { engine, recipe } = await prepareDesign(input);
   return (layer: HTMLDivElement) => {
     const margins = Array.from(layer.children) as HTMLDivElement[];
     let width = 0;

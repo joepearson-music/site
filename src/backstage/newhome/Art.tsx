@@ -47,7 +47,7 @@ export function Artwork({ item, priority }: { item: Item; priority: boolean }) {
   return <span className="nh-art" aria-hidden="true">
     {item.poster && !failed
       ? <img className={"nh-" + item.id} draggable={false} alt="" src={item.poster}
-        onError={() => setFailed(true)} decoding="async" loading={priority ? "eager" : "lazy"} />
+        onError={() => setFailed(true)} decoding={priority ? "sync" : "async"} />
       : <BlockPrint id={item.id} />}
   </span>;
 }

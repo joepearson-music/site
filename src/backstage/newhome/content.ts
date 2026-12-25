@@ -52,10 +52,10 @@ export const sections: Section[] = [
         poster: assets + "mozart.webp", action: "Open score (PDF)", media: { type: "link" },
         link: "https://s9.imslp.org/files/imglnks/usimg/d/d0/IMSLP00070-Mozart_-_Symphony_No_38_in_D_Major_%28Prague%29%2C_K504.pdf" },
       film("egmont", "Egmont Overture", "Beethoven · Pitt Symphony Orchestra · Bellefield Hall", "DEywH2kTPhk", assets + "egmont.jpg"),
-      film("holst", "St. Paul's Suite", "Holst · Pitt Symphony Orchestra", "nAkN1-S5lvY"),
       pending("veni", "Veni Creator Spiritus", "Guillaume de Machaut · Recording pending"),
       pending("canzone", "Canzone X", "Recording pending"),
       film("fractal", "Fractal", "Joe Pearson · Pitt Jazz Composers Concert", "ckZMItkf3sk"),
+      film("holst", "St. Paul's Suite", "Holst · Pitt Symphony Orchestra", "nAkN1-S5lvY"),
     ],
   },
   {

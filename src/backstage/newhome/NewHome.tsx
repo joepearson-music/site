@@ -2,8 +2,9 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Portfolio, { portfolioPages } from "../../layout/Portfolio";
 import { Arrow } from "./Art";
 import { Booking, Contact, Details } from "./Booking";
-import { ConvexCarousel } from "./ConvexCarousel";
+import { CylinderCarousel } from "./CylinderCarousel";
 import { Item, packages, sections } from "./content";
+import { prepareFallingMargins } from "./fallingMargins";
 import SelfTitled from "./SelfTitled";
 import "./newhome.css";
 
@@ -48,7 +49,6 @@ function Preview() {
   const [selected, setSelected] = useState<Item | null>(null);
   useEffect(() => {
     function onArrow(e: KeyboardEvent) {
-      // Focused controls handle their own keys. Leave dialogs and players alone.
       if (e.target !== document.body || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey ||
           (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
       let distance = Infinity;
@@ -75,13 +75,14 @@ function Preview() {
     return () => window.removeEventListener("keydown", onArrow);
   }, []);
   return <div className="home-content nh-preview">
+    <div className="nh-drops" aria-hidden="true" />
     <div className="home-film-heading">
       <h1>Joe Pearson</h1>
       <p>Live piano for cocktail hour. DJ for the dance floor.{" "}
         <button className="nh-link" onClick={() => setSelected(packages[3])}>Check my date</button>
       </p>
     </div>
-    {sections.map(section => <ConvexCarousel key={section.id} section={section} open={setSelected} />)}
+    {sections.map(section => <CylinderCarousel key={section.id} section={section} open={setSelected} />)}
     <Details />
     <SelfTitled />
     <Contact />
@@ -89,7 +90,6 @@ function Preview() {
   </div>;
 }
 
-// Use the public homepage recipe, type scale, navigation, grid and margin renderer.
 const preview = { ...portfolioPages[0], Content: Preview };
 export default function NewHome() {
   useEffect(() => {
@@ -99,5 +99,5 @@ export default function NewHome() {
     document.head.appendChild(robots);
     return () => robots.remove();
   }, []);
-  return <div className="nh-shell"><Portfolio page={preview} /></div>;
+  return <div className="nh-shell"><Portfolio page={preview} prepareArt={prepareFallingMargins} /></div>;
 }
