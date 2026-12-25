@@ -11,6 +11,7 @@ export function CylinderCarousel({ section, open }: Props) {
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState<string | null>(null);
   useEffect(() => { setPlaying(null); }, [current]);
+  useLayoutEffect(() => { selectItem.current(current); }, [playing, current]);
   const stage = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLDivElement>(null);
   const turn = useRef<(step: number) => void>(() => {});
