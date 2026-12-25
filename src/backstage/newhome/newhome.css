@@ -221,3 +221,14 @@
 @media (prefers-reduced-motion: no-preference) {
   .nh-drops span { transition: left 160ms ease-out; }
 }
+
+.nh-face-playing { cursor: default; }
+.nh-face-playing > .nh-inline-player { pointer-events: auto; }
+.nh-inline-player iframe, .nh-inline-player video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+.nh-face-playing .nh-inline-player { overflow: hidden; }
