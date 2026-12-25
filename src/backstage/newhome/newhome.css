@@ -1,3 +1,8 @@
+/* Preview-only paper palette: keep the published homepage lavender. */
+.nh-shell .portfolio {
+  --paper: #ffffff;
+}
+
 .nh-shell .portfolio-header a[href="/"] {
   font-weight: 700;
   text-decoration: underline double var(--purple);
