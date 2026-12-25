@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Item, Section } from "./content";
 import { Arrow, Artwork } from "./Art";
 import { measure, offset, pose, wrap } from "./cylinder";
@@ -9,9 +9,6 @@ export function CylinderCarousel({ section, open }: Props) {
   const { items, id, title } = section;
   const count = items.length;
   const [current, setCurrent] = useState(0);
-  const [playing, setPlaying] = useState<string | null>(null);
-  useEffect(() => { setPlaying(null); }, [current]);
-  useLayoutEffect(() => { selectItem.current(current); }, [playing, current]);
   const stage = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLDivElement>(null);
   const turn = useRef<(step: number) => void>(() => {});
@@ -21,7 +18,7 @@ export function CylinderCarousel({ section, open }: Props) {
   useLayoutEffect(() => {
     const root = stage.current!;
     const words = caption.current!;
-    const faces = Array.from(root.querySelectorAll<HTMLElement>(".nh-face"));
+    const faces = Array.from(root.querySelectorAll("button"));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let geometry = measure(root.clientWidth, count);
     let position = 0, target = 0, front = 0, frame = 0, last = 0;
@@ -47,7 +44,7 @@ export function CylinderCarousel({ section, open }: Props) {
         }
         face.hidden = false;
         const p = pose(g, d);
-        const photo = face.querySelector<HTMLElement>(".nh-art")!;
+        const photo = face.firstElementChild as HTMLElement;
         const shift = "translate(-50%, -50%) ";
         face.style.transform = reduce.matches
           ? shift + `translate(${p.x}px,${p.y}px) scale(${p.width / g.active},${p.sy})`
@@ -58,7 +55,7 @@ export function CylinderCarousel({ section, open }: Props) {
         face.style.zIndex = String(p.layer);
         face.style.pointerEvents = p.opacity < 0.15 ? "none" : "";
         const play = face.lastElementChild as HTMLElement;
-        if (play.classList.contains("nh-play")) play.style.opacity = String(Math.max(0, 1 - Math.abs(d) * 4));
+        play.style.opacity = String(Math.max(0, 1 - Math.abs(d) * 4));
       });
       if (transfer) faces[next].focus({ preventScroll: true });
     }
@@ -101,7 +98,6 @@ export function CylinderCarousel({ section, open }: Props) {
 
     function down(e: PointerEvent) {
       if (!e.isPrimary || e.button !== 0) return;
-      if ((e.target as HTMLElement).closest(".nh-inline-player")) return;
       (e.target as HTMLElement).setPointerCapture(e.pointerId);
       swiped = false;
       drag = { id: e.pointerId, x: e.clientX, start: e.clientX, y: e.clientY, time: e.timeStamp, speed: 0 };
@@ -181,8 +177,7 @@ export function CylinderCarousel({ section, open }: Props) {
   }, [count]);
 
   function activate() {
-    if (item.media.type === "film") setPlaying(item.id);
-    else if (item.media.type !== "link") open(item);
+    if (item.media.type !== "link") open(item);
     else if (item.link.startsWith("mailto:")) window.location.href = item.link;
     else window.open(item.link, "_blank", "noopener,noreferrer");
   }
@@ -202,30 +197,23 @@ export function CylinderCarousel({ section, open }: Props) {
       </div>
     </div>
     <div className="nh-stage" ref={stage}>
-      {items.map((entry, i) => {
-        const active = playing === entry.id && i === current && entry.media.type === "film";
-        const content = active ? <span className="nh-art nh-inline-player">
-          {entry.media.type === "film" && (entry.media.youtube
-            ? <iframe title={entry.title} src={"https://www.youtube-nocookie.com/embed/" + entry.media.youtube + "?autoplay=1&playsinline=1&rel=0"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-            : <video src={entry.link} controls autoPlay playsInline aria-label={entry.title} />)}
-        </span> : <><Artwork item={entry} priority={id === "conducting" && i === 0} />
-          <span className={entry.media.type === "film" ? "nh-play" : ""} aria-hidden="true" /></>;
-        return active ? <div key={entry.id} className="nh-face nh-face-playing">{content}</div>
-          : <button type="button" key={entry.id} className="nh-face"
-            tabIndex={i === current ? 0 : -1}
-            aria-label={(i === current ? (entry.media.type === "film" ? "Play" : entry.action) : "Show") + " " + entry.title}
-            onClick={() => {
-              selectItem.current(i);
-              if (i === current) activate();
-            }}>{content}</button>;
-      })}
+      {items.map((entry, i) => <button type="button" key={entry.id} className="nh-face"
+        tabIndex={i === current ? 0 : -1}
+        aria-label={(i === current ? (entry.media.type === "film" ? "Play" : entry.action) : "Show") + " " + entry.title}
+        onClick={() => {
+          selectItem.current(i);
+          if (i === current) activate();
+        }}>
+        <Artwork item={entry} priority={id === "conducting" && i === 0} />
+        <span className={entry.media.type === "film" ? "nh-play" : ""} aria-hidden="true" />
+      </button>)}
     </div>
     <div className="nh-info" ref={caption}>
       <div aria-live="polite" aria-atomic="true">
         <h3>{item.title}</h3>
         <p>{item.caption}</p>
       </div>
-      {item.media.type === "booking" || item.media.type === "film"
+      {item.media.type === "booking" || (item.media.type === "film" && !item.media.youtube)
         ? <button type="button" onClick={activate}>{item.action}</button>
         : <a href={item.link} target={item.link.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer">{item.action}</a>}
     </div>

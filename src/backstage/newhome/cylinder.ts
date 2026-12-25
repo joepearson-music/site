@@ -35,7 +35,7 @@ export function pose(g: ReturnType<typeof measure>, distance: number) {
   const sy = height / g.active;
   return {
     x, y, z, yaw, sx, sy, width, height,
-    rounding: 26,
+    rounding: 50 * blend,
     opacity: (1 - 0.13 * blend - 0.15 * flank) * Math.min(1, Math.max(0, g.sides + 1 - d)),
     layer: 1000 - Math.round(d * 200),
   };
