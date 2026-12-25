@@ -43,6 +43,8 @@ export function Booking({ initial }: { initial: Item }) {
   const [choice, setChoice] = useState(initial);
   const [status, setStatus] = useState<"ready" | "sending" | "sent" | "error">("ready");
 
+  const service = ["lessons", "arranging", "compositions"].includes(choice.id);
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending") return;
@@ -60,9 +62,9 @@ export function Booking({ initial }: { initial: Item }) {
     }
   }
   return <div className="jp-inquiry">
-    <h2 id="jp-dialog-title">Check my date</h2>
+    <h2 id="jp-dialog-title">{service ? choice.title : "Check my date"}</h2>
     {status === "sent" ? <p role="status">Thanks, I’ll get back to you with availability and a quote. Your date isn’t reserved yet.</p> : <>
-      <Terms />
+      {!service && <Terms />}
       <form name="dj-booking" method="post" onSubmit={submit} aria-label="Booking inquiry">
         <input type="hidden" name="form-name" value="dj-booking" />
         <label hidden>Leave blank<input name="bot-field" autoComplete="off" /></label>
@@ -74,16 +76,18 @@ export function Booking({ initial }: { initial: Item }) {
                 <option key={p.id} value={p.media.packageName}>{p.title}</option>)}
             </select>
           </label>
-          <label>{choice.id === "studio" ? "Session date" : "Event date"}<input type="date" name="event-date" required /></label>
+          {!service && <label>{choice.id === "studio" ? "Session date" : "Event date"}<input type="date" name="event-date" required /></label>}
           <p className="jp-wide">{choice.caption}</p>
           <label>Name<input name="name" required autoComplete="name" /></label>
           <label>Email<input name="email" type="email" required autoComplete="email" /></label>
-          <label>Venue or town<input name="venue" required /></label>
-          <label>Booking type<select name="event-type" required defaultValue="">
-            <option disabled value="">Choose event</option>
-            <option>Studio session</option><option>Wedding</option><option>Private party</option><option>Corporate event</option><option>Other</option>
-          </select></label>
-          <label className="jp-wide">Schedule, requests or session details (optional)
+          {service ? <input type="hidden" name="event-type" value={choice.title} /> : <>
+            <label>Venue or town<input name="venue" required /></label>
+            <label>Booking type<select name="event-type" required defaultValue="">
+              <option disabled value="">Choose event</option>
+              <option>Studio session</option><option>Wedding</option><option>Private party</option><option>Corporate event</option><option>Other</option>
+            </select></label>
+          </>}
+          <label className="jp-wide">{service ? "Message" : "Schedule, requests or session details (optional)"}
             <textarea name="message" rows={2} maxLength={5000} />
           </label>
           <button className="jp-primary jp-wide" type="submit">

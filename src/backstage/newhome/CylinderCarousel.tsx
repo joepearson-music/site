@@ -50,7 +50,7 @@ export function CylinderCarousel({ section, open }: Props) {
           ? shift + `translate(${p.x}px,${p.y}px) scale(${p.width / g.active},${p.sy})`
           : shift + `translate3d(${p.x}px,${p.y}px,${p.z}px) rotateY(${p.yaw}rad) scale(${p.sx},${p.sy})`;
         photo.style.transform = shift + `scale(${p.height / p.width * 16 / 9},${16 / 9})`;
-        face.style.borderRadius = p.rounding + "%";
+        face.style.borderRadius = p.rounding + "% / " + p.rounding * p.width / p.height + "%";
         face.style.opacity = String(p.opacity);
         face.style.zIndex = String(p.layer);
         face.style.pointerEvents = p.opacity < 0.15 ? "none" : "";

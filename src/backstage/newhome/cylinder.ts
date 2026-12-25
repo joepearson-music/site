@@ -13,7 +13,7 @@ export function measure(width: number, count: number) {
   return {
     active, height: active * 9 / 16, radius: width * 0.84,
     diameter, first, second: first + diameter * (double ? 0.85 : 0.95) + gap * 0.75, sides: double ? 2 : 1,
-    slope: phone ? 0.76 : 0.94,
+    slope: phone ? 0.36 : 0.49,
   };
 }
 
@@ -35,7 +35,7 @@ export function pose(g: ReturnType<typeof measure>, distance: number) {
   const sy = height / g.active;
   return {
     x, y, z, yaw, sx, sy, width, height,
-    rounding: 50 * blend,
+    rounding: mix(5, 50, blend),
     opacity: (1 - 0.13 * blend - 0.15 * flank) * Math.min(1, Math.max(0, g.sides + 1 - d)),
     layer: 1000 - Math.round(d * 200),
   };

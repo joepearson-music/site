@@ -22,7 +22,23 @@ function BlockPrint({ id }: { id: string }) {
   const keys = ["keys", "teaser", "both"].includes(id);
   return <svg aria-hidden="true" className={"nh-print nh-" + id} viewBox="0 0 640 360" fill="currentColor">
     <circle cx="320" cy="180" r="142" fill="var(--carmine)" />
-    {id === "studio" ? <g stroke="var(--paper)" strokeWidth="12" fill="none">
+    {id === "workbook" || id === "score" ? <g transform="rotate(-9 320 180)" stroke="currentColor" strokeWidth="6">
+      <path fill="var(--paper)" d="M222 58h196v244H222z" />
+      {id === "workbook" ? <g transform="translate(110 56) scale(.66)"><Keys /></g> :
+        [0, 1, 2].map(i => <g key={i} transform={`translate(250 ${100 + i * 66})`}>
+          <path d="M0 0h140M0 9h140M0 18h140M0 27h140M0 36h140" strokeWidth="2" />
+          <ellipse cx={35 + i * 32} cy="22" rx="9" ry="6" />
+          <path d={`M${43 + i * 32} 22v-35`} />
+        </g>)}
+    </g> : id === "lessons" ? <g transform="translate(320 180)" fill="var(--paper)">
+      <path d="M-80 110L-32-110H32L80 110Z" />
+      <path d="M0 76L80-92M-52 76H52" stroke="currentColor" strokeWidth="12" />
+      <circle cx="58" cy="-46" r="19" />
+    </g> : id === "arranging" ? <g fill="var(--paper)">
+      {[0,1,2,3].map(i => <g key={i} transform={`translate(196 ${94 + i * 50})`}>
+        <rect width="248" height="4" /><rect x={(i * 49) % 130} y="10" width="112" height="22" />
+      </g>)}
+    </g> : id === "studio" ? <g stroke="var(--paper)" strokeWidth="12" fill="none">
       <rect x="272" y="62" width="96" height="162" rx="48" fill="var(--purple)" />
       {[105, 130, 155, 180].map(y => <path key={y} d={`M274 ${y}h28m36 0h28`} strokeWidth="7" />)}
       <path d="M244 154v21a76 76 0 0 0 152 0v-21m-76 97v43m-50 0h100" />

@@ -9,8 +9,8 @@ import SelfTitled from "./SelfTitled";
 test("the preview has three ordered programs and a separate album", () => {
   expect(sections.map(section => [section.title, ...section.items.map(item => item.title)])).toEqual([
     ["Conducting", "Mozart 38", "Egmont Overture", "Veni Creator Spiritus", "Canzone X", "Fractal", "St. Paul's Suite"],
-    ["Piano", "Lust for Life", "Sassafrass", "Persistence of Time", "Upcoming Piano Album (Teaser)"],
-    ["Booking", "Studio Recording", "Live Piano", "DJ Set", "Piano & DJ"],
+    ["Piano", "Lust for Life", "Sassafrass", "Persistence of Time", "Upcoming Piano Album (Teaser)", "Piano Workbook", "Score Purchase"],
+    ["Booking", "Studio Recording", "Live Piano", "DJ Set", "Piano & DJ", "Music Lessons", "Arranging", "Compositions"],
   ]);
 });
 
@@ -66,13 +66,13 @@ test("an already loaded page handles failed images and cancels on navigation", a
 
 test.each([320, 375, 390, 430, 599, 600, 768, 1023, 1024, 1440, 1600])(
   "concave arc and separation at %ipx", width => {
-    for (const n of [4, 6]) {
+    for (const n of [4, 6, 7]) {
       const g = measure(width, n);
       const center = pose(g, 0);
       const side = pose(g, 1);
       expect(g.sides).toBe(width >= 1024 && n >= 5 ? 2 : 1);
       expect(center.width / center.height).toBeCloseTo(16 / 9);
-      expect(center.rounding).toBe(0);
+      expect(center.rounding).toBe(5);
       expect(side.rounding).toBe(50);
       expect(side.width).toBeCloseTo(side.height);
       expect(center.y).toBeCloseTo(0);

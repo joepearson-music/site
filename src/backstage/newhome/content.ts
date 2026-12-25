@@ -27,9 +27,13 @@ function film(id: string, title: string, caption: string, youtube: string,
     link: "https://www.youtube.com/watch?v=" + youtube, media: { type: "film", youtube } };
 }
 
-function pending(id: string, title: string, caption: string): Item {
-  return { id, title, caption, action: "Ask about this piece",
+function pending(id: string, title: string, caption: string, action = "Ask about this piece"): Item {
+  return { id, title, caption, action,
     link: "mailto:" + contact.email + "?subject=" + encodeURIComponent(title), media: { type: "link" } };
+}
+
+function service(id: string, title: string, caption: string): Item {
+  return { ...offer(id, title, title, caption), action: "Send inquiry" };
 }
 
 function offer(id: string, packageName: string, title: string, caption: string): Item {
@@ -41,6 +45,9 @@ export const packages = [
   offer("keys", "Piano", "Live Piano", "Piano for cocktail hour and your reception."),
   offer("decks", "DJ", "DJ Set", "About two hours on the decks. Guests can request songs."),
   offer("both", "The Full Experience", "Piano & DJ", "Live piano for cocktails and dinner. Then I DJ the dance floor."),
+  service("lessons", "Music Lessons", "Tell me what you play and what you’d like to learn."),
+  service("arranging", "Arranging", "What piece would you like arranged, and for which instruments?"),
+  service("compositions", "Compositions", "Tell me about the occasion, ensemble and length of the piece you’d like me to write."),
 ];
 
 export const sections: Section[] = [
@@ -66,6 +73,8 @@ export const sections: Section[] = [
       film("persistence", "Persistence of Time", "Abigail Molek · Joe Pearson on piano", "3H0TG2uoYTg",
         "https://i.ytimg.com/vi/3H0TG2uoYTg/hqdefault.jpg"),
       pending("teaser", "Upcoming Piano Album (Teaser)", "Teaser recording pending"),
+      pending("workbook", "Piano Workbook", "Coming soon", "Ask about the workbook"),
+      pending("score", "Score Purchase", "Coming soon", "Ask about scores"),
     ],
   },
   { id: "booking", title: "Booking", items: packages },

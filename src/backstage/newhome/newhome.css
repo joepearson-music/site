@@ -1,8 +1,3 @@
-/* Preview-only paper palette: keep the published homepage lavender. */
-.nh-shell .portfolio {
-  --paper: #ffffff;
-}
-
 .nh-shell .portfolio-header a[href="/"] {
   font-weight: 700;
   text-decoration: underline double var(--purple);
@@ -86,8 +81,8 @@
 .nh-art .nh-lust { transform: scale(1.32); transform-origin: 40% 100%; }
 .nh-art .nh-sassafrass { object-fit: contain; }
 .nh-art .nh-print { color: var(--ink); background: var(--purple); }
-.nh-print.nh-veni, .nh-print.nh-teaser, .nh-print.nh-keys { background: var(--violet); }
-.nh-print.nh-canzone, .nh-print.nh-decks { background: var(--ink); }
+.nh-print.nh-lessons, .nh-print.nh-score, .nh-print.nh-veni, .nh-print.nh-teaser, .nh-print.nh-keys { background: var(--violet); }
+.nh-print.nh-arranging, .nh-print.nh-canzone, .nh-print.nh-decks { background: var(--ink); }
 .nh-play {
   display: grid;
   place-items: center;
