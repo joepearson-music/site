@@ -1,9 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Portfolio, { portfolioPages } from "../../layout/Portfolio";
-import { Booking, Contact, Details } from "./Booking";
+import { Booking, Contact } from "./Booking";
 import { VerticalProgram } from "./Program";
 import { CylinderCarousel } from "./CylinderCarousel";
-import { Item, packages, sections } from "./content";
+import { Item, sections } from "./content";
 import { prepareFallingMargins } from "./fallingMargins";
 import SelfTitled from "./SelfTitled";
 import "./newhome.css";
@@ -78,14 +78,7 @@ function Preview() {
   }, [phone]);
   return <div className="home-content nh-preview">
     <div className="nh-drops" aria-hidden="true" />
-    <div className="home-film-heading">
-      <h1>Joe Pearson</h1>
-      <p>Live piano for cocktail hour. DJ for the dance floor.{" "}
-        <button className="nh-link" onClick={() => setSelected(packages[3])}>Check my date</button>
-      </p>
-    </div>
     {sections.map(section => <Program key={section.id} section={section} selected={selected} select={setSelected} />)}
-    <Details />
     <SelfTitled />
     <Contact />
     {selected?.media.type === "booking" && <BookingDialog item={selected} close={() => setSelected(null)} />}
