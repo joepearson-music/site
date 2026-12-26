@@ -78,6 +78,7 @@ function Preview() {
   }, [phone]);
   return <div className="home-content nh-preview">
     <div className="nh-drops" aria-hidden="true" />
+    <div className="nh-trefoil" aria-hidden="true" />
     {sections.map(section => <Program key={section.id} section={section} selected={selected} select={setSelected} />)}
     <SelfTitled />
     <Contact />

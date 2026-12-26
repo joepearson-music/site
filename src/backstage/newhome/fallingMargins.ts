@@ -103,6 +103,8 @@ export async function prepareFallingMargins(input: DesignInput) {
   return (layer: HTMLDivElement) => {
     const page = layer.parentElement!;
     const margins = Array.from(layer.children) as HTMLElement[];
+    const center = page.querySelector<HTMLElement>(".nh-trefoil")!;
+    const trefoil = engine.derive({ ...input, shape: "trefoil" });
     const physics = gravity(page.querySelector<HTMLElement>(".nh-drops")!);
     const glyphs = new Set<Glyph>();
     const released = new Set<string>();
@@ -110,8 +112,10 @@ export async function prepareFallingMargins(input: DesignInput) {
     let tap: { id: number; x: number; y: number } | null = null;
 
     function draw() {
-      const heading = page.querySelector<HTMLElement>(".nh-line")!;
-      const bottom = heading.offsetTop + heading.offsetHeight / 2;
+      // Anchor physics to the artwork itself, independent of the page copy.
+      const bounds = layer.getBoundingClientRect();
+      const box = center.getBoundingClientRect();
+      const bottom = Math.ceil(box.bottom - bounds.top);
       if (width === layer.clientWidth && height === bottom) return;
       width = layer.clientWidth;
       height = bottom;
@@ -119,36 +123,42 @@ export async function prepareFallingMargins(input: DesignInput) {
       physics.resize();
       glyphs.clear();
       const ratio = Math.min(2, Math.ceil(window.devicePixelRatio || 1));
-      const fontSize = width < 600 ? 11 : 12;
+      const fontSize = width < 600 ? 8 : 9;
       const cell = engine.cellMetrics(fontSize);
       const ramp = engine.calibrate(fontSize);
-      for (const margin of margins) {
+      for (const margin of [...margins, center]) {
+        const middle = margin === center;
+        const h = middle ? center.clientHeight : height;
+        const left = margin.getBoundingClientRect().left - bounds.left;
+        const top = middle ? box.top - bounds.top : 0;
         const right = margin.dataset.side === "right";
         const field = engine.scrollField(recipe, right ? "right" : "left");
         const w = margin.clientWidth;
         const canvas = document.createElement("canvas");
         canvas.width = w * ratio;
-        canvas.height = height * ratio;
+        canvas.height = h * ratio;
         const ctx = canvas.getContext("2d")!;
         ctx.scale(ratio, ratio);
         ctx.font = cell.font;
         ctx.textBaseline = "middle";
         ctx.textAlign = "center";
-        for (let row = 0; row < Math.floor(height / cell.height); row++) {
+        for (let row = 0; row < Math.floor(h / cell.height); row++) {
           const y = (row + 0.5) * cell.height;
-          const fade = Math.min(1, (height - y) / (height * 0.35));
+          const fade = middle ? 1 : Math.min(1, (height - y) / (height * 0.35));
           for (let col = 0; col < Math.floor(w / cell.width); col++) {
             const x = (col + 0.5) * cell.width;
-            const point = field(right ? 1 - x / w : x / w, y / w);
-            if (!point || (engine.bayer[row % 4][col % 4] + 0.5) / 16 >= point.probability * fade) continue;
+            const point = middle
+              ? engine.sample(2 * x / w - 1, 2 * y / h - 1, trefoil)
+              : field(right ? 1 - x / w : x / w, y / w);
+            if (!point || (engine.bayer[row % 4][col % 4] + 0.5) / 16 >= Math.min(0.94, point.probability * 1.22) * fade) continue;
             const text = engine.quantize(point.weight * fade, col + 1, row + 2, ramp);
             if (!text) continue;
-            const key = `${margin.dataset.side}:${col}:${row}`;
+            const key = `${margin.dataset.side ?? "center"}:${col}:${row}`;
             if (released.has(key)) continue;
             ctx.fillStyle = point.ink;
             ctx.fillText(text, x, y, cell.width);
             glyphs.add({
-              x: right ? width - w + x : x, y, text, ink: point.ink,
+              x: left + x, y: top + y, text, ink: point.ink,
               erase() {
                 released.add(key);
                 ctx.clearRect(x - cell.width / 2, y - cell.height / 2, cell.width, cell.height);
@@ -161,7 +171,7 @@ export async function prepareFallingMargins(input: DesignInput) {
     }
 
     function release(event: PointerEvent, radius: number) {
-      if ((event.target as Element).closest("nav, a, button, dialog, .home-film-heading :is(h1,p), .nh-line, .nh-stage")) return;
+      if ((event.target as Element).closest("nav, a, button, dialog, .nh-line, .nh-stage")) return;
       const rect = layer.getBoundingClientRect();
       const x = event.clientX - rect.left, y = event.clientY - rect.top;
       if (y > height) return;
@@ -178,7 +188,7 @@ export async function prepareFallingMargins(input: DesignInput) {
     }
 
     function hover(event: PointerEvent) {
-      if (event.pointerType === "mouse" && !event.buttons) release(event, 6);
+      if (event.pointerType === "mouse" && !event.buttons) release(event, 9);
     }
     function down(event: PointerEvent) {
       if (event.isPrimary && event.pointerType !== "mouse") {
@@ -196,7 +206,7 @@ export async function prepareFallingMargins(input: DesignInput) {
     draw();
     const observer = new ResizeObserver(draw);
     observer.observe(layer);
-    observer.observe(page.querySelector(".home-film-heading")!);
+    observer.observe(center);
     const cancelLoad = afterPageLoad(page, () => {
       page.addEventListener("pointermove", hover, { passive: true });
       page.addEventListener("pointerdown", down, { passive: true });
@@ -212,6 +222,7 @@ export async function prepareFallingMargins(input: DesignInput) {
       page.removeEventListener("pointercancel", up);
       observer.disconnect();
       physics.stop();
+      center.replaceChildren();
       for (const margin of margins) margin.replaceChildren();
     };
   };

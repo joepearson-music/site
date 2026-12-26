@@ -200,6 +200,8 @@
 @media (prefers-reduced-motion: reduce) {
   .nh-face { will-change: auto; }
 }
+.nh-trefoil { width: min(100%, clamp(164px, 20vw, 232px)); aspect-ratio: 1; margin: 0 auto 16px; }
+.nh-trefoil canvas { display: block; width: 100%; }
 .nh-drops {
   position: absolute;
   inset: 0;

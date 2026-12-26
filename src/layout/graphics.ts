@@ -13,17 +13,20 @@ type Recipe = {
 
 type Side = "left" | "right";
 
+type InkPoint = { ink: string; weight: number; probability: number } | null;
+
 type DesignEngine = {
   glyphs: string;
   shapes: Record<string, { name: string }>;
   scrollDefaults: { distortion: number; islands: number };
-  derive: (input: DesignInput) => Recipe;
+  sample: (x: number, y: number, design: Recipe) => InkPoint;
+  derive: (input: DesignInput & { shape?: string }) => Recipe;
   cellMetrics: (size: number) => { width: number; height: number; font: string };
   bayer: number[][];
   calibrate: (size: number) => { g: string; v: number }[];
   quantize: (value: number, col: number, row: number, ramp: { g: string; v: number }[]) => string;
   scrollField: (recipe: Recipe, side: Side) =>
-    (x: number, y: number) => { ink: string; weight: number; probability: number } | null;
+    (x: number, y: number) => InkPoint;
   render: (
     canvas: HTMLCanvasElement,
     recipe: Recipe,
