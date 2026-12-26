@@ -76,22 +76,21 @@ const Home: React.FC = () => {
 
   const renderYouTubeVideo = (
     videoId: string,
-    iframeTitle: string,
-    displayTitle?: string,
-    subtitle?: string
-  ) => (
-    <div className="home-film">
-      {(displayTitle || subtitle) && (
-        <div className="home-film-heading">
-          {displayTitle && <h1>{displayTitle}</h1>}
-
-          {subtitle && <p>{subtitle}</p>}
+    title: string,
+    subtitle: string,
+    layout: "featured" | "right" | "left"
+  ) => {
+    const Heading = layout === "featured" ? "h1" : "h2";
+    return (
+      <div className="home-film">
+        <div className={layout === "right" ? "home-film-heading home-film-right" : "home-film-heading"}>
+          <Heading>{title}</Heading>
+          <p>{subtitle}</p>
         </div>
-      )}
-
-      <YouTubePreview videoId={videoId} title={iframeTitle} featured={Boolean(displayTitle)} />
-    </div>
-  );
+        <YouTubePreview videoId={videoId} title={title} featured={layout === "featured"} />
+      </div>
+    );
+  };
 
   const renderVideo = (src: string, title: string, keyName: string) => (
     <LazyMount
@@ -201,8 +200,8 @@ const Home: React.FC = () => {
       {renderYouTubeVideo(
         "Y-aliyiA35g",
         "Lust for Life",
-        "Lust for Life",
-        "Open Studio — Tahj Jones & Joe Pearson · Awarded Best Original Music at the first-ever University of Pittsburgh 24hr Film Challenge"
+        "Open Studio — Tahj Jones & Joe Pearson · Awarded Best Original Music at the first-ever University of Pittsburgh 24hr Film Challenge",
+        "featured"
       )}
 
       {/* ========================= */}
@@ -211,12 +210,16 @@ const Home: React.FC = () => {
 
       {renderYouTubeVideo(
         "DEywH2kTPhk",
-        "Beethoven conducting performance"
+        "Beethoven · Egmont Overture",
+        "University of Pittsburgh Symphony Orchestra",
+        "right"
       )}
 
       {renderYouTubeVideo(
         "nAkN1-S5lvY",
-        "Holst conducting performance"
+        "Holst · St. Paul’s Suite",
+        "University of Pittsburgh Symphony Orchestra",
+        "left"
       )}
 
       {/* ========================= */}
