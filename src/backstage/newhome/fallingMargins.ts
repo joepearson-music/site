@@ -102,7 +102,6 @@ export async function prepareFallingMargins(input: DesignInput) {
 
   return (layer: HTMLDivElement) => {
     const page = layer.parentElement!;
-    const heading = page.querySelector<HTMLElement>(".nh-line")!;
     const margins = Array.from(layer.children) as HTMLElement[];
     const physics = gravity(page.querySelector<HTMLElement>(".nh-drops")!);
     const glyphs = new Set<Glyph>();
@@ -111,6 +110,7 @@ export async function prepareFallingMargins(input: DesignInput) {
     let tap: { id: number; x: number; y: number } | null = null;
 
     function draw() {
+      const heading = page.querySelector<HTMLElement>(".nh-line")!;
       const bottom = heading.offsetTop + heading.offsetHeight / 2;
       if (width === layer.clientWidth && height === bottom) return;
       width = layer.clientWidth;

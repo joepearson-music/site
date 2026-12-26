@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Portfolio, { portfolioPages } from "../../layout/Portfolio";
 import { Booking, Contact, Details } from "./Booking";
+import { VerticalProgram } from "./Program";
 import { CylinderCarousel } from "./CylinderCarousel";
 import { Item, packages, sections } from "./content";
 import { prepareFallingMargins } from "./fallingMargins";
@@ -32,9 +33,23 @@ function BookingDialog({ item, close }: { item: Item; close: () => void }) {
   </dialog>;
 }
 
+const phoneQuery = "(max-width: 767px), (pointer: coarse) and (max-height: 500px) and (max-width: 960px)";
+
 function Preview() {
+  const [phone, setPhone] = useState(() => window.matchMedia(phoneQuery).matches);
+  const Program = phone ? VerticalProgram : CylinderCarousel;
   const [selected, setSelected] = useState<Item | null>(null);
   useEffect(() => {
+    const query = window.matchMedia(phoneQuery);
+    function update() {
+      setPhone(query.matches);
+      setSelected(item => item?.media.type === "film" ? null : item);
+    }
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
+    if (phone) return;
     function onArrow(e: KeyboardEvent) {
       if (e.target !== document.body || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey ||
           (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
@@ -60,7 +75,7 @@ function Preview() {
     }
     window.addEventListener("keydown", onArrow);
     return () => window.removeEventListener("keydown", onArrow);
-  }, []);
+  }, [phone]);
   return <div className="home-content nh-preview">
     <div className="nh-drops" aria-hidden="true" />
     <div className="home-film-heading">
@@ -69,7 +84,7 @@ function Preview() {
         <button className="nh-link" onClick={() => setSelected(packages[3])}>Check my date</button>
       </p>
     </div>
-    {sections.map(section => <CylinderCarousel key={section.id} section={section} selected={selected} select={setSelected} />)}
+    {sections.map(section => <Program key={section.id} section={section} selected={selected} select={setSelected} />)}
     <Details />
     <SelfTitled />
     <Contact />

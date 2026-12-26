@@ -1,15 +1,10 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { Item, Section } from "./content";
 import { Arrow, Artwork } from "./Art";
 import { measure, offset, pose, wrap } from "./cylinder";
 
-type Props = {
-  section: Section;
-  selected: Item | null;
-  select: React.Dispatch<React.SetStateAction<Item | null>>;
-};
+import { FilmPlayer, ItemAction, SectionProps } from "./Program";
 
-export function CylinderCarousel({ section, selected, select: setSelected }: Props) {
+export function CylinderCarousel({ section, selected, select: setSelected }: SectionProps) {
   const { items, id, title } = section;
   const count = items.length;
   const [current, setCurrent] = useState(0);
@@ -221,22 +216,14 @@ export function CylinderCarousel({ section, selected, select: setSelected }: Pro
         <Artwork item={entry} priority={id === "conducting" && i === 0} />
         <span className={entry.media.type === "film" ? "nh-play" : ""} aria-hidden="true" />
       </button>)}
-      {playing && item.media.type === "film" && (item.media.youtube
-        ? <iframe className="nh-player" title={item.title}
-            src={"https://www.youtube-nocookie.com/embed/" + item.media.youtube + "?autoplay=1&playsinline=1"}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-        : <video className="nh-player" src={item.link} controls autoPlay playsInline aria-label={item.title} />)}
+      {playing && <FilmPlayer item={item} />}
     </div>
     <div className="nh-info" ref={caption}>
       <div aria-live="polite" aria-atomic="true">
         <h3>{item.title}</h3>
         <p>{item.caption}</p>
       </div>
-      {item.media.type !== "link"
-        ? <button type="button" onClick={activate}>
-            {playing ? "Close video" : item.media.type === "film" ? "Play video" : item.action}
-          </button>
-        : <a href={item.link} target={item.link.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer">{item.action}</a>}
+      <ItemAction item={item} playing={playing} activate={activate} />
     </div>
   </section>;
 }

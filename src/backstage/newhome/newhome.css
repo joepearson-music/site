@@ -219,3 +219,40 @@
 @media (prefers-reduced-motion: no-preference) {
   .nh-drops span { transition: left 160ms ease-out; }
 }
+.nh-list article + article {
+  border-top: 1px solid var(--purple);
+  margin-top: 12px;
+  padding-top: 20px;
+}
+.nh-list .nh-row {
+  display: grid;
+  grid-template-columns: clamp(68px, 21vw, 110px) minmax(0, 1fr);
+  gap: 16px;
+}
+.nh-list .nh-cover, .nh-list .nh-player {
+  display: block;
+  position: relative;
+  inset: auto;
+  transform: none;
+  z-index: auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 5% / 8.88889%;
+  background: var(--ink);
+}
+.nh-list .nh-cover { cursor: pointer; }
+.nh-row .nh-cover { aspect-ratio: 1; border-radius: 15%; }
+.nh-row .nh-art { width: 177.7778%; }
+.nh-list :is(.nh-art, .nh-play) { transform: translate(-50%, -50%); }
+.nh-list .nh-info {
+  display: block;
+  margin: 12px 0 0;
+  min-height: 0;
+  box-shadow: none;
+}
+.nh-row .nh-info { margin: 0; }
+.nh-list .nh-info :is(a, button) { width: fit-content; text-align: left; }
