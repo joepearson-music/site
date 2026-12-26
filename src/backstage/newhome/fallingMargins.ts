@@ -99,12 +99,31 @@ function gravity(layer: HTMLElement) {
 
 export async function prepareFallingMargins(input: DesignInput) {
   const { engine, recipe } = await prepareDesign(input);
+  // Use even lighting so the fine inner rings stand out at phone sizes.
+  const trefoil = { ...engine.derive({ ...input, shape: "trefoil" }), frame: null };
+  const centerCell = { ...engine.cellMetrics(6), width: 3.5, height: 4.5 };
+  const centerRamp = engine.calibrate(6);
+  // Turn each smaller pair of contours inward while keeping the type upright.
+  const layers = [1.03, 0.54, 0.285, 0.15].map((scale, i) => ({
+    cos: Math.cos(i * 0.25) / scale,
+    sin: Math.sin(i * 0.25) / scale,
+  }));
+
+  function centerpiece(x: number, y: number) {
+    let strongest = null;
+    for (const { cos, sin } of layers) {
+      const point = engine.sample(x * cos + y * sin, y * cos - x * sin, trefoil);
+      if (point && (!strongest || point.weight > strongest.weight)) strongest = point;
+    }
+    if (!strongest) return null;
+    const ridge = Math.min(1, Math.max(0, (strongest.weight - 0.415) * 2.25));
+    return { ink: strongest.ink, probability: 0.22 + ridge * 0.78, weight: 0.16 + ridge * 0.83 };
+  }
 
   return (layer: HTMLDivElement) => {
     const page = layer.parentElement!;
     const margins = Array.from(layer.children) as HTMLElement[];
     const center = page.querySelector<HTMLElement>(".nh-trefoil")!;
-    const trefoil = engine.derive({ ...input, shape: "trefoil" });
     const physics = gravity(page.querySelector<HTMLElement>(".nh-drops")!);
     const glyphs = new Set<Glyph>();
     const released = new Set<string>();
@@ -124,10 +143,12 @@ export async function prepareFallingMargins(input: DesignInput) {
       glyphs.clear();
       const ratio = Math.min(2, Math.ceil(window.devicePixelRatio || 1));
       const fontSize = width < 600 ? 8 : 9;
-      const cell = engine.cellMetrics(fontSize);
-      const ramp = engine.calibrate(fontSize);
+      const sideCell = engine.cellMetrics(fontSize);
+      const sideRamp = engine.calibrate(fontSize);
       for (const margin of [...margins, center]) {
         const middle = margin === center;
+        const cell = middle ? centerCell : sideCell;
+        const ramp = middle ? centerRamp : sideRamp;
         const h = middle ? center.clientHeight : height;
         const left = margin.getBoundingClientRect().left - bounds.left;
         const top = middle ? box.top - bounds.top : 0;
@@ -147,8 +168,10 @@ export async function prepareFallingMargins(input: DesignInput) {
           const fade = middle ? 1 : Math.min(1, (height - y) / (height * 0.35));
           for (let col = 0; col < Math.floor(w / cell.width); col++) {
             const x = (col + 0.5) * cell.width;
+            // On phones the two margins extend behind the center print.
+            if (!middle && y >= box.top - bounds.top && Math.abs(left + x - width / 2) < box.width / 2) continue;
             const point = middle
-              ? engine.sample(2 * x / w - 1, 2 * y / h - 1, trefoil)
+              ? centerpiece(2 * x / w - 1, 2 * y / h - 1)
               : field(right ? 1 - x / w : x / w, y / w);
             if (!point || (engine.bayer[row % 4][col % 4] + 0.5) / 16 >= Math.min(0.94, point.probability * 1.22) * fade) continue;
             const text = engine.quantize(point.weight * fade, col + 1, row + 2, ramp);

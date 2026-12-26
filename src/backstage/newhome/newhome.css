@@ -200,7 +200,28 @@
 @media (prefers-reduced-motion: reduce) {
   .nh-face { will-change: auto; }
 }
-.nh-trefoil { width: min(100%, clamp(164px, 20vw, 232px)); aspect-ratio: 1; margin: 0 auto 16px; }
+.nh-shell .portfolio {
+  --art-top: 64px;
+  /* Allow for the gap and half the first heading line. */
+  --art-size: clamp(88px, calc(33svh - var(--art-top) - 26px), 320px);
+}
+.nh-shell .portfolio-header { min-height: var(--art-top); }
+.nh-shell .portfolio-main { padding-top: 0; }
+.nh-trefoil {
+  width: min(100%, var(--art-size));
+  aspect-ratio: 1;
+  margin: 0 auto 8px;
+}
+/* On wide screens the navigation fits beside the center print. */
+@media (min-width: 58rem), (min-width: 40rem) and (max-height: 32rem) {
+  .nh-shell .portfolio { --art-top: 10px; }
+  .nh-shell .portfolio-header {
+    position: absolute;
+    inset: 0 0 auto;
+    min-height: 80px;
+  }
+  .nh-shell .portfolio-main { padding-top: var(--art-top); }
+}
 .nh-trefoil canvas { display: block; width: 100%; }
 .nh-drops {
   position: absolute;
