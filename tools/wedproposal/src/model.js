@@ -31,6 +31,8 @@ export const blank = {
   count: 1,
   songs: "",
   djList: "",
+  guestRequests: false,
+  karaoke: false,
   notes: "",
   fee: false,
   feeLabel: "Travel",
@@ -114,7 +116,13 @@ export function quote(s, r) {
         paidSongs,
       paidSongs * r.song,
     ]);
-  if (!isPiano) rows.push(["DJ requests", 0]);
+  const djExtras = [];
+  if (!isPiano) {
+    rows.push(["Couple’s advance DJ requests", 0]);
+    if (s.guestRequests) djExtras.push(["Live guest requests", 100]);
+    if (s.karaoke) djExtras.push(["Karaoke", 100]);
+    rows.push(...djExtras);
+  }
   if (s.fee) rows.push([s.feeLabel.trim() || "Additional service", s.amount]);
   const notes = [];
   if (paidSongs && s.songs.trim()) notes.push(["Piano", s.songs.trim()]);
@@ -125,7 +133,7 @@ export function quote(s, r) {
   if (subtotal > total) rows.push(["Package cap", total - subtotal]);
   const deposit = Math.round(total * defaults.deposit) / 100;
   const included = [];
-  if (!isPiano) included.push("DJ song requests");
+
   if (!isDJ && r.policy === "new")
     included.push("Piano selections from my repertoire");
   if (paidSongs)
@@ -142,6 +150,7 @@ export function quote(s, r) {
     total,
     deposit,
     included,
+    djExtras,
     range:
       start === null
         ? "Time to be confirmed"

@@ -53,9 +53,19 @@
     <div class="slider"><input aria-label="Performance length in hours" type="range" name="hours" id="hours" min="4" max="6" step=".5">
     <div class="ticks" aria-hidden="true"><span>4 hrs</span><span>4.5</span><span>5 hrs</span><span>5.5</span><span>6 hrs</span></div></div>
     <div id="segments">
-     <div class="line"><label for="ceremony">Ceremony piano</label><select name="ceremony" id="ceremony"></select></div>
-     <div class="line"><label for="cocktail">Cocktail piano</label><select name="cocktail" id="cocktail"></select></div>
-     <div class="line"><label id="reception"></label><output id="remaining"></output></div>
+     <div class="pianoSliders">
+      <div>
+       <div class="line"><label for="ceremony">Ceremony piano</label><output id="ceremonyTime" for="ceremony"></output></div>
+       <input type="range" name="ceremony" id="ceremony" min="0" max="90" step="15">
+       <div class="ticks" aria-hidden="true"><span id="ceremonyMin">Off</span><span>90 min</span></div>
+      </div>
+      <div>
+       <div class="line"><label for="cocktail">Cocktail piano</label><output id="cocktailTime" for="cocktail"></output></div>
+       <input type="range" name="cocktail" id="cocktail" min="0" max="120" step="15">
+       <div class="ticks" aria-hidden="true"><span id="cocktailMin">Off</span><span>120 min</span></div>
+      </div>
+     </div>
+     <div class="line reception"><strong id="reception"></strong><output id="remaining" for="hours ceremony cocktail"></output></div>
     </div>
    </section>
    <section>
@@ -68,8 +78,12 @@
      </div>
     </div>
     <div id="djBlock">
-     <label class="row" for="djList"><b>DJ song requests</b><span class="tag">Included</span></label>
-     <textarea id="djList" name="djList" maxlength="350" placeholder="Must-plays, first dance, do-not-play list…"></textarea>
+     <label class="row" for="djList"><b>Couple’s DJ requests</b><span class="tag">Included</span></label>
+     <small id="playlistHelp">Send requests before the event. Spotify is preferred, but any streaming playlist works.</small>
+     <textarea id="djList" name="djList" aria-describedby="playlistHelp" maxlength="1500" placeholder="Playlist link, first dance, must-plays or songs to skip…"></textarea>
+     <label class="row option"><b>Live guest requests</b><span>+$100</span><input type="checkbox" name="guestRequests" role="switch" aria-describedby="wifi"></label>
+     <label class="row option"><b>Karaoke</b><span>+$100</span><input type="checkbox" name="karaoke" role="switch" aria-describedby="wifi"></label>
+     <small id="wifi">The venue must provide Wi-Fi for either add-on.</small>
     </div>
     <label class="row"><b>Additional service or travel</b><input type="checkbox" role="switch" name="fee"></label>
     <div class="fields inset" id="extra"><label>Description<input name="feeLabel" maxlength="48"></label><label>Fee ($)<input name="amount" type="number" min="0" max="99999"></label></div>

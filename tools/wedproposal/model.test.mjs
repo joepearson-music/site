@@ -83,3 +83,52 @@ test("Changing service removes inactive rider content", () => {
     ["Piano selections", "Piano repertoire"],
   ]);
 });
+
+test("DJ add-ons are independent, need venue Wi-Fi and respect the booking cap", () => {
+  for (const kind of ["dj", "both", "piano"]) {
+    for (const guestRequests of [false, true]) {
+      for (const karaoke of [false, true]) {
+        const input = { kind, guestRequests, karaoke };
+        const q = contract(input);
+        const count =
+          kind === "piano" ? 0 : Number(guestRequests) + Number(karaoke);
+        assert.equal(q.djExtras.length, count);
+        assert.equal(q.total, contract({ kind }).total + 100 * count);
+        assert.equal(q.deposit, q.total * 0.4);
+        assert.equal(q.balance, q.total - q.deposit);
+        assert.equal(q.clauses[1][1][0].includes("Wi-Fi"), count > 0);
+        assert.equal(
+          q.included.includes("live guest requests ($100)"),
+          kind !== "piano" && guestRequests,
+        );
+        assert.equal(
+          q.included.includes("karaoke ($100)"),
+          kind !== "piano" && karaoke,
+        );
+        assert.equal(q.included.includes("Spotify"), kind !== "piano");
+        assert.equal(q.included.includes("before the event"), kind !== "piano");
+      }
+    }
+  }
+  const q = contract({ hours: 6, guestRequests: true, karaoke: true });
+  assert.equal(q.total, 5000);
+  assert.equal(q.deposit, 2000);
+  assert.deepEqual(q.rows.at(-1), ["Package cap", -200]);
+});
+test("Catering defaults to a hot meal and retains custom terms", () => {
+  assert.match(contract({}).clauses[2][1][0], /hot meal/);
+  assert.equal(
+    contract({ catering: "Custom catering" }).clauses[2][1][0],
+    "Custom catering",
+  );
+});
+test("Each pair of piano slider settings preserves the booked time", () => {
+  for (let ceremony = 0; ceremony <= 90; ceremony += 15) {
+    for (let cocktail = 0; cocktail <= 120; cocktail += 15) {
+      const q = calc({ kind: "piano", hours: 4, ceremony, cocktail });
+      assert.equal(q.schedule.at(-1).duration, 240 - ceremony - cocktail);
+      assert.equal(q.schedule.at(-1).end, "8:00 PM");
+      assert.equal(q.total, 2500);
+    }
+  }
+});

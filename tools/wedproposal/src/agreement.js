@@ -14,7 +14,8 @@ export const terms = {
   parking: 1,
   siteNeeds:
     "The Client will provide a dry, level performance area, overhead weather protection outdoors and safe, grounded electrical power within reach of the setup.",
-  catering: "The Client will provide drinking water. No meal is required.",
+  catering:
+    "The Client will provide a hot meal and drinking water for the Performer.",
   cancelDays: 60,
   cancelPercent: 100,
   moveMonths: 3,
@@ -73,6 +74,19 @@ export function agreement(s, r) {
   const included = q.included.map((i) =>
     i.replace("my repertoire", "the Performer's repertoire"),
   );
+  const requestTerms =
+    s.kind === "piano"
+      ? ""
+      : "The couple’s DJ requests are free and must be submitted before the event. Spotify is preferred, but playlists from any streaming service are accepted.";
+  const booked = q.djExtras
+    .map(([name, amount]) => name.toLowerCase() + " (" + money(amount) + ")")
+    .join(" and ");
+  const djTerms =
+    requestTerms &&
+    requestTerms +
+      (booked
+        ? " The total fee includes " + booked + "."
+        : " Live guest requests and karaoke are excluded.");
   const service =
     lineup +
     ". Coverage is " +
@@ -101,7 +115,12 @@ export function agreement(s, r) {
         s.parking +
         (s.parking === 1 ? " vehicle" : " vehicles")
       : "") +
-    ". The Client must disclose sound limits, curfews and access restrictions in advance.";
+    ". The Client must disclose sound limits, curfews and access restrictions in advance." +
+    (q.djExtras.length
+      ? " The Client must ensure the venue provides Wi-Fi for " +
+        q.djExtras.map(([name]) => name.toLowerCase()).join(" and ") +
+        "."
+      : "");
   const charge = money(
     Math.max(q.deposit, Math.round(q.total * s.cancelPercent) / 100),
   );
@@ -161,9 +180,14 @@ export function agreement(s, r) {
     clauses,
     extras,
     acceptance,
-    included: included.length
-      ? "Included in the fee: " + included.join(" / ") + "."
-      : "",
+    included: [
+      included.length
+        ? "Included in the fee: " + included.join(" / ") + "."
+        : "",
+      djTerms,
+    ]
+      .filter(Boolean)
+      .join(" "),
     payment: s.payment.trim(),
   };
 }

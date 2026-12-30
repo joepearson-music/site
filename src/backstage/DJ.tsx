@@ -33,7 +33,7 @@ const packages = [
   },
   {
     name: "DJ",
-    text: "An open dance floor DJ set of about two hours. I take requests, so your guests can help shape the night.",
+    text: "An open dance floor DJ set of about two hours. Send your playlist before the event. Live guest requests and karaoke are optional extras.",
   },
 ];
 
@@ -51,8 +51,8 @@ const questions = [
     "Every booking gets a custom quote. Choose a package and send your date, location and approximate schedule. If you’re still deciding, select “Help me choose.”",
   ],
   [
-    "Can guests request songs?",
-    "Yes, I take requests during the DJ set. Let me know ahead of time which songs you want to hear and which ones to skip.",
+    "How do song requests and karaoke work?",
+    "Send your DJ requests before the event at no extra charge. I prefer Spotify, but a playlist from any streaming service works. Live guest requests cost $100 and karaoke costs $100. Your venue must provide Wi-Fi for either option.",
   ],
   [
     "What equipment do you bring?",

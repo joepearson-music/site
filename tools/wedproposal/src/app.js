@@ -138,16 +138,20 @@ function minutes(n) {
     (n % 60 ? (n % 60) + " min" : "")
   );
 }
-for (let key of ["ceremony", "cocktail"]) {
-  $(key).innerHTML = Array.from(
-    { length: key === "ceremony" ? 7 : 9 },
-    (_, i) =>
-      '<option value="' +
-      i * 15 +
-      '">' +
-      (i ? minutes(i * 15) : "Off") +
-      "</option>",
-  ).join("");
+function updatePianoSlider(key, other) {
+  const slider = $(key);
+  // A combination booking always includes at least one piano segment.
+  const min = state.kind === "both" && !state[other] ? 15 : 0;
+  slider.min = min;
+  slider.value = state[key];
+  const display = state[key] ? state[key] + " min" : "Off";
+  $(key + "Min").textContent = min ? "15 min" : "Off";
+  $(key + "Time").textContent = display;
+  slider.setAttribute("aria-valuetext", display);
+  slider.style.setProperty(
+    "--pos",
+    ((state[key] - min) / (slider.max - min)) * 100 + "%",
+  );
 }
 function summary(q) {
   return `<div class="cover"><img src="${HERO}" alt="">
@@ -210,11 +214,9 @@ function update() {
     state.hours * 60 - state.ceremony - state.cocktail,
   );
   $("reception").textContent = piano ? "Reception piano" : "Reception DJ";
-  // Keep at least one piano segment in a combined package.
-  for (const k of ["ceremony", "cocktail"]) {
-    const other = k === "ceremony" ? "cocktail" : "ceremony";
-    $(k).options[0].disabled = !piano && !state[other];
-  }
+  updatePianoSlider("ceremony", "cocktail");
+  updatePianoSlider("cocktail", "ceremony");
+  $("wifi").classList.toggle("required", state.guestRequests || state.karaoke);
   const q = agreement(state, rates),
     total = q.total;
   $("setBlock").hidden = dj;

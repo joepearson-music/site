@@ -393,18 +393,72 @@ input[type="range"]::-moz-range-thumb {
   margin-top: 21px;
   padding-top: 8px;
 }
-#segments .line {
-  margin-top: 12px;
+.pianoSliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 32px);
+  padding: 10px 3px 16px;
 }
-#segments select {
-  width: 112px;
+.pianoSliders .line {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.pianoSliders .line label,
+.pianoSliders output {
   font-size: 14px;
-  margin: 0;
-  height: 37px;
 }
-#remaining {
-  width: 112px;
-  padding-left: 14px;
+.pianoSliders input[type="range"] {
+  background-size: 100% 4px;
+  height: 36px;
+}
+.pianoSliders input[type="range"]::-webkit-slider-thumb {
+  height: 17px;
+  width: 17px;
+}
+.pianoSliders input[type="range"]::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+}
+.pianoSliders .ticks {
+  font-size: 12px;
+  margin-top: -2px;
+}
+#segments .reception {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.reception strong {
+  font-size: 14px;
+}
+#djBlock .option {
+  gap: 12px;
+  margin-top: 16px;
+}
+.option span {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--green);
+}
+#playlistHelp,
+#wifi {
+  line-height: 1.5;
+  margin-top: 8px;
+}
+#wifi.required {
+  color: var(--green);
+  font-weight: 600;
+}
+@media (max-width: 540px), (min-width: 891px) and (max-width: 970px) {
+  .pianoSliders .line {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pianoSliders .line label {
+    font-size: 13px;
+  }
+  .pianoSliders output {
+    font-size: 13px;
+  }
 }
 .row {
   margin-top: 22px;
