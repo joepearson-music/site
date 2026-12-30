@@ -1,0 +1,5 @@
+const deck = `<rect x="5" y="9" width="54" height="35" rx="3"/><path d="M9 44v2h6v-2m34 0v2h6v-2M10 14h6m-6 25h4m37-2v3m-4-3v3M51 17v7l-5 6m-2 2 3-3"/><circle cx="51" cy="15" r="2"/><circle cx="29" cy="26" r="14"/><circle cx="29" cy="26" r="5"/><path d="M29 16a10 10 0 0 0-10 10m20 0a10 10 0 0 1-10 10"/>`;
+const grand = `<path d="M8 27h29c1-5 12-1 14-8L17 5Q14 4 14 7v13M19 9l-4 17m2-7h10l2 7H13l1-7M8 27v9h29v-9m0 9 14-8v-9M8 30h29m-26 0v3m4-3v3m7-3v3m4-3v3m4-3v3M10 36l1 12h2l1-12m17 0 1 12h2l1-12m12-5v10h2l1-12m-30 7v6h6v-6m-3 6v2m-3 0h6"/>`;
+const both = `<circle cx="47" cy="23" r="16"/><circle cx="47" cy="23" r="5"/><path d="M47 12a11 11 0 0 0-8 4m19 7a11 11 0 0 1-11 11"/><g transform="translate(-3,5) scale(.86)"><path d="M8 27H14V5l37 14v10l-14 7H8Z" fill="var(--tile)" stroke="var(--tile)" stroke-width="6"/>${grand}</g>`;
+export const art = (key) =>
+  `<svg class="instrument" viewBox="0 0 66 52" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${{ dj: deck, piano: grand, both }[key]}</svg>`;

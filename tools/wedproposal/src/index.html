@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><link rel="icon" href="data:,"><title>Wedding proposals | Joe Pearson</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+ <nav class="shell">
+  <div class="logo"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.1"><path d="M4 18v6m6-14v20m6-26v32m6-24v16m6-21v26m6-17v8"/></g></svg>Joe Pearson</div>
+  <div class="links">
+   <button id="saved"><i data-i="FolderOpen"></i><span>Saved proposals</span></button>
+   <button id="settings" title="Settings" aria-label="Settings"><i data-i="Settings2"></i><span>Settings</span></button>
+   <button class="outline" id="new"><i data-i="Plus"></i>New<span> proposal</span></button>
+  </div>
+ </nav>
+</header>
+<main class="shell">
+ <div class="bar">
+  <h1>Proposal builder</h1>
+  <div class="actions"><button id="save" class="outline"><i data-i="Save"></i><span>Save draft</span></button>
+  <button id="download" class="primary"><i data-i="Download"></i>Download PDF</button></div>
+ </div>
+ <div class="columns">
+  <form id="builder" autocomplete="off">
+   <section>
+    <h2><i data-i="CalendarDays"></i>Event details</h2>
+    <div class="fields">
+     <label>Couple’s names<input name="couple" maxlength="70" placeholder="Alex & Jordan" required></label>
+     <label>Wedding date<input name="date" type="date" max="9999-12-31"></label>
+     <label>Venue<input name="venue" maxlength="85" placeholder="Venue or location"></label>
+     <label>Start time<input name="start" type="time"></label>
+    </div>
+   </section>
+   <section>
+    <h2><i data-i="Music2"></i>Music package</h2>
+    <div class="packages" role="radiogroup" aria-label="Choose a music package" id="packages"></div>
+    <div class="line"><strong>Performance length</strong><output id="duration" for="hours"></output></div>
+    <div class="slider"><input aria-label="Performance length in hours" type="range" name="hours" id="hours" min="4" max="6" step=".5">
+    <div class="ticks" aria-hidden="true"><span>4 hrs</span><span>4.5</span><span>5 hrs</span><span>5.5</span><span>6 hrs</span></div></div>
+    <div id="segments">
+     <div class="line"><label for="ceremony">Ceremony piano</label><select name="ceremony" id="ceremony"></select></div>
+     <div class="line"><label for="cocktail">Cocktail piano</label><select name="cocktail" id="cocktail"></select></div>
+     <div class="line"><label id="reception"></label><output id="remaining"></output></div>
+    </div>
+   </section>
+   <section>
+    <h2><i data-i="ListMusic"></i>Requests & extras</h2>
+    <div id="pianoBlock">
+     <label class="row"><span><b id="policy"></b><small id="songRate"></small></span><input type="checkbox" name="requests" role="switch"></label>
+     <div id="songInfo" class="inset">
+      <div class="line"><b>Number of songs</b><div class="stepper"><button type="button" aria-label="Remove one song" id="minus"><i data-i="Minus"></i></button><output id="count"></output><button type="button" aria-label="Add one song" id="plus"><i data-i="Plus"></i></button></div></div>
+      <label>Piano selections<textarea name="songs" maxlength="350" placeholder="Song titles and artists, if known"></textarea></label>
+     </div>
+    </div>
+    <div id="djBlock">
+     <label class="row" for="djList"><b>DJ song requests</b><span class="tag">Included</span></label>
+     <textarea id="djList" name="djList" maxlength="350" placeholder="Must-plays, first dance, do-not-play list…"></textarea>
+    </div>
+    <label class="row"><b>Additional service or travel</b><input type="checkbox" role="switch" name="fee"></label>
+    <div class="fields inset" id="extra"><label>Description<input name="feeLabel" maxlength="48"></label><label>Fee ($)<input name="amount" type="number" min="0" max="99999"></label></div>
+    <label class="notes">Personal note<textarea name="notes" maxlength="650" placeholder="Add a message or special details for the couple"></textarea></label>
+   </section>
+  </form>
+  <aside>
+   <section class="preview">
+    <div class="previewTop"><div><span class="dot"></span>Live quote</div><button id="expand" title="Expand proposal" aria-label="Expand proposal"><i data-i="Maximize2"></i></button></div>
+    <div id="summary"></div>
+   </section>
+
+  </aside>
+ </div>
+</main>
+<dialog id="modal"><div class="modalhead"><h2 id="mtitle"></h2><button id="close" aria-label="Close"><i data-i="X"></i></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div class="mobile"><button id="mobView"><i data-i="Eye"></i>View proposal</button><strong id="mobTotal"></strong></div>
+<script>/* APP */</script>
+</body>
+</html>

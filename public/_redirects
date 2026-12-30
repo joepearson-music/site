@@ -2,6 +2,10 @@
 /backstage/redesign/about /about 301
 /backstage/redesign / 301
 
+# Wedding proposals use an isolated, browser-only document.
+/backstage/wedproposal /backstage/wedproposal/index.html 200
+/backstage/wedproposal/ /backstage/wedproposal/index.html 200
+
 # Serve the standalone, readable graphic grammar before the SPA fallback.
 /backstage/design-system /backstage/design-system/index.html 200
 /backstage/design-system/ /backstage/design-system/index.html 200

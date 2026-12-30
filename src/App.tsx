@@ -87,6 +87,7 @@ const App: React.FC = () => (
     <Routes>
       <Route path="/backstage/newhome" element={<React.Suspense fallback={null}><NewHome /></React.Suspense>} />
       <Route path="/backstage/password" element={<Password />} />
+      <Route path="/backstage/wedproposal" element={<iframe title="Wedding proposal builder" src="/backstage/wedproposal/index.html" style={{ position: "fixed", inset: 0, width: "100%", height: "100%", border: 0 }} />} />
       <Route path="/backstage/DJ" element={<DJ />} />
       <Route path="/backstage/chordbabel" element={<Navigate replace to="/backstage/babel" />} />
       <Route path="/backstage/babel" element={<ChordBabel />} />
