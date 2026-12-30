@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><link rel="icon" href="data:,"><title>Wedding proposals | Joe Pearson</title>
+<meta name="robots" content="noindex, nofollow"><link rel="icon" href="data:,"><title>Wedding agreements | Joe Pearson</title>
 <style>/* STYLE */</style>
 </head>
 <body>
@@ -10,15 +10,15 @@
  <nav class="shell">
   <div class="logo"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3.1"><path d="M4 18v6m6-14v20m6-26v32m6-24v16m6-21v26m6-17v8"/></g></svg>Joe Pearson</div>
   <div class="links">
-   <button id="saved"><i data-i="FolderOpen"></i><span>Saved proposals</span></button>
+   <button id="saved"><i data-i="FolderOpen"></i><span>Saved agreements</span></button>
    <button id="settings" title="Settings" aria-label="Settings"><i data-i="Settings2"></i><span>Settings</span></button>
-   <button class="outline" id="new"><i data-i="Plus"></i>New<span> proposal</span></button>
+   <button class="outline" id="new"><i data-i="Plus"></i>New<span> agreement</span></button>
   </div>
  </nav>
 </header>
 <main class="shell">
  <div class="bar">
-  <h1>Proposal builder</h1>
+  <h1>Agreement builder</h1>
   <div class="actions"><button id="save" class="outline"><i data-i="Save"></i><span>Save draft</span></button>
   <button id="download" class="primary"><i data-i="Download"></i>Download PDF</button></div>
  </div>
@@ -32,6 +32,19 @@
      <label>Venue<input name="venue" maxlength="85" placeholder="Venue or location"></label>
      <label>Start time<input name="start" type="time"></label>
     </div>
+   <details class="terms"><summary>Parties &amp; venue <span id="openFields"></span></summary>
+    <small>Enter the person responsible for payment. Blank contact lines can be completed in the PDF before signing.</small>
+    <div class="fields">
+     <label>Client’s legal name<input name="client" maxlength="80"></label>
+     <label>Client phone<input name="clientPhone" type="tel" maxlength="28"></label>
+     <label>Client email<input type="email" name="clientEmail" maxlength="90"></label>
+     <label>Client mailing address<input name="clientAddress" maxlength="130"></label>
+     <label class="wide">Venue street address<input name="venueAddress" maxlength="140"></label>
+     <label>Day-of contact<input name="dayContact" maxlength="65"></label>
+     <label>Contact phone<input name="dayPhone" type="tel" maxlength="28"></label>
+    </div>
+    <button id="performer" class="outline" type="button">Edit performer details</button>
+   </details>
    </section>
    <section>
     <h2><i data-i="Music2"></i>Music package</h2>
@@ -60,13 +73,45 @@
     </div>
     <label class="row"><b>Additional service or travel</b><input type="checkbox" role="switch" name="fee"></label>
     <div class="fields inset" id="extra"><label>Description<input name="feeLabel" maxlength="48"></label><label>Fee ($)<input name="amount" type="number" min="0" max="99999"></label></div>
-    <label class="notes">Personal note<textarea name="notes" maxlength="650" placeholder="Add a message or special details for the couple"></textarea></label>
+    <label class="notes" id="setBlock">Piano sets and breaks<textarea name="sets" maxlength="320" placeholder="Optional set lengths, breaks and recorded music between sets"></textarea></label>
+    <label class="notes">Equipment and included services<textarea name="scope" maxlength="600" placeholder="Who provides the piano, speakers, lighting and microphones? Include first dance or travel details here."></textarea></label>
+   </section>
+   <section>
+    <h2><i data-i="ListMusic"></i>Agreement terms</h2>
+    <details class="terms" open><summary>Payment &amp; overtime</summary>
+    <div class="fields">
+      <label>Deposit on signing (%)<input type="number" value="40" readonly></label>
+      <label>Tax treatment<select name="tax"><option value="included">Applicable taxes included</option><option value="none">No tax charged</option></select></label>
+      <label class="wide">Payment instructions<textarea name="payment" maxlength="220" required></textarea></label>
+    </div>
+    <small>Overtime is only available under a separate written agreement on time and price.</small>
+    </details>
+    <details class="terms"><summary>Venue, access &amp; meals</summary>
+     <div class="fields">
+      <label>Setup time (minutes)<input name="setup" type="number" min="0" max="720" required></label>
+      <label>Parking spaces<input name="parking" type="number" min="0" max="12" required></label>
+      <label class="wide">Space, weather and power<textarea name="siteNeeds" maxlength="390" required></textarea></label>
+      <label class="wide">Food and drinks<textarea name="catering" maxlength="250" required></textarea></label>
+     </div>
+     <small id="access"></small>
+    </details>
+    <details class="terms"><summary>Cancellation &amp; rescheduling</summary>
+     <small>The deposit is nonrefundable for client cancellations. Payments already made count toward the cancellation charge.</small>
+     <div class="fields">
+      <label>Cancellation window (days)<input name="cancelDays" type="number" min="1" max="730" required></label>
+      <label>Fee owed in window (%)<input name="cancelPercent" type="number" min="40" max="100" required></label>
+      <label class="wide">Notice for one date change (months)<input name="moveMonths" type="number" min="1" max="24" required></label>
+     </div>
+    </details>
+    <div class="inset" id="legacyNote" hidden><b>Previous proposal note</b><small>This note stays out of the agreement unless you copy it into the terms below.</small><p></p></div>
+    <label class="notes">Additional terms<textarea name="notes" maxlength="1200" placeholder="These terms will be included in the signed agreement."></textarea></label>
+    <button type="button" class="outline review">Review full agreement</button>
    </section>
   </form>
   <aside>
    <section class="preview">
-    <div class="previewTop"><div><span class="dot"></span>Live quote</div><button id="expand" title="Expand proposal" aria-label="Expand proposal"><i data-i="Maximize2"></i></button></div>
-    <div id="summary"></div>
+    <div class="previewTop"><div><span class="dot"></span>Live quote</div><button id="expand" title="Review agreement" aria-label="Review agreement"><i data-i="Maximize2"></i></button></div>
+    <div id="summary"></div><button class="review fullReview"><i data-i="Eye"></i>Review agreement</button>
    </section>
 
   </aside>
@@ -74,7 +119,7 @@
 </main>
 <dialog id="modal"><div class="modalhead"><h2 id="mtitle"></h2><button id="close" aria-label="Close"><i data-i="X"></i></button></div><div id="content"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<div class="mobile"><button id="mobView"><i data-i="Eye"></i>View proposal</button><strong id="mobTotal"></strong></div>
+<div class="mobile"><button id="mobView"><i data-i="Eye"></i>View agreement</button><strong id="mobTotal"></strong></div>
 <script>/* APP */</script>
 </body>
 </html>

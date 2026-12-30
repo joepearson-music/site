@@ -11,11 +11,12 @@ export const defaults = {
   pianoExtra: 300,
   bothExtra: 500,
   song: 100,
-  deposit: 20,
+  deposit: 40,
   policy: "new",
   brand: "Joe Pearson",
-  contact: "joepearson.music",
-  next: "Reply to confirm the details and request a booking agreement.",
+  address: "",
+  email: "joepearson@pitt.edu",
+  phone: "(267) 333-3816",
 };
 export const blank = {
   couple: "",
@@ -122,7 +123,7 @@ export function quote(s, r) {
   const subtotal = rows.reduce((sum, row) => sum + row[1], 0);
   const total = Math.min(subtotal, 5000);
   if (subtotal > total) rows.push(["Package cap", total - subtotal]);
-  const deposit = Math.round(total * (r.deposit || 0)) / 100;
+  const deposit = Math.round(total * defaults.deposit) / 100;
   const included = [];
   if (!isPiano) included.push("DJ song requests");
   if (!isDJ && r.policy === "new")

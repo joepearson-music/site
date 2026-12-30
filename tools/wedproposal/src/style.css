@@ -934,3 +934,105 @@ body:has(dialog[open]) {
     font-size: 11px;
   }
 }
+.terms {
+  border-top: 1px solid var(--border);
+  margin-top: 21px;
+  padding-top: 16px;
+}
+.terms summary {
+  font-weight: 600;
+  color: var(--green);
+  cursor: pointer;
+  line-height: 1.6;
+}
+.terms small,
+.terms button {
+  margin-top: 13px;
+  line-height: 1.5;
+}
+.terms[open] .fields {
+  margin-top: 14px;
+}
+.terms textarea {
+  height: 94px;
+}
+#openFields {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  float: right;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.review.outline {
+  margin-top: 18px;
+  width: 100%;
+}
+.fullReview {
+  width: 100%;
+  color: var(--green);
+  height: 48px;
+}
+.paymentLine {
+  padding: 0 28px 18px;
+  background: #eef4ef;
+  color: var(--green);
+  font-size: 14px;
+}
+.paymentLine div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 5px;
+}
+.total {
+  padding-bottom: 8px;
+}
+.cover {
+  min-height: 148px;
+  padding: 22px 26px;
+}
+.document {
+  padding: 25px 27px;
+  line-height: 1.5;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  color: #141414;
+}
+.document h3 {
+  font-size: 19px;
+  margin: 20px 0 8px;
+}
+.document p {
+  margin: 0 0 9px;
+  white-space: pre-line;
+}
+.document .reminder {
+  background: var(--paper);
+  padding: 14px;
+  margin-bottom: 15px;
+}
+#modal:has(.document) {
+  width: min(720px, 95vw);
+}
+#modal:has(.document) .modalhead {
+  background: #fff;
+}
+@media (max-width: 600px) {
+  .paymentLine {
+    padding: 0 16px 16px;
+    font-size: 13px;
+  }
+  .document {
+    padding: 18px;
+  }
+  #openFields {
+    font-size: 11px;
+  }
+}
+@media (min-width: 891px) and (max-height: 850px) {
+  aside {
+    position: static;
+  }
+}

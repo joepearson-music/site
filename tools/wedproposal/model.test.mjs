@@ -39,3 +39,47 @@ test("Capped total and included services", () => {
   assert.ok(q.included.includes("2 new piano arrangements"));
   assert.equal(q.schedule.at(-1).end, "10:00 PM");
 });
+
+import { agreement, terms } from "./src/agreement.js";
+const contract = (s) =>
+  agreement({ ...blank, ...terms, ...s }, { ...defaults, deposit: 20 });
+test("Use 40% even on a legacy draft, round to cents and credit the deposit", () => {
+  const sample = contract({ date: "2027-09-18" });
+  assert.equal(sample.deposit, 1800);
+  assert.equal(sample.balance, 2700);
+  assert.equal(sample.due, "September 11, 2027");
+  const cap = contract({ hours: 6, requests: true, count: 2 });
+  assert.equal(cap.deposit, 2000);
+  assert.equal(cap.balance, 3000);
+  assert.match(cap.clauses[0][1][0], /separate written agreement/);
+  assert.match(cap.clauses[4][1][0], /60 or fewer calendar days/);
+  assert.match(
+    cap.clauses[4][1][0],
+    /100% of the fee \(\$5,000\), including the deposit/,
+  );
+  assert.match(cap.clauses[4][1][1], /3 months/);
+});
+test("Calculate calendar dates across a year boundary, leap day and midnight", () => {
+  assert.equal(contract({ date: "2028-01-02" }).due, "December 26, 2027");
+  assert.equal(contract({ date: "2028-03-07" }).due, "February 29, 2028");
+  assert.equal(
+    contract({ start: "00:30" }).access,
+    "11:00 PM on the preceding day",
+  );
+  assert.match(contract({ start: "20:00" }).service, /next day/);
+});
+test("Changing service removes inactive rider content", () => {
+  const state = {
+    sets: "Two sets",
+    djList: "First dance",
+    requests: true,
+    songs: "Piano repertoire",
+  };
+  assert.deepEqual(contract({ ...state, kind: "dj" }).extras, [
+    ["DJ selections", "First dance"],
+  ]);
+  assert.deepEqual(contract({ ...state, kind: "piano" }).extras, [
+    ["Piano sets and breaks", "Two sets"],
+    ["Piano selections", "Piano repertoire"],
+  ]);
+});

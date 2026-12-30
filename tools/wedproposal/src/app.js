@@ -26,6 +26,7 @@ import {
   dateLabel,
   money,
 } from "./model.js";
+import { agreement, contacts, missingContacts, terms } from "./agreement.js";
 import { download } from "./pdf.js";
 const icons = {
   FolderOpen,
@@ -71,7 +72,7 @@ const form = $("builder"),
   modal = $("modal"),
   content = $("content");
 modal.setAttribute("aria-labelledby", "mtitle");
-$("saved").setAttribute("aria-label", "Saved proposals");
+$("saved").setAttribute("aria-label", "Saved agreements");
 document
   .querySelectorAll("[data-i]")
   .forEach((el) => (el.outerHTML = icon(el.dataset.i)));
@@ -102,8 +103,18 @@ function toast(text) {
   timer = setTimeout(() => ($("toast").hidden = true), 3600);
 }
 function start(data, settings, newId = null) {
-  state = { ...data };
-  rates = { ...settings };
+  state = { ...blank, ...terms, ...data };
+  if (!("cancelDays" in data) && data.notes) {
+    state.legacyNote = data.notes;
+    state.notes = "";
+  }
+  $("legacyNote").hidden = !state.legacyNote;
+  $("legacyNote").querySelector("p").textContent = state.legacyNote || "";
+  rates = { ...defaults, ...settings, deposit: defaults.deposit };
+  if (!settings.email && settings.contact?.includes("@"))
+    rates.email = settings.contact;
+  delete rates.next;
+  delete rates.contact;
   id = newId;
   dirty = false;
   $("packages").innerHTML = Object.keys(names)
@@ -138,18 +149,41 @@ for (let key of ["ceremony", "cocktail"]) {
       "</option>",
   ).join("");
 }
-function summary(full = false) {
-  const q = quote(state, rates);
+function summary(q) {
   return `<div class="cover"><img src="${HERO}" alt="">
- <div class="kicker">Wedding music proposal</div><h3>${esc(state.couple.trim() || "Your wedding")}</h3>
+ <div class="kicker">Wedding music agreement</div><h3>${esc(state.couple.trim() || "Your wedding")}</h3>
  <div class="meta"><span>${icon("Calendar", 14)}${esc(dateLabel(state.date))}</span><span>${icon("MapPin", 14)}${esc(state.venue.trim() || "Venue to be confirmed")}</span></div></div>
  <div class="details"><h3>Music timeline</h3>
  <div class="timeline">${q.schedule.map((o) => `<div class="slot"><time>${o.at || "TBD"}</time><i></i><b>${o.label}</b><span>${o.service}</span></div>`).join("")}
  <div class="slot"><time>${q.schedule.at(-1).end || "TBD"}</time><i></i><b>Music ends</b><span>${state.hours} hours</span></div></div>
- <div class="prices"><h3>${full ? "Included in your quote" : "Investment"}</h3>${full ? q.included.map((item) => '<div class="price">• ' + esc(item) + "</div>").join("") : q.rows.map(([k, v]) => `<div class="price"><span>${esc(k)}</span><b class="${v ? "" : "free"}">${v ? money(v) : "Included"}</b></div>`).join("")}</div>
- ${full && q.notes.length ? '<div class="notesList">' + q.notes.map(([k, v]) => "<p><b>" + k + "</b> · " + esc(v) + "</p>").join("") + "</div>" : ""}</div>
- <div class="total" aria-live="polite">Proposal total<b>${money(q.total)}</b></div>
- ${full ? `<div id="how">${q.deposit ? "A " + rates.deposit + "% deposit of " + money(q.deposit) + " reserves your date. " : ""}${esc(rates.next)}<small>${[rates.brand, rates.contact].filter(Boolean).map(esc).join(" · ")}</small></div>` : ""}`;
+ <div class="prices"><h3>Fees</h3>${q.rows.map(([k, v]) => `<div class="price"><span>${esc(k)}</span><b class="${v ? "" : "free"}">${v ? money(v) : "Included"}</b></div>`).join("")}</div></div>
+ <div class="total" aria-live="polite">Total fee<b>${money(q.total)}</b></div>
+ <div class="paymentLine"><div>40% on signing<b>${money(q.deposit)}</b></div><div>60% · ${esc(q.due)}<b>${money(q.balance)}</b></div></div>`;
+}
+function review() {
+  const q = agreement(state, rates);
+  const open = missingContacts(state, rates);
+  const item = (k, v) =>
+    `<p><b>${esc(k)}</b> · ${esc(v || "Complete in PDF")}</p>`;
+  const party = ([label, key, who]) =>
+    item(label, who ? rates[key] : state[key]);
+  const markup = `<div class="document">
+ ${open.length ? `<p class="reminder">Complete the blank contact fields before signing. The PDF includes fillable lines for ${open.map(esc).join(", ").toLowerCase()}.</p>` : ""}
+ <h3>Parties</h3>${contacts.slice(0, 8).map(party).join("")}
+ <h3>1. Event</h3><p>${esc(state.couple)} · ${esc(dateLabel(state.date))} · ${esc(state.venue)}</p>${contacts.slice(8).map(party).join("")}
+ <h3>2. Performance</h3><p>${esc(q.service)}</p>
+ ${q.schedule.map((o) => item(o.label + " · " + o.service, o.at ? o.at + " – " + o.end : "Choose a start time")).join("")}
+ <p>${esc(q.included)}</p>${q.extras.map((pair) => item(...pair)).join("")}
+ <h3>3. Fee and payment</h3>${item("Total fee (USD)", money(q.total))}${item("40% on signing", money(q.deposit))}${item("60% by " + q.due, money(q.balance))}
+ <p>${esc(q.dueText)} ${esc(q.tax)} ${esc(q.payment)}</p>
+ ${q.clauses.map(([title, paras]) => `<h3>${esc(title)}</h3>` + paras.map((v) => `<p>${esc(v)}</p>`).join("")).join("")}
+ <h3>Signatures</h3><p>${esc(q.acceptance)}</p><p>Signature and date lines for the Performer and Client appear on the last page.</p>
+ <button class="primary" id="exportReview">Download PDF</button></div>`;
+  show("Performance agreement", markup, true);
+  $("exportReview").onclick = () => {
+    modal.close();
+    $("download").click();
+  };
 }
 function update() {
   const dj = state.kind === "dj",
@@ -181,8 +215,15 @@ function update() {
     const other = k === "ceremony" ? "cocktail" : "ceremony";
     $(k).options[0].disabled = !piano && !state[other];
   }
-  $("summary").innerHTML = summary();
-  const total = quote(state, rates).total;
+  const q = agreement(state, rates),
+    total = q.total;
+  $("setBlock").hidden = dj;
+  $("summary").innerHTML = summary(q);
+  const open = missingContacts(state, rates).length;
+  $("openFields").textContent = open ? open + " blank fields" : "Complete";
+  $("access").textContent = state.start
+    ? "Load-in by " + q.access + "."
+    : "Enter the start time to calculate load-in.";
   $("mobTotal").textContent = money(total);
   $("save").lastElementChild.textContent =
     id && !dirty ? "Saved" : "Save draft";
@@ -199,7 +240,7 @@ form.oninput = ({ target: e }) => {
   state[e.name] =
     e.type === "checkbox"
       ? e.checked
-      : typeof blank[e.name] === "number"
+      : typeof state[e.name] === "number"
         ? Math.max(0, Number(e.value))
         : e.value;
   change();
@@ -221,8 +262,16 @@ function show(title, html, expanded = false) {
   modal.scrollTop = 0;
 }
 $("close").onclick = () => modal.close();
-$("expand").onclick = $("mobView").onclick = () =>
-  show("Proposal preview", summary(true), true);
+$("expand").onclick = $("mobView").onclick = review;
+document.querySelectorAll(".review").forEach((b) => (b.onclick = review));
+form.addEventListener(
+  "invalid",
+  (e) => {
+    const section = e.target.closest("details");
+    if (section) section.open = true;
+  },
+  true,
+);
 function valid() {
   form.elements.couple.setCustomValidity(
     state.couple.trim() ? "" : "Enter the couple’s names.",
@@ -234,9 +283,25 @@ form.elements.couple.addEventListener("input", (e) =>
 );
 $("download").onclick = async () => {
   if (!valid()) return;
+  for (const key of [
+    "date",
+    "venue",
+    "start",
+    "siteNeeds",
+    "payment",
+    "catering",
+  ]) {
+    if (!state[key].trim()) {
+      const el = form.elements.namedItem(key);
+      el.closest("details")?.setAttribute("open", "");
+      el.focus();
+      toast("Complete this field before creating the agreement.");
+      return;
+    }
+  }
   $("download").disabled = true;
   try {
-    await download({ ...state }, { ...rates }, HERO, FONTDATA);
+    await download({ ...state }, { ...rates }, FONTDATA);
   } catch (e) {
     console.error(e);
     toast("The PDF could not be created. " + e.message);
@@ -271,10 +336,10 @@ $("new").onclick = () => replace(blank, load("rates", rates), null);
 $("saved").onclick = () => {
   const items = load("saved", []);
   show(
-    "Saved proposals",
+    "Saved agreements",
     "<p>Drafts are stored only in this browser.</p>" +
       (!items.length
-        ? "<small>Use Save draft to keep your first proposal here.</small>"
+        ? "<small>Use Save draft to keep your first agreement here.</small>"
         : items
             .map(
               ({ state: s, rates: r }, i) =>
@@ -313,9 +378,9 @@ $("settings").onclick = () => {
   const input = (k, label, type = "text", len = 64) =>
     `<label>${label}<input type="${type}" name="${k}" value="${esc(rates[k])}" ${type === "number" ? 'min="0" max="99999" required' : 'maxlength="' + len + '"'}></label>`;
   show(
-    "Proposal settings",
-    `<form id="prefs"><div class="fields">${input("brand", "Performer or business")}${input("contact", "Contact details")}</div>
- ${input("next", "How to book", "text", 180)}
+    "Agreement settings",
+    `<form id="prefs"><div class="fields">${input("brand", "Performer or business")}${input("phone", "Phone", "tel", 28)}${input("email", "Email", "email", 90)}${input("address", "Mailing address", "text", 130)}</div>
+ <small>Performer details are stored in this browser and included in downloaded agreements.</small>
  <h3>Package rates ($)</h3>
  ${Object.entries(names)
    .map(
@@ -327,8 +392,8 @@ $("settings").onclick = () => {
    )
    .join("")}
  <div class="fields">${input("song", "Piano fee per song ($)", "number")}<label>Charge for<select name="policy"><option value="new">New songs only</option><option value="all">All piano requests</option></select></label></div>
- <label class="row">Show the 20% deposit on the PDF<input type="checkbox" name="deposit" role="switch" ${rates.deposit ? "checked" : ""}></label><br>
- <small>Applies to this proposal and new proposals. Saved drafts keep their original rates and contact details.</small>
+ <small>A 40% deposit is due on signing. The remaining 60% is due seven days before the event.</small><br>
+ <small>Applies to this agreement and new agreements. Saved drafts keep their original rates and contact details.</small>
  <button class="primary">Apply settings</button></form>`,
   );
   const prefs = $("prefs");
@@ -338,7 +403,7 @@ $("settings").onclick = () => {
     const next = { ...rates };
     for (let [key, v] of new FormData(prefs))
       next[key] = typeof defaults[key] === "number" ? Number(v) : v.trim();
-    next.deposit = prefs.elements.deposit.checked ? 20 : 0;
+    next.deposit = defaults.deposit;
     const ok = store("rates", next);
     modal.close();
     start(state, next, id);
@@ -346,4 +411,5 @@ $("settings").onclick = () => {
     toast(ok ? "Settings applied." : "Settings applied for this session only.");
   };
 };
+$("performer").onclick = () => $("settings").click();
 start(demo, rates);

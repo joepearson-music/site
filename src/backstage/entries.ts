@@ -8,11 +8,11 @@ import { BackstageEntry } from "./types";
 export const backstageEntries: BackstageEntry[] = [
   {
     id: "2026-12-30-wedproposal",
-    title: "Wedding proposal builder",
+    title: "Wedding performance agreement",
     date: "2026-12-30",
-    summary: [{ text: "Plan live piano, a reception DJ set, or both. Set the timeline and song requests, then download a PDF with the total and booking deposit." }],
+    summary: [{ text: "Plan live piano, a reception DJ set, or both. Download a black-and-white agreement with the timeline, 40% deposit, balance due and signature lines." }],
     blocks: [
-      { type: "link", href: "/backstage/wedproposal", label: "Open the proposal builder" }
+      { type: "link", href: "/backstage/wedproposal", label: "Open the agreement builder" }
     ]
   },
   {

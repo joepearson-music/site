@@ -44,7 +44,7 @@ const questions = [
   ],
   [
     "How far ahead should I book?",
-    "Please book at least one month in advance. A 20% deposit reserves your date. Sending an inquiry alone doesn’t hold it.",
+    "Please book at least one month in advance. A signed agreement and a 40% deposit reserve your date. Sending an inquiry alone doesn’t hold it.",
   ],
   [
     "How do I get a rate?",
@@ -399,7 +399,7 @@ export default function DJ() {
               Send your date, venue and a song you’d love to hear. I’ll get back to you about
               availability and a custom rate.
             </p>
-            <p>Please book at least one month ahead. A 20% deposit reserves your date.</p>
+            <p>Please book at least one month ahead. A signed agreement and a 40% deposit reserve your date.</p>
             <address>
               <a href={"mailto:" + email}>{email}</a>
               <br />

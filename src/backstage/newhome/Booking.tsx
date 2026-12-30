@@ -11,7 +11,7 @@ export function Contact() {
 
 export function Terms() {
   return <p>I quote each event based on the package, hours, venue setup and travel.
-    Book at least a month ahead. A 20% deposit reserves your date.</p>;
+    Book at least a month ahead. A signed agreement and a 40% deposit reserve your date.</p>;
 }
 
 export function Details() {
